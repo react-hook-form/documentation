@@ -13,6 +13,8 @@ const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
   name: SITE_NAME,
+  description:
+    "React Hook Form is an open-source library of performant, flexible and extensible forms for React with easy-to-use validation.",
   url: SITE_URL,
   logo: `${SITE_URL}/images/logo/react-hook-form-logo.png`,
   sameAs: [
@@ -34,12 +36,15 @@ function SEO({
   jsonLd = [],
   noindex = false,
   type = "website",
+  markdownUrl,
 }: {
   title: string
   description?: string
   jsonLd?: object[]
   noindex?: boolean
   type?: "website" | "article"
+  /** The page's Markdown for agents, as an absolute or root-relative URL. */
+  markdownUrl?: string
 }) {
   const router = useRouter()
   // Titles that already carry the brand (e.g. the homepage) skip the suffix.
@@ -56,6 +61,9 @@ function SEO({
     <Head>
       <title>{metaTitle}</title>
       <meta name="description" content={metaDescription} key="description" />
+      {markdownUrl && (
+        <link rel="alternate" type="text/markdown" href={markdownUrl} />
+      )}
       {noindex ? (
         <meta name="robots" content="noindex" />
       ) : (
