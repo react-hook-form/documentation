@@ -1101,5 +1101,12 @@ export default {
       description:
         "Simplify file uploads by allowing the client to upload files directly to your object store. Let React Hook Form manage file references, instead of the files themselves.",
     },
+    {
+      type: "binding",
+      url: "https://github.com/zhangglnuo-art/react-hook-form-crypto-address",
+      title: "React Hook Form Crypto Address",
+      description:
+        "Zero-dependency resolver and validation rules for multi-chain crypto address checksums, destination tags/memos, and address-poisoning detection.",
+    },
   ],
 }
