@@ -1101,5 +1101,13 @@ export default {
       description:
         "Simplify file uploads by allowing the client to upload files directly to your object store. Let React Hook Form manage file references, instead of the files themselves.",
     },
-  ],
+      {
+      type: "binding",
+      title: "AllSwap Multichain Validator",
+      url: "https://github.com/mh185/multichain-memo-address-validator",
+      description:
+        "Multi-chain cryptocurrency address checksum and memo/tag validation binding for React Hook Form across 46 blockchains (EVM EIP-55, Bitcoin Bech32, Solana, TRON, Cosmos, XRP, TON). Live web validator at https://allswap.io/tools/address-validator.",
+      version: "7",
+    },
+],
 }
