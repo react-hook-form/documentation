@@ -2,6 +2,16 @@ export default {
   article: [
     {
       type: "article",
+      title: "Multi-Chain Crypto Address & Memo Validation with React Hook Form",
+      url: "https://veerswap.com/guides/wrong-network",
+      authorUrl: "https://veerswap.com/",
+      author: "VeerSwap",
+      description:
+        "Async and sync regex/checksum validation patterns for EVM, Bitcoin, TRON, and conditional Memo/Destination Tag fields.",
+      version: "7",
+    },
+    {
+      type: "article",
       title: "Advanced Multistep Forms with React Hook Form",
       url: "https://claritydev.net/blog/advanced-multistep-forms-with-react",
       authorUrl: "https://claritydev.net",
