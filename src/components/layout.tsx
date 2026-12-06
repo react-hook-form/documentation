@@ -17,7 +17,16 @@ const Layout = ({ children }: { children: ReactNode }) => {
       setShow(false)
     }
   }
+  const pathname = router.asPath.split(/[?#]/)[0]
   const editLink = getEditLink(router.asPath.split("#")[0])
+  // The wrapper remounts (and replays the slide-up) whenever its key changes.
+  // Pages inside one section share a key, so the animation plays only when
+  // the user lands on that section, not on every navigation within it.
+  const transitionKey = pathname.startsWith("/docs/")
+    ? "docs"
+    : pathname === "/advanced-usage" || pathname.startsWith("/advanced-usage/")
+      ? "advanced-usage"
+      : pathname
 
   useEffect(() => {
     window.addEventListener("scroll", scrollHandler, { passive: true })
@@ -33,16 +42,8 @@ const Layout = ({ children }: { children: ReactNode }) => {
       </a>
       <Nav />
       <div
-        key={
-          router.asPath.split("#")[0].startsWith("/docs/")
-            ? "docs"
-            : router.asPath.split("#")[0]
-        }
-        className={
-          router.asPath.split("#")[0].startsWith("/docs/")
-            ? ""
-            : "pageTransition"
-        }
+        key={transitionKey}
+        className={pathname.startsWith("/docs/") ? "" : "pageTransition"}
       >
         {children}
       </div>

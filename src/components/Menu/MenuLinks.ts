@@ -111,6 +111,34 @@ export const faqLinks: Pages = [
     pathname: "#watchvsgetValuesvsstate",
   },
   {
+    name: "Isn't using uncontrolled inputs working against React?",
+    pathname: "#Isuncontrolledagainstreact",
+  },
+  {
+    name: "Isn't it painful with MUI and other component libraries?",
+    pathname: "#Componentlibraryboilerplate",
+  },
+  {
+    name: "Why does my form still re-render on every keystroke?",
+    pathname: "#Whydoesmyformrerender",
+  },
+  {
+    name: "Do I have to keep TypeScript types and my schema in sync?",
+    pathname: "#Typesandschemainsync",
+  },
+  {
+    name: "Can different fields validate at different times?",
+    pathname: "#Perfieldvalidationtiming",
+  },
+  {
+    name: "How do I show progress during async validation?",
+    pathname: "#Asyncvalidationprogress",
+  },
+  {
+    name: "Do I still need a form library with React 19 Actions?",
+    pathname: "#React19Actionsvsformlibrary",
+  },
+  {
     name: "Why is default value not changing correctly with ternary operator?",
     pathname: "#Whyisdefaultvaluenotchangingcorrectlywithternaryoperator",
   },
