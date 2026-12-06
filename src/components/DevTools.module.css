@@ -442,3 +442,58 @@
   background: var(--color-surface);
   color: var(--color-text);
 }
+
+/* Props table */
+.tableWrap {
+  max-width: 820px;
+  margin: var(--space-10) auto 0;
+  overflow-x: auto;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border-muted);
+  background: var(--color-primary);
+}
+
+:global(.light) .tableWrap {
+  background: #fff;
+}
+
+.props {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.props th,
+.props td {
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--color-border-muted);
+}
+
+.props tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.props th {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.props td {
+  color: var(--color-text);
+}
+
+.props td:first-child code {
+  color: var(--color-accent-text);
+  white-space: nowrap;
+}
+
+.type {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
