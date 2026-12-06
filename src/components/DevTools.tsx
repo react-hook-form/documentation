@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react"
-import type React from "react"
 import { useForm } from "react-hook-form"
+import type { DevToolProps } from "react-hook-form/devtools"
 import clsx from "clsx"
 import dynamic from "next/dynamic"
-import type { DevtoolUIProps } from "@hookform/devtools/dist/devToolUI"
 import Form from "./Form"
 import Footer from "./Footer"
 import PageHeader from "./PageHeader"
@@ -14,15 +13,9 @@ import content from "../data/devtools"
 import cards from "../styles/cards.module.css"
 import styles from "./DevTools.module.css"
 
-const DevTool = dynamic<DevtoolUIProps>(
-  () =>
-    // @ts-expect-error no types are available
-    import("@hookform/devtools/dist/index.cjs.development").then(
-      (mod) => (mod as { DevTool: React.ElementType<DevtoolUIProps> }).DevTool
-    ),
-  {
-    ssr: false,
-  }
+const DevTool = dynamic<DevToolProps>(
+  () => import("react-hook-form/devtools").then((mod) => mod.DevTool),
+  { ssr: false }
 )
 
 const FEATURE_ICONS = [
@@ -89,11 +82,11 @@ export default function DevTools() {
           </button>
           <a
             className={styles.ghost}
-            href="https://github.com/react-hook-form/react-hook-form-devtools"
+            href="https://github.com/react-hook-form/react-hook-form/tree/master/src/devtools"
             target="_blank"
             rel="noopener noreferrer"
           >
-            GitHub repo ↗
+            Source on GitHub ↗
           </a>
         </div>
 
@@ -104,8 +97,10 @@ export default function DevTools() {
             <i />
           </div>
           <img
-            src="/images/dev-tool.png"
-            alt="React Hook Form DevTools panel"
+            src="/images/devtools-panel.png"
+            width={1612}
+            height={1130}
+            alt="DevTools panel showing two fields with their values, touched and dirty status, and the form state"
           />
         </figure>
 
@@ -173,6 +168,39 @@ export default function DevTools() {
           </ol>
         </section>
 
+        <section className={styles.section} aria-labelledby="devtools-props">
+          <p className={styles.eyebrow}>API</p>
+          <h2 id="devtools-props">Props</h2>
+          <p className={styles.lead}>
+            All props are optional. Import the component with{" "}
+            <code>{content.importPath}</code>.
+          </p>
+          <div className={styles.tableWrap}>
+            <table className={styles.props}>
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                {content.props.map((prop) => (
+                  <tr key={prop.name}>
+                    <td>
+                      <code>{prop.name}</code>
+                    </td>
+                    <td>
+                      <code className={styles.type}>{prop.type}</code>
+                    </td>
+                    <td>{prop.description}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
         <section className={styles.section} aria-labelledby="devtools-demo">
           <p className={styles.eyebrow}>Try it</p>
           <h2 id="devtools-demo">Live demo</h2>
@@ -202,7 +230,7 @@ export default function DevTools() {
               </button>
               <p className={styles.toggleHint}>
                 {showDevTool
-                  ? "Open the panel with the pink button in the top-right corner."
+                  ? "Open the panel with the pink button in the top-right corner. You can drag the button to move it."
                   : "Adds the DevTool panel to this page."}
               </p>
 
