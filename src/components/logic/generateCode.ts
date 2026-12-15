@@ -28,17 +28,6 @@ ${
             options,
           }
         ) => {
-          const anyAttribute = [
-            required,
-            max,
-            min,
-            maxLength,
-            minLength,
-            pattern,
-          ].some((value) => {
-            if (typeof value === "boolean") return value
-            return Boolean(value)
-          })
           const ref = `{...register${
             required ? `("${name}", { required: true })` : `("${name}")`
           }}`
@@ -70,40 +59,17 @@ ${
             return previous + select
           }
 
-          let attributes = ""
-
-          if (anyAttribute) {
-            attributes += `("${name}", {`
-
-            if (required) {
-              attributes += "required: true"
-            }
-            if (max) {
-              attributes += `${attributes === "({" ? "" : ", "}max: ${max}`
-            }
-            if (min) {
-              attributes += `${attributes === "({" ? "" : ", "}min: ${min}`
-            }
-            if (minLength) {
-              attributes += `${
-                attributes === "({" ? "" : ", "
-              }minLength: ${minLength}`
-            }
-            if (maxLength) {
-              attributes += `${
-                attributes === "({" ? "" : ", "
-              }maxLength: ${maxLength}`
-            }
-            if (pattern) {
-              attributes += `${
-                attributes === "({" ? "" : ", "
-              }pattern: /${pattern}/i`
-            }
-
-            attributes += "})"
-          }
-
-          const register = `{...register${attributes}}`
+          const rules = [
+            required && "required: true",
+            max && `max: ${max}`,
+            min && `min: ${min}`,
+            minLength && `minLength: ${minLength}`,
+            maxLength && `maxLength: ${maxLength}`,
+            pattern && `pattern: /${pattern}/i`,
+          ].filter(Boolean)
+          const register = rules.length
+            ? `{...register("${name}", {${rules.join(", ")}})}`
+            : ref
 
           if (type === "textarea") {
             const select = `      <textarea ${register} />\n`
