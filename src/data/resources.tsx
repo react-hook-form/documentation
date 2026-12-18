@@ -1101,5 +1101,13 @@ export default {
       description:
         "Simplify file uploads by allowing the client to upload files directly to your object store. Let React Hook Form manage file references, instead of the files themselves.",
     },
+    {
+      type: "binding",
+      url: "https://validonce.metatoy.com/docs/client-react",
+      title: "validonce",
+      description:
+        "Enforce the cross-field rules your API publishes in its OpenAPI document (required when, compare, at least one of) through a Zod resolver, and re-validate dependent fields with registerDeps().",
+      version: "7",
+    },
   ],
 }
