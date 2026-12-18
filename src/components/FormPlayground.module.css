@@ -368,3 +368,8 @@
   font-family: var(--font-mono);
   font-size: var(--text-xs);
 }
+
+.devToolHint {
+  margin-left: auto;
+  color: var(--color-accent-text);
+}
