@@ -1,4 +1,7 @@
-import { memo } from "react"
+import { memo, useState } from "react"
+import dynamic from "next/dynamic"
+import Link from "next/link"
+import type { DevToolProps } from "react-hook-form/devtools"
 import { Animate } from "react-simple-animate"
 import { useStateMachine } from "little-state-machine"
 import type { FieldValues, UseFormReturn } from "react-hook-form"
@@ -11,6 +14,12 @@ import typographyStyles from "../styles/typography.module.css"
 import FormFields from "./FormFields"
 import goToBuilder from "./utils/goToBuilder"
 import styles from "./Form.module.css"
+
+// Loaded only after the visitor turns it on, so the home page bundle doesn't grow.
+const DevTool = dynamic<DevToolProps>(
+  () => import("react-hook-form/devtools").then((mod) => mod.DevTool),
+  { ssr: false }
+)
 
 const animationProps = {
   start: {
@@ -37,7 +46,8 @@ function Form({
   methods: UseFormReturn<FieldValues, Record<string, unknown>>
   devTool?: boolean
 }) {
-  const { register, handleSubmit, watch, formState, reset } = methods
+  const { register, handleSubmit, watch, formState, reset, control } = methods
+  const [showDevTool, setShowDevTool] = useState(false)
 
   const touched = Object.keys(formState.touchedFields)
   const {
@@ -194,6 +204,26 @@ function Form({
       wide
     >
       {content}
+
+      <div className={styles.devToolBar}>
+        <button
+          type="button"
+          className={clsx(styles.toggle, showDevTool && styles.toggleOn)}
+          aria-pressed={showDevTool}
+          onClick={() => setShowDevTool((v) => !v)}
+        >
+          <span className={styles.switch} aria-hidden />
+          {showDevTool ? home.liveDemo.devToolOn : home.liveDemo.devToolOff}
+        </button>
+        <p className={styles.devToolHint}>
+          {showDevTool
+            ? home.liveDemo.devToolOnHint
+            : home.liveDemo.devToolHint}{" "}
+          <Link href="/dev-tools">{home.liveDemo.devToolLink}</Link>
+        </p>
+      </div>
+
+      {showDevTool && <DevTool control={control} />}
     </HomeSection>
   )
 }

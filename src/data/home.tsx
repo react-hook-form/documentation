@@ -74,6 +74,13 @@ export default {
     watch: "Change input values to update watched values",
     error: "Validation errors will appear here",
     touched: "Touched fields will display here",
+    devToolOff: "Turn on DevTool",
+    devToolOn: "DevTool on",
+    devToolHint:
+      "See every field's value, error, and dirty status in a panel. The DevTool ships with React Hook Form, so there's nothing extra to install.",
+    devToolOnHint:
+      "Open the panel with the pink button in the top-right corner, then use the form.",
+    devToolLink: "Learn more about the DevTool →",
   },
   validationResolver: {
     title: "resolver",
