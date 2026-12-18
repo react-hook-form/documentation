@@ -1,11 +1,19 @@
 import { useEffect, useState } from "react"
 import { useForm } from "react-hook-form"
 import type { FieldErrors } from "react-hook-form"
+import type { DevToolProps } from "react-hook-form/devtools"
 import clsx from "clsx"
+import dynamic from "next/dynamic"
 import { PrismSyntaxHighlight } from "./mdx/code"
 import copyClipBoard from "./utils/copyClipBoard"
 import resolvers from "../data/resolvers"
 import styles from "./FormPlayground.module.css"
+
+// Loaded only after the visitor turns it on, so the home page bundle doesn't grow.
+const DevTool = dynamic<DevToolProps>(
+  () => import("react-hook-form/devtools").then((mod) => mod.DevTool),
+  { ssr: false }
+)
 
 const MODES = ["onSubmit", "onBlur", "onChange", "onTouched", "all"] as const
 type Mode = (typeof MODES)[number]
@@ -30,6 +38,27 @@ const RULE_LABELS: { key: keyof Rules; field: string; label: string }[] = [
   { key: "emailPattern", field: "email", label: "pattern: email" },
   { key: "ageMin", field: "age", label: "min: 18" },
 ]
+
+// Adds the DevTool lines to the generated example when it is switched on.
+function withDevTool(code: string, devTool: boolean) {
+  if (!devTool) return code
+  return code
+    .replace(
+      `import { useForm } from "react-hook-form"\n`,
+      `import { useForm } from "react-hook-form"\nimport { DevTool } from "react-hook-form/devtools"\n`
+    )
+    .replace(`    handleSubmit,\n`, `    handleSubmit,\n    control,\n`)
+    .replace(
+      /  return \(\n([\s\S]*)    <\/form>\n  \)\n\}$/,
+      (_, form: string) =>
+        `  return (\n    <>\n${form
+          .split("\n")
+          .map((line) => (line ? `  ${line}` : line))
+          .join(
+            "\n"
+          )}      </form>\n      <DevTool control={control} />\n    </>\n  )\n}`
+    )
+}
 
 const EMAIL_PATTERN = /^\S+@\S+\.\S+$/
 
@@ -207,14 +236,17 @@ const pickErrors = (errors: FieldErrors<FormValues>) =>
 function LiveForm({
   mode,
   rules,
+  devTool,
   onSubmitted,
 }: {
   mode: Mode
   rules: Rules
+  devTool: boolean
   onSubmitted: (values?: FormValues) => void
 }) {
   const {
     register,
+    control,
     handleSubmit,
     reset,
     trigger,
@@ -302,6 +334,8 @@ function LiveForm({
       <PrismSyntaxHighlight className="language-json">
         {JSON.stringify(state, null, 2)}
       </PrismSyntaxHighlight>
+
+      {devTool && <DevTool control={control} />}
     </>
   )
 }
@@ -316,12 +350,15 @@ export default function FormPlayground() {
     emailPattern: true,
     ageMin: false,
   })
+  const [devTool, setDevTool] = useState(false)
   const [submitted, setSubmitted] = useState<FormValues>()
   const [copied, setCopied] = useState(false)
-  const code =
+  const code = withDevTool(
     validation === "resolver"
       ? buildResolverCode(mode, rules)
-      : buildCode(mode, rules)
+      : buildCode(mode, rules),
+    devTool
+  )
 
   useEffect(() => {
     if (!copied) return
@@ -374,6 +411,27 @@ export default function FormPlayground() {
           </div>
         </div>
         <div className={styles.toolbarGroup}>
+          <span className={styles.toolbarLabel}>devtool</span>
+          <div
+            className={styles.segmented}
+            role="radiogroup"
+            aria-label="devtool"
+          >
+            {[false, true].map((on) => (
+              <button
+                key={String(on)}
+                type="button"
+                role="radio"
+                aria-checked={devTool === on}
+                className={clsx(devTool === on && styles.segmentActive)}
+                onClick={() => setDevTool(on)}
+              >
+                {on ? "on" : "off"}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className={styles.toolbarGroup}>
           <span className={styles.toolbarLabel}>rules</span>
           <div className={styles.chips}>
             {RULE_LABELS.map(({ key, field, label }) => (
@@ -419,12 +477,18 @@ export default function FormPlayground() {
           <div className={styles.paneHeader}>
             <span className={styles.live} aria-hidden />
             <span>Live preview</span>
+            {devTool && (
+              <span className={styles.devToolHint}>
+                DevTool: pink button, top right ↗
+              </span>
+            )}
           </div>
           <div className={styles.previewBody}>
             <LiveForm
               key={mode}
               mode={mode}
               rules={rules}
+              devTool={devTool}
               onSubmitted={setSubmitted}
             />
             {submitted && (
