@@ -10,7 +10,7 @@ import resolvers from "../data/resolvers"
 import styles from "./FormPlayground.module.css"
 
 // Loaded only after the visitor turns it on, so the home page bundle doesn't grow.
-const DevTool = dynamic<DevToolProps>(
+const DevTool = dynamic<DevToolProps<FormValues>>(
   () => import("react-hook-form/devtools").then((mod) => mod.DevTool),
   { ssr: false }
 )
