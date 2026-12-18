@@ -166,7 +166,7 @@ function FieldArray() {
 <TabGroup buttonLabels={["JS", "TS"]}>
 
 ```javascript sandbox="https://codesandbox.io/s/react-hook-form-usefieldarray-ssugn"
-import { useForm, useFieldArray } from "react-hook-form"
+import { Controller, useForm, useFieldArray } from "react-hook-form"
 
 function App() {
   const { register, control, handleSubmit, reset, trigger, setError } = useForm(
