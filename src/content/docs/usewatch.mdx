@@ -151,11 +151,12 @@ function totalCal(results) {
 
   for (const key in results) {
     for (const value in results[key]) {
-      if (typeof results[key][value] === "string") {
-        const output = parseInt(results[key][value], 10)
+      const item = results[key][value]
+      if (typeof item === "number" || typeof item === "string") {
+        const output = typeof item === "number" ? item : parseInt(item, 10)
         totalValue = totalValue + (Number.isNaN(output) ? 0 : output)
       } else {
-        totalValue = totalValue + totalCal(results[key][value], totalValue)
+        totalValue = totalValue + totalCal(item)
       }
     }
   }
