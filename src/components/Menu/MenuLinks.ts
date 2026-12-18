@@ -491,6 +491,10 @@ export const migrateV7ToV8Links: Pages = [
     pathname: "#FlatFieldArray",
   },
   {
+    name: "DevTools",
+    pathname: "#DevTools",
+  },
+  {
     name: "Breaking Changes",
     pathname: "#BreakingChanges",
   },
@@ -521,6 +525,10 @@ export const migrateV7ToV8Links: Pages = [
   {
     name: "valueAsDate",
     pathname: "#valueAsDate",
+  },
+  {
+    name: "undefined Values",
+    pathname: "#UndefinedValues",
   },
   {
     name: "setValue",

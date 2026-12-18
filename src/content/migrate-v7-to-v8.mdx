@@ -63,6 +63,28 @@ fields.map((field, index) => (
 
 Object rows are unchanged: `fields` spreads each row and adds `key`.
 
+## DevTools {#DevTools}
+
+The DevTool is part of the `react-hook-form` package in V8, as it is in V7 from v7.93.0. Import it from `react-hook-form/devtools`. If you installed `@hookform/devtools`, you can remove it.
+
+```tsx copy
+import { useForm } from "react-hook-form"
+import { DevTool } from "react-hook-form/devtools"
+
+export default function App() {
+  const { register, control } = useForm()
+
+  return (
+    <>
+      <input {...register("firstName")} />
+      <DevTool control={control} />
+    </>
+  )
+}
+```
+
+See [DevTools](/dev-tools) for the props.
+
 ## Breaking Changes {#BreakingChanges}
 
 The following changes require updates to your existing code when upgrading from V7.
@@ -183,6 +205,36 @@ register("birthday", { valueAsDate: true })
 ```
 
 If you checked for an empty date with `isNaN(value.getTime())`, check for `null` instead.
+
+### undefined Values {#UndefinedValues}
+
+V8 treats an explicit `undefined` as a value. Three behaviors change:
+
+- `setValue` on a path that isn't in the form values adds the key with the value `undefined`. V7 ignored the call.
+
+  ```tsx copy
+  const { setValue, getValues } = useForm({ defaultValues: { a: "x" } })
+
+  setValue("b", undefined)
+  getValues()
+  // Before (V7): { a: "x" }
+  // After (V8):  { a: "x", b: undefined }
+  ```
+
+  If you check for a field with `"b" in values` or `Object.keys(values)`, check whether its value is `undefined` instead.
+
+- Dirty state treats a missing key and an `undefined` value as equal. A key that is `undefined` in the form values but missing from `defaultValues`, or the reverse, doesn't make the form dirty.
+
+  ```tsx copy
+  const { reset, formState } = useForm({ defaultValues: { a: "x" } })
+
+  reset({ a: "x", b: undefined }, { keepDefaultValues: true })
+  formState.isDirty
+  // Before (V7): true
+  // After (V8):  false
+  ```
+
+- After `setValue(name, undefined)`, [`Controller`](/docs/usecontroller/controller) and [`useController`](/docs/usecontroller) render `undefined` as `field.value`. In V7, `field.value` kept the previous value even though `getValues(name)` returned `undefined`.
 
 ### setValue {#setValue}
 
