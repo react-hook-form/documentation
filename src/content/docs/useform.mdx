@@ -392,6 +392,7 @@ situations where inputs should be temporarily unresponsive.
 ---
 
 ```javascript copy
+import { useState } from "react"
 import { useForm, Controller } from "react-hook-form"
 
 const App = () => {
@@ -404,7 +405,7 @@ const App = () => {
     <form
       onSubmit={handleSubmit(async () => {
         setDisabled(true)
-        await sleep(100)
+        await new Promise((resolve) => setTimeout(resolve, 100))
         setDisabled(false)
       })}
     >
