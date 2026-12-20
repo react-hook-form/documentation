@@ -1101,5 +1101,15 @@ export default {
       description:
         "Simplify file uploads by allowing the client to upload files directly to your object store. Let React Hook Form manage file references, instead of the files themselves.",
     },
+    {
+      type: "binding",
+      title: "Paymos Crypto Payments for React Hook Form",
+      url: "https://github.com/Paymos-labs/react-hook-form-paymos",
+      author: "Paymos Labs",
+      authorUrl: "https://paymos.io",
+      description:
+        "Zero-dependency React Hook Form v7 resolvers, field-level validation rules, React 19 components, and server BFF/webhook helpers for Paymos crypto invoices, Payment Channels, withdrawals, and refunds.",
+      version: "7",
+    },
   ],
 }
