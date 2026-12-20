@@ -6,7 +6,7 @@ metaDescription: Use React Hook Form select() to scope methods to a nested objec
 sidebar: apiLinks
 ---
 
-## \</> `select:` <TypeText>(path | map) => FormSelection</TypeText> <Since version="7.94.0" />
+## \</> `select:` <TypeText>(path | map) => FormSelection</TypeText> <Since version="7.95.0" />
 
 `select` gives you a view of one part of your form. The view has the form methods you already know, such as `register`, `setValue`, `formState` and `control`, but its field names start from the part you picked.
 
@@ -48,14 +48,14 @@ A `FormSelection`. Its type depends on what you selected.
 
 `handleSubmit`, `reset`, `resetDefaultValues` and `Form` belong to the whole form, so selections don't have them. Use the methods from `useForm` for these.
 
-Leaf selections don’t have `setValue`, `setValues` or `subscribe`. Call these methods on the parent selection or the form instead. For example, use `user.setValue("firstName", "Bill")` to update the selected field.
+Leaf selections don't have `setValue`, `setValues` or `subscribe`. Call these methods on the parent selection or the form instead. For example, `user.setValue("firstName", "Bill")` sets the field that `form.select("user.firstName")` selects.
 
 The `formState` on a leaf selection has no `errors`, `dirtyFields`, `touchedFields` or `validatingFields`. Use `getFieldState()`, or `fieldState` from `useController`, to read the state of that one field.
 
 <Admonition type="important" title="Rules">
 
 - Selections are cached. `form.select("user")` returns the same object on every render, so you can pass it to child components, `React.memo` and hook dependency arrays without `useMemo`. Maps are cached too, and the order of their keys does not matter.
-- Pass `selection.control` to hooks and components such as `useController`, `useWatch`, `useFormState`, `useFieldArray`, `Controller` and `FieldArray`. They then use names relative to the selection, and operations through that control are scoped to it. Don't call methods on `control` yourself.
+- Pass `selection.control` to hooks and components such as `useController`, `useWatch`, `useFormState`, `useFieldArray`, `Controller` and `FieldArray`. They then use names relative to the selection. Don't call methods on `control` yourself.
 - `formState` on an object selection only contains its own part of the form. `errors`, `dirtyFields`, `touchedFields`, `validatingFields`, `defaultValues`, `isDirty` and `isValidating` are scoped. `isValid`, `isSubmitting`, `isSubmitted` and `submitCount` describe the whole form.
 - A `Controller` or `useController` controls one field. Give it a leaf selection's `control`, or a `name` inside an object selection. It cannot control a reshaped group of fields as one value.
 
@@ -233,6 +233,10 @@ export default function App() {
 ```tsx copy
 import { useFormContext } from "react-hook-form"
 
+type FormValues = {
+  user: { address: { city: string } }
+}
+
 function CityInput() {
   const { select } = useFormContext<FormValues>()
   const city = select("user.address.city")
@@ -246,10 +250,23 @@ function CityInput() {
 Pass a leaf selection's `control` to `Controller` or `useController`. You don't need a `name`:
 
 ```tsx copy
-<Controller
-  control={form.select("user.country").control}
-  render={({ field }) => <CountryPicker {...field} />}
-/>
+import { Controller, useForm } from "react-hook-form"
+
+export default function App() {
+  const form = useForm<{ user: { country: string } }>()
+
+  return (
+    <Controller
+      control={form.select("user.country").control}
+      render={({ field }) => (
+        <select {...field}>
+          <option value="au">Australia</option>
+          <option value="jp">Japan</option>
+        </select>
+      )}
+    />
+  )
+}
 ```
 
 ### TypeScript
@@ -352,6 +369,11 @@ form.formState.errors.title // the whole form
 Subscribe in the child with `useFormState` or `useWatch`, and pass `selection.control`:
 
 ```tsx
+import React from "react"
+import { useFormState, type FormSelection } from "react-hook-form"
+
+type User = { firstName: string }
+
 const UserErrors = React.memo(({ user }: { user: FormSelection<User> }) => {
   const { errors } = useFormState({ control: user.control })
 
