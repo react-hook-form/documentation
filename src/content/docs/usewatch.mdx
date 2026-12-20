@@ -38,16 +38,9 @@ Behaves similarly to the `watch` API; however, it isolates re-rendering at the c
 - On initial render, `useWatch` returns the current form value if available. The `defaultValue` prop (or `defaultValues` from `useForm`) is used only as a fallback before the form has mounted — i.e., before any values are registered.
 - The only difference between `useWatch` and `watch` is at the root ([`useForm`](/docs/useform)) level or the custom hook level.
 - Not sure whether to use `useWatch`, `watch`, `subscribe` or `getValues`? See [which API to use for reading values](/faqs#watchvsgetValuesvsstate).
-- `useWatch`'s execution order matters, which means if you update a form value before the subscription is in place, then the updated value will be ignored.
+- Subscription timing matters: `useWatch` does not replay notifications for changes made before it subscribes. This is separate from its initial value: if you call `setValue` in a mounted form and then mount a component that uses `useWatch` for that field, the hook can still read the updated value on its first render.
 
-  ```javascript copy
-  setValue("test", "data")
-  useWatch({ name: "test" }) // ❌ subscription happened after value update, no update received
-  useWatch({ name: "example" }) // ✅ input value update will be received and trigger re-render
-  setValue("example", "data")
-  ```
-
-  You can overcome the above issue with a simple custom hook as below:
+  To subscribe to future changes and read the latest values during render, combine `useWatch` with `getValues`:
 
   ```javascript copy
   const useFormValues = () => {
