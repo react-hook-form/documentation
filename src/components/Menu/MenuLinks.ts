@@ -166,6 +166,7 @@ export const apiLinks: Pages = [
       { pathname: "/docs/useform/formstate", name: "formState" },
       { pathname: "/docs/useform/watch", name: "watch" },
       { pathname: "/docs/useform/subscribe", name: "subscribe" },
+      { pathname: "/docs/useform/select", name: "select" },
       { pathname: "/docs/useform/handlesubmit", name: "handleSubmit" },
       { pathname: "/docs/useform/reset", name: "reset" },
       { pathname: "/docs/useform/resetfield", name: "resetField" },
