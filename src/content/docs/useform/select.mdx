@@ -16,7 +16,7 @@ const user = form.select("user")
 <input {...user.register("firstName")} /> // registers "user.firstName"
 ```
 
-A selection does not create a new form. It reads and writes the same values, runs the same validation, and submits with the same `handleSubmit`. Only the names change.
+A selection does not create a new form. It reads and writes the same underlying values, runs the same validation, and submits with the same `handleSubmit`. A map can expose those values under different names and shapes.
 
 **Use it when you want to:**
 
@@ -28,11 +28,11 @@ A selection does not create a new form. It reads and writes the same values, run
 
 ---
 
-| Name | Type                                            | Description                                                                                                   | Example                                                         |
-| ---- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| path | <TypeText>string</TypeText>                     | Select a nested object, an array, or a single field. TypeScript suggests the valid paths for you.             | `select("user")`<br/>`select("user.firstName")`                 |
-| map  | <TypeText>`Record<string, string>`</TypeText>   | Reshape fields into a new object. Each key is the name you want to use, and each value is a path in the form. | `select({ name: "user.firstName", city: "user.address.city" })` |
-| map  | <TypeText>`[Record<string, string>]`</TypeText> | Called on an array selection, it reshapes **each item** of the array. Wrap the map in an array.               | `select("items").select([{ label: "name", amount: "price" }])`  |
+| Name | Type                                            | Description                                                                                                                                 | Example                                                         |
+| ---- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| path | <TypeText>string</TypeText>                     | Select a nested object, an array, or a single field. TypeScript suggests the valid paths for you.                                           | `select("user")`<br/>`select("user.firstName")`                 |
+| map  | <TypeText>`Record<string, string>`</TypeText>   | Reshape fields into a new object. Each key is the name you want to use, and each value is a path relative to the current selection.         | `select({ name: "user.firstName", city: "user.address.city" })` |
+| map  | <TypeText>`[Record<string, string>]`</TypeText> | Called on an array selection, it reshapes **each item** of the array. Map values are paths relative to each item. Wrap the map in an array. | `select("items").select([{ label: "name", amount: "price" }])`  |
 
 ### Return
 
@@ -295,7 +295,7 @@ Two helpers change only the type. They return the same selection and do nothing 
 
 ---
 
-- Call `select` during render. It costs nothing after the first call, because the result is cached.
+- Call `select` during render. Repeated calls with the same path or map reuse the cached selection object.
 - Pass the selection, or its `control`, to child components instead of a path string. The child cannot then read or write fields outside its part of the form.
 - Selecting adds no subscription. Reading `selection.formState` or calling `selection.watch()` during render re-renders the component that called `useForm`, as `form.formState` does. In a child component, use [`useFormState`](/docs/useformstate) or [`useWatch`](/docs/usewatch) with `selection.control`, so only that child re-renders.
 - `selection.name` is the full path, for example `"user.address"`. Use it for labels or test IDs.
