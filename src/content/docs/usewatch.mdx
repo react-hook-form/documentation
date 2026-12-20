@@ -36,6 +36,7 @@ Behaves similarly to the `watch` API; however, it isolates re-rendering at the c
 <Admonition type="important" title="Rules">
 
 - For a single named field, the first render reads the form's current value, or the corresponding value from `useForm`'s `defaultValues` before the form mounts. If the value is `undefined`, `useWatch` uses its `defaultValue` even after mount. Values like `0`, `false`, `""`, and `null` are returned as-is.
+- When `name` is an array, the values are returned in that order. Set `defaultValue` using the shape of the form values, not an array of positional fallbacks. For example, use `defaultValue: { settings: { zone: 'UTC' } }` to provide a fallback for `settings.zone`.
 - The only difference between `useWatch` and `watch` is at the root ([`useForm`](/docs/useform)) level or the custom hook level.
 - Not sure whether to use `useWatch`, `watch`, `subscribe` or `getValues`? See [which API to use for reading values](/faqs#watchvsgetValuesvsstate).
 - Subscription timing matters: `useWatch` does not replay notifications for changes made before it subscribes. This is separate from its initial value: if you call `setValue` in a mounted form and then mount a component that uses `useWatch` for that field, the hook can still read the updated value on its first render.
