@@ -48,12 +48,14 @@ A `FormSelection`. Its type depends on what you selected.
 
 `handleSubmit`, `reset`, `resetDefaultValues` and `Form` belong to the whole form, so selections don't have them. Use the methods from `useForm` for these.
 
-A leaf selection has no `setValue`, `setValues` or `subscribe`. To change its value, call `setValue` on the parent selection or on the form, for example `user.setValue("firstName", "Bill")`. Its `formState` has no `errors`, `dirtyFields`, `touchedFields` or `validatingFields`. Use `getFieldState()`, or `fieldState` from `useController`, to read the state of that one field.
+Leaf selections don’t have `setValue`, `setValues` or `subscribe`. Call these methods on the parent selection or the form instead. For example, use `user.setValue("firstName", "Bill")` to update the selected field.
+
+The `formState` on a leaf selection has no `errors`, `dirtyFields`, `touchedFields` or `validatingFields`. Use `getFieldState()`, or `fieldState` from `useController`, to read the state of that one field.
 
 <Admonition type="important" title="Rules">
 
 - Selections are cached. `form.select("user")` returns the same object on every render, so you can pass it to child components, `React.memo` and hook dependency arrays without `useMemo`. Maps are cached too, and the order of their keys does not matter.
-- Pass `selection.control` to hooks and components such as `useController`, `useWatch`, `useFormState`, `useFieldArray`, `Controller` and `FieldArray`. They then use names relative to the selection. Don't call methods on `control` yourself.
+- Pass `selection.control` to hooks and components such as `useController`, `useWatch`, `useFormState`, `useFieldArray`, `Controller` and `FieldArray`. They then use names relative to the selection, and operations through that control are scoped to it. Don't call methods on `control` yourself.
 - `formState` on an object selection only contains its own part of the form. `errors`, `dirtyFields`, `touchedFields`, `validatingFields`, `defaultValues`, `isDirty` and `isValidating` are scoped. `isValid`, `isSubmitting`, `isSubmitted` and `submitCount` describe the whole form.
 - A `Controller` or `useController` controls one field. Give it a leaf selection's `control`, or a `name` inside an object selection. It cannot control a reshaped group of fields as one value.
 
@@ -118,7 +120,7 @@ export default function App() {
 }
 ```
 
-`FormSelection<string>` accepts a selection of any `string` field, so the same component works for `contact.email`, `billing.email` or a field in another form.
+The generic describes the selected value type: `FormSelection<string>` accepts a selection of any `string` field, while `FormSelection<{ street: string; city: string }>` accepts a selection of an object with those fields. The same `EmailInput` component can therefore work with `contact.email`, `billing.email` or a field in another form.
 
 **Reuse a form component**
 
