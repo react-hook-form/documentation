@@ -21,11 +21,11 @@ The example below shows what to expect when you invoke the `unregister` method.
 <input {...register('yourDetails.lastName')} />
 ```
 
-| Type                          | Input Name                             | Value               |
-| ----------------------------- | -------------------------------------- | ------------------- |
-| <TypeText>string</TypeText>   | `unregister("yourDetails")`            | `{}`                |
-| <TypeText>string</TypeText>   | `unregister("yourDetails.firstName")`  | `{ lastName: '' }`  |
-| <TypeText>string[]</TypeText> | `unregister(["yourDetails.lastName"])` | `{ firstName: '' }` |
+| Type                          | Input Name                             | Result of `getValues()`              |
+| ----------------------------- | -------------------------------------- | ------------------------------------ |
+| <TypeText>string</TypeText>   | `unregister("yourDetails")`            | `{}`                                 |
+| <TypeText>string</TypeText>   | `unregister("yourDetails.firstName")`  | `{ yourDetails: { lastName: '' } }`  |
+| <TypeText>string[]</TypeText> | `unregister(["yourDetails.lastName"])` | `{ yourDetails: { firstName: '' } }` |
 
 ### Options
 
