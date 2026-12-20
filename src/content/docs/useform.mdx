@@ -258,6 +258,7 @@ const {
   register,
   formState: { errors },
 } = useForm({
+  defaultValues: { test: "", test1: "" },
   validate: async ({ formValues }) => {
     if (formValues.test1.length > formValues.test.length) {
       return {
