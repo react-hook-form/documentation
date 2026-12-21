@@ -228,7 +228,7 @@ When set to `true` (default), and the user submits a form that fails validation,
 
 <Admonition type="note">
 
-- Only works when the field's `ref` is actually attached to a DOM element — e.g. `<input {...register('test')} />`. A custom-registered input whose returned props are never spread onto a real element (so no `ref` is attached) won't receive focus, since there's nothing to focus.
+- Works when the registered ref exposes a `focus()` method. Custom inputs can work if you connect the ref to a focusable input or component (for example, through `Controller`); disabled and hidden refs are skipped.
 - The focus order is based on the `register` order.
 
 </Admonition>

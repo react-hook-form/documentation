@@ -87,11 +87,7 @@ This method returns individual field state. It is useful for retrieving nested f
 import { useForm } from "react-hook-form"
 
 export default function App() {
-  const {
-    register,
-    getFieldState,
-    formState: { isDirty, isValid },
-  } = useForm({
+  const { register, getFieldState, formState } = useForm({
     mode: "onChange",
 
     defaultValues: {
@@ -101,16 +97,16 @@ export default function App() {
 
   // you can invoke before render or within the render function
 
-  const fieldState = getFieldState("firstName")
+  const fieldState = getFieldState("firstName", formState)
 
   return (
     <form>
       <input {...register("firstName", { required: true })} />{" "}
-      <p>{getFieldState("firstName").isDirty && "dirty"}</p>{" "}
-      <p>{getFieldState("firstName").isTouched && "touched"}</p>
+      <p>{fieldState.isDirty && "dirty"}</p>{" "}
+      <p>{fieldState.isTouched && "touched"}</p>
       <button
         type="button"
-        onClick={() => console.log(getFieldState("firstName"))}
+        onClick={() => console.log(getFieldState("firstName", formState))}
       >
         field state
       </button>
