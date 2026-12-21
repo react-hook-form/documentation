@@ -303,3 +303,43 @@ Use `reset` or `setValue` to change the value after the first render, or pass da
 </Fix>
 
 </Troubleshoot>
+
+<Troubleshoot>
+
+#### A native `<select multiple>` only saves the first selected option
+
+<Why>
+
+When you pass the change event directly to `field.onChange`, it reads `event.target.value`. For a native multiple select, that property contains only the first selected value.
+
+</Why>
+
+<Fix>
+
+For an uncontrolled native select, [`register`](/docs/useform/register) collects all selected values automatically. With `Controller` or `useController`, pass the values from `selectedOptions` to `field.onChange`. Clearing the selection sends an empty array.
+
+```jsx
+<Controller
+  name="frameworks"
+  control={control}
+  defaultValue={[]}
+  render={({ field }) => (
+    <select
+      {...field}
+      multiple
+      onChange={(event) =>
+        field.onChange(
+          Array.from(event.target.selectedOptions, (option) => option.value)
+        )
+      }
+    >
+      <option value="react">React</option>
+      <option value="vue">Vue</option>
+    </select>
+  )}
+/>
+```
+
+</Fix>
+
+</Troubleshoot>
