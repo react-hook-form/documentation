@@ -110,6 +110,10 @@
   object-fit: contain;
 }
 
+:global(.light) .invertOnLight {
+  filter: invert(1);
+}
+
 .name {
   font-size: var(--text-sm);
   font-weight: 500;
