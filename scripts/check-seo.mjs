@@ -3,7 +3,7 @@
  * and broken internal links. Run through `pnpm seo:check` so the build exists.
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs"
-import { dirname, join, relative } from "node:path"
+import { dirname, join, relative, sep } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..")
@@ -22,7 +22,8 @@ function getHtmlFiles(directory, files = []) {
 }
 
 function routeFromFile(file) {
-  const route = `/${relative(PAGES_DIR, file).replace(/\.html$/, "")}`
+  const urlPath = relative(PAGES_DIR, file).replaceAll(sep, "/")
+  const route = `/${urlPath.replace(/\.html$/, "")}`
   return route === "/index" ? "/" : route.replace(/\/index$/, "")
 }
 
