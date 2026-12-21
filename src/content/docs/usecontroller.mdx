@@ -153,7 +153,6 @@ export default function App() {
 </div>
 
 ```javascript sandbox="https://codesandbox.io/s/usecontroller-checkboxes-99ld4"
-import { useState } from "react"
 import { useController, useForm } from "react-hook-form"
 
 const Checkboxes = ({ options, control, name }) => {
@@ -161,23 +160,18 @@ const Checkboxes = ({ options, control, name }) => {
     control,
     name,
   })
-  const [value, setValue] = useState(field.value || [])
+  const value = field.value ?? []
 
   return (
     <>
-      {options.map((option, index) => (
+      {options.map((option) => (
         <input
           onChange={(e) => {
-            const valueCopy = [...value]
+            const nextValue = e.target.checked
+              ? [...value, option]
+              : value.filter((item) => item !== option)
 
-            // update checkbox value
-            valueCopy[index] = e.target.checked ? e.target.value : null
-
-            // send data to react hook form
-            field.onChange(valueCopy)
-
-            // update local state
-            setValue(valueCopy)
+            field.onChange(nextValue)
           }}
           key={option}
           checked={value.includes(option)}

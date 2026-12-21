@@ -122,8 +122,8 @@ function FieldArray() {
     fields.map((field, index) => (
       <input
         key={field.id}
-        disabled={field.disabled}
         {...register(`test.${index}.value`)}
+        disabled={field.disabled}
       />
     ))
   }
