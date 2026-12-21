@@ -8,7 +8,7 @@ sidebar: apiLinks
 
 ## \</> `useWatch:` <TypeText>([UseWatchProps](/ts#UseWatchProps)) => object</TypeText>
 
-Behaves similarly to the `watch` API; however, it isolates re-rendering at the custom hook level, which can result in better performance for your application.
+Behaves similarly to the `watch` API. The component that calls `useWatch` re-renders when the watched value changes; placing it in a child component keeps those updates from re-rendering the component that owns the form.
 
 ### Props
 
