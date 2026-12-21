@@ -186,10 +186,10 @@ function App() {
 
 ---
 
-This property is related to value update behaviors. When `values` or `defaultValues` are updated, the `reset` API is invoked internally. It's important to specify the desired behavior after `values` or `defaultValues` are asynchronously updated. The configuration option itself is a reference to the [reset](/docs/useform/reset) method's options.
+This property controls which state is retained when a change to `values` or the resolution of async `defaultValues` resets the form. Synchronous `defaultValues` are cached after mount; call [`reset`](/docs/useform/reset) to replace them later. These options use the same settings as the `reset` method.
 
 ```javascript copy
-// by default, an asynchronous update to values or defaultValues will reset the form values
+// A change to values or the resolution of async defaultValues resets the form values
 useForm({ values })
 useForm({ defaultValues: async () => await fetch() })
 
@@ -284,7 +284,7 @@ const {
 
 By default, an input value will be retained when an input is removed. However, you can set `shouldUnregister` to `true` to `unregister` the input during unmount.
 
-- This is a global configuration that overrides child-level configurations. To have individual behavior, set the configuration at the component or hook level, not at `useForm`.
+- Setting this to `true` makes unmount removal the default for the whole form; a field-level `shouldUnregister: false` cannot opt out. Keep the default `false` and set `shouldUnregister: true` on individual components or hooks when you only want per-field behavior.
 - By default, `shouldUnregister: false` means unmounted fields are **not validated** by built-in validation.
 - By setting `shouldUnregister` to true at `useForm` level, `defaultValues` will **not** be merged against submission result.
 - Setting `shouldUnregister: true` makes your form behave more closely to native forms.
