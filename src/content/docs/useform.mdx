@@ -292,12 +292,23 @@ By default, an input value will be retained when an input is removed. However, y
   - Unmounting an input removes its value.
   - Hidden inputs should use the `hidden` attribute for storing hidden data.
   - Only registered inputs are included as submission data.
-  - Unmounted inputs must be notified at either `useForm` or `useWatch`'s `useEffect` for the hook form to verify that the input is unmounted from the DOM.
+  - When a conditional input is controlled by state outside React Hook Form, React Hook Form needs a render to observe the unmount. If only a nested component re-renders, call `unregister` explicitly or subscribe to the condition with `useWatch`.
 
     ```javascript
-    const NotWork = ({ register, show }) => {
-      // ❌ won't get notified; you need to invoke unregister
-      return show && <input {...register("test")} />
+    import { useState } from "react"
+
+    const NotWork = ({ register }) => {
+      const [show, setShow] = useState(false)
+
+      // This component's local state does not re-render the useForm owner.
+      return (
+        <>
+          <button type="button" onClick={() => setShow((visible) => !visible)}>
+            Toggle field
+          </button>
+          {show && <input {...register("test")} />}
+        </>
+      )
     }
 
     const Work = ({ control, register }) => {
@@ -308,14 +319,11 @@ By default, an input value will be retained when an input is removed. However, y
     }
 
     const App = () => {
-      const [showNotWork, setShowNotWork] = useState(false)
       const { register, control } = useForm({ shouldUnregister: true })
       return (
         <div>
           <input type="checkbox" {...register("show")} />
-          {/* ✅ gets notified in useForm's useEffect */}
-          {showNotWork && <input {...register("test2")} />}
-          <NotWork register={register} show={showNotWork} />
+          <NotWork register={register} />
           <Work control={control} register={register} />
         </div>
       )
