@@ -140,13 +140,12 @@ register("test[0].firstName") // ❌
         Use <a href="/docs/useform/unregister"><code>unregister</code></a> to explicitly remove them when needed.</li>
   
   <li>
-  Calling <code>register</code> again on the same name merges the new options into the existing ones — it does not replace them — so individual register options cannot be removed using `undefined` or `{}`. You can update individual attributes instead.
+  Calling <code>register</code> again on the same name updates its validation rules. Validation rules omitted from the new options are removed; other registration settings may have their own update behavior.
   
 ```javascript
 register('test', { required: true });
-register('test', {}); // ❌
-register('test', undefined); // ❌
-register('test', { required: false });  // ✅
+register('test', {}); // ✅ removes the required rule
+register('test', { required: false }); // ✅ explicitly disables the required rule
 ```
   
   </li>
