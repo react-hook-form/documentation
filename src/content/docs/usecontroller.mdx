@@ -8,7 +8,7 @@ sidebar: apiLinks
 
 ## \</> `useController:` <TypeText>([UseControllerProps](/ts#UseControllerProps)) => [UseControllerReturn](/ts#UseControllerReturn)</TypeText>
 
-This custom hook powers [`Controller`](/docs/usecontroller/controller). Additionally, it shares the same props and methods as `Controller`. It's useful for creating reusable Controlled input.
+This custom hook powers [`Controller`](/docs/usecontroller/controller) and shares its props and field behavior. Use it when you want to build a reusable controlled input component with hooks.
 
 ### Props
 
@@ -269,10 +269,10 @@ export default function App() {
 
 - It's important to be aware of each prop's responsibility when working with external controlled components, such as MUI, AntD, Chakra UI. Its job is to spy on the input, report, and set its value.
   - **onChange**: send data back to hook form
-  - **onBlur**: report that the input has been interacted with (focus and blur)
+  - **onBlur**: report that the input was blurred so React Hook Form can update its touched state
   - **value**: set up input initial and updated value
   - **ref**: allow input to be focused with error — this only works if the target component forwards refs (`React.forwardRef`) or exposes an equivalent, like MUI's `inputRef`. If it doesn't accept a ref at all, omit `ref` from what you spread and handle focus manually.
-  - **name**: give input an unique name
+  - **name**: give the input a unique name
 
   It's fine to host your state and combined with `useController`.
 

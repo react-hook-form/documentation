@@ -14,10 +14,10 @@ This function will receive the form data if form validation is successful.
 
 ---
 
-| Name               | Type                                                                                                | Description            |
-| ------------------ | --------------------------------------------------------------------------------------------------- | ---------------------- |
-| SubmitHandler      | <TypeText>`(data: TFieldValues, e?: BaseSyntheticEvent) => TResult \| Promise<TResult>`</TypeText>  | A successful callback. |
-| SubmitErrorHandler | <TypeText>`(errors: FieldErrors, e?: BaseSyntheticEvent) => unknown \| Promise<unknown>`</TypeText> | An error callback.     |
+| Name               | Type                                                                                                     | Description                                                                                                                                       |
+| ------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SubmitHandler      | <TypeText>`(data: TTransformedValues, e?: BaseSyntheticEvent) => TResult \| Promise<TResult>`</TypeText> | A successful callback. `TTransformedValues` defaults to `TFieldValues`; when a resolver transforms the input, this is the resolver's output type. |
+| SubmitErrorHandler | <TypeText>`(errors: FieldErrors, e?: BaseSyntheticEvent) => unknown \| Promise<unknown>`</TypeText>      | An error callback.                                                                                                                                |
 
 <Admonition type="important" title="Rules">
 

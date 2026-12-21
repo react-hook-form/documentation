@@ -16,7 +16,7 @@ This method returns individual field state. It is useful for retrieving nested f
 
 | Name      | Type                          | Description                                                                                                                                                                                          |
 | --------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`    | <TypeText>`string`</TypeText> | registered field name.                                                                                                                                                                               |
+| `name`    | <TypeText>`string`</TypeText> | Field path whose current state you want to read.                                                                                                                                                     |
 | formState | <TypeText>`object`</TypeText> | This is an optional prop, which is only required if `formState` has not been read from or subscribed to via `useForm`, `useFormContext` or `useFormState`. See the rules below for more information. |
 
 ### Return
@@ -26,21 +26,23 @@ This method returns individual field state. It is useful for retrieving nested f
 | Name         | Type                                           | Description                                                                                                        |
 | ------------ | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `isDirty`    | <TypeText>`boolean`</TypeText>                 | field is modified.<br/>**Condition:** subscribe to `dirtyFields`.                                                  |
-| isTouched    | <TypeText>`boolean`</TypeText>                 | field has received a focus and blur event.<br/>**Condition:** subscribe to `touchedFields`.                        |
+| isTouched    | <TypeText>`boolean`</TypeText>                 | Whether the field is marked as touched.<br/>**Condition:** subscribe to `touchedFields`.                           |
 | invalid      | <TypeText>`boolean`</TypeText>                 | field is not valid.<br/>**Condition:** subscribe to `errors`.                                                      |
 | isValidating | <TypeText>`boolean`</TypeText>                 | <Since version="7.51.0" /> field is currently being validated.<br/>**Condition:** subscribe to `validatingFields`. |
 | error        | <TypeText>`undefined \| FieldError`</TypeText> | field error object.<br/>**Condition:** subscribe to `errors`.                                                      |
 
 <Admonition type="important" title="Rules">
 
-- The prop must match a registered field name.
+- Pass the field path whose state you want to read. If no state has been recorded for that path, the boolean properties are `false` and `error` is `undefined`. State can still exist for an unregistered field, for example after calling `setError` with that path.
   ```javascript
   register("test") // registers the input
   getFieldState("test") // ✅ returns state for the registered field
-  getFieldState("non-existent-name") // ❌ returns default/false state since this name was never registered
+  getFieldState("non-existent-name") // returns the default state if no state was recorded
+  setError("non-existent-name", { type: "server", message: "Not found" })
+  getFieldState("non-existent-name").error // the manually set error
   ```
 - `getFieldState` works by subscribing to form state updates, and you can subscribe to the formState in the following ways:
-  - You can subscribe at the `useForm`, `useFormContext` or `useFormState`. This is will establish the form state subscription and `getFieldState` second argument will no longer be required.
+  - Read the form state property you need (`dirtyFields`, `touchedFields`, `errors`, or `validatingFields`) through `useForm`, `useFormContext`, or `useFormState`. When that property is subscribed, `getFieldState` does not need its second argument.
 
     ```javascript
     const {
