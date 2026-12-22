@@ -8,7 +8,7 @@ sidebar: apiLinks
 
 ## \</> `setValue:` <TypeText>[UseFormSetValue](/ts#UseFormSetValue)</TypeText>
 
-This function allows you to dynamically set the value of a <strong>registered</strong> field and provides options to validate and update the form state. At the same time, it attempts to avoid unnecessary re-renders.
+This function sets the value at a field path and provides options to validate and update the form state. Register the field before setting its value when possible; `setValue` can also set values for some unregistered paths, as shown below. It attempts to avoid unnecessary re-renders.
 
 ### Props
 

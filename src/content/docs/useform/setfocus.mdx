@@ -8,7 +8,7 @@ sidebar: apiLinks
 
 ## \</> `setFocus:` <TypeText>[UseFormSetFocus](/ts#UseFormSetFocus)</TypeText>
 
-This method will allow users to programmatically focus on input. Make sure input's ref is registered into the hook form.
+This method focuses a field by calling `focus()` on its registered ref. For a custom input, pass the registered ref to a focusable ref prop, such as a forwarded `ref` or a component's `inputRef` prop.
 
 ### Props
 
@@ -21,7 +21,7 @@ This method will allow users to programmatically focus on input. Make sure input
 
 <Admonition type="important" title="Rules">
 
-- This API will invoke focus method from the ref, so it's important to provide `ref` during `register`.
+- Register a ref that exposes `focus()` so React Hook Form can focus the field.
 - Avoid calling `setFocus` right after `reset` as all input references will be removed by `reset` API.
 
 </Admonition>

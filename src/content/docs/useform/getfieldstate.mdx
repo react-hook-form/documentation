@@ -16,30 +16,32 @@ This method returns individual field state. It is useful for retrieving nested f
 
 | Name      | Type                          | Description                                                                                                                                                                                          |
 | --------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`    | <TypeText>`string`</TypeText> | registered field name.                                                                                                                                                                               |
+| `name`    | <TypeText>`string`</TypeText> | Field path whose current state you want to read.                                                                                                                                                     |
 | formState | <TypeText>`object`</TypeText> | This is an optional prop, which is only required if `formState` has not been read from or subscribed to via `useForm`, `useFormContext` or `useFormState`. See the rules below for more information. |
 
 ### Return
 
 ---
 
-| Name         | Type                                           | Description                                                                                                    |
-| ------------ | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `isDirty`    | <TypeText>`boolean`</TypeText>                 | field is modified.<br/>**Condition:** subscribe to `dirtyFields`.                                              |
-| isTouched    | <TypeText>`boolean`</TypeText>                 | field has received a focus and blur event.<br/>**Condition:** subscribe to `touchedFields`.                    |
-| invalid      | <TypeText>`boolean`</TypeText>                 | field is not valid.<br/>**Condition:** subscribe to `errors`.                                                  |
-| isValidating | <TypeText>`boolean`</TypeText>                 | <Since version="7.51.0" /> field is currently being validated.<br/>**Condition:** subscribe to `isValidating`. |
-| error        | <TypeText>`undefined \| FieldError`</TypeText> | field error object.<br/>**Condition:** subscribe to `errors`.                                                  |
+| Name         | Type                                           | Description                                                                                                        |
+| ------------ | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `isDirty`    | <TypeText>`boolean`</TypeText>                 | field is modified.<br/>**Condition:** subscribe to `dirtyFields`.                                                  |
+| isTouched    | <TypeText>`boolean`</TypeText>                 | Whether the field is marked as touched.<br/>**Condition:** subscribe to `touchedFields`.                           |
+| invalid      | <TypeText>`boolean`</TypeText>                 | field is not valid.<br/>**Condition:** subscribe to `errors`.                                                      |
+| isValidating | <TypeText>`boolean`</TypeText>                 | <Since version="7.51.0" /> field is currently being validated.<br/>**Condition:** subscribe to `validatingFields`. |
+| error        | <TypeText>`undefined \| FieldError`</TypeText> | field error object.<br/>**Condition:** subscribe to `errors`.                                                      |
 
 <Admonition type="important" title="Rules">
 
-- The prop must match a registered field name.
+- Pass the field path whose state you want to read. If no state has been recorded for that path, the boolean properties are `false` and `error` is `undefined`. State can still exist for an unregistered field, for example after calling `setError` with that path.
   ```javascript
   register("test") // registers the input
   getFieldState("test") // ✅ returns state for the registered field
-  getFieldState("non-existent-name") // ❌ returns default/false state since this name was never registered
+  getFieldState("non-existent-name") // returns the default state if no state was recorded
+  setError("non-existent-name", { type: "server", message: "Not found" })
+  getFieldState("non-existent-name").error // the manually set error
   ```
-- To keep the result current during render, subscribe to the matching form-state properties. For example, read `dirtyFields` for a field's `isDirty`, not the form's aggregate `isDirty`.
+- To keep the result current during render, subscribe to the matching form-state properties (`dirtyFields`, `touchedFields`, `errors`, or `validatingFields`) through `useForm`, `useFormContext`, or `useFormState`. For example, read `dirtyFields` for a field's `isDirty`, not the form's aggregate `isDirty`. Once the property is subscribed, `getFieldState` does not need its second argument.
 
   ```javascript
   const {
@@ -70,11 +72,7 @@ This method returns individual field state. It is useful for retrieving nested f
 import { useForm } from "react-hook-form"
 
 export default function App() {
-  const {
-    register,
-    getFieldState,
-    formState: { dirtyFields, touchedFields },
-  } = useForm({
+  const { register, getFieldState, formState } = useForm({
     mode: "onChange",
 
     defaultValues: {
@@ -84,7 +82,7 @@ export default function App() {
 
   // you can invoke before render or within the render function
 
-  const fieldState = getFieldState("firstName")
+  const fieldState = getFieldState("firstName", formState)
 
   return (
     <form>
@@ -93,7 +91,7 @@ export default function App() {
       <p>{fieldState.isTouched && "touched"}</p>
       <button
         type="button"
-        onClick={() => console.log(getFieldState("firstName"))}
+        onClick={() => console.log(getFieldState("firstName", formState))}
       >
         field state
       </button>

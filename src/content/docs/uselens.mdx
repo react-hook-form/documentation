@@ -1,16 +1,20 @@
 ---
 title: useLens
-seoTitle: "useLens: Type-Safe Nested React Forms"
-description: Scope form context to a nested field path.
-metaDescription: Type-safe functional lenses that scope form context to a nested field path, reducing boilerplate in deeply nested React Hook Forms.
+seoTitle: "useLens (Deprecated): Migrate to useForm.select"
+description: Deprecated. Use useForm.select to scope and reshape form fields.
+metaDescription: The useLens API is deprecated for React Hook Form forms. Use the built-in useForm.select API to scope fields, reshape values, and build reusable form components.
 sidebar: apiLinks
 ---
 
 ## \</> `useLens`
 
-React Hook Form Lenses is a powerful TypeScript-first library that brings the elegance of functional lenses to form development. It provides type-safe manipulation of nested structures, enabling developers to control and transform complex data precisely and with ease.
+<Admonition type="warning" title="Deprecated">
 
-`useLens` is a custom hook that creates a lens instance connected to your React Hook Form control, enabling type-safe focusing, transformation, and manipulation of deeply nested form data structures through functional programming concepts.
+`useLens` is deprecated for React Hook Form forms. Use the built-in [`useForm.select`](/docs/useform/select) API to scope fields, reshape values, and build reusable form components.
+
+</Admonition>
+
+`useLens` comes from the separate `@hookform/lenses` package. It creates a lens connected to a React Hook Form `control`, with operations to focus, reshape, and compose form paths.
 
 ### Installation
 
@@ -84,7 +88,7 @@ These are the core methods available on every lens instance:
 | [`map`](#map)         | Iterate over array fields (with useFieldArray) | `R[]`                |
 | [`interop`](#interop) | Connect to React Hook Form's control system    | `{ control, name }`  |
 | [`narrow`](#narrow)   | Type-safe narrowing of union types             | `Lens<SubType>`      |
-| [`assert`](#assert)   | Runtime type assertion for type narrowing      | `void`               |
+| [`assert`](#assert)   | Compile-time assertion for type narrowing      | `void`               |
 | [`defined`](#defined) | Exclude null and undefined from lens type      | `Lens<NonNullable>`  |
 | [`cast`](#cast)       | Force type change (unsafe)                     | `Lens<NewType>`      |
 
@@ -427,7 +431,7 @@ The `narrow` method performs type-level operations only. It doesn't validate the
 
 ---
 
-The `assert` method provides runtime type assertions that convince TypeScript the current lens is already the desired subtype. Unlike `narrow`, this is a type assertion that modifies the current lens instance.
+The `assert` method tells TypeScript that the current lens variable is already the desired subtype. Unlike `narrow`, it refines the variable's type in the current control-flow branch; it does not return a new lens or validate the value at runtime.
 
 #### Manual Type Assertion
 
@@ -441,6 +445,7 @@ function processString(lens: Lens<string>) {
 const maybeLens: Lens<string | undefined> = lens.focus("optional")
 
 // After your runtime check
+const value = getValues(maybeLens.interop().name)
 if (value !== undefined) {
   maybeLens.assert<string>()
   processString(maybeLens) // Now TypeScript knows it's Lens<string>
@@ -460,6 +465,7 @@ type Status =
 const statusLens: Lens<Status> = lens.focus("status")
 
 // In a conditional branch
+const selected = getValues(statusLens.interop().name)
 if (selected.type === "success") {
   statusLens.assert("type", "success")
   // Within this block, statusLens is Lens<{ type: 'success'; data: string }>
@@ -478,6 +484,8 @@ if (selected.type === "success") {
 ---
 
 The `defined` method is a convenience function that narrows the lens type to exclude `null` and `undefined` values. This is equivalent to using `narrow<NonNullable<T>>()` but provides a more expressive API.
+
+Like `narrow` and `assert`, `defined` changes only the TypeScript type. It does not check or remove a nullish runtime value, so use it only after a runtime check or another guarantee.
 
 ```tsx copy
 const optionalLens: Lens<string | null | undefined> = lens.focus("optional")
@@ -503,8 +511,9 @@ function validateEmail(email: string) {
   // validation logic
 }
 
-// After confirming value exists
-if (formState.isValid) {
+// Check the actual value before asserting it is defined
+const email = getValues(emailLens.interop().name)
+if (email != null) {
   const validEmailLens = emailLens.defined()
   // Pass to functions expecting non-null values (getValues from useForm)
   validateEmail(getValues(validEmailLens.interop().name))
@@ -993,7 +1002,7 @@ Render its `fields` with `itemsLens.map`, and keep the generated field identifie
 
 <Fix>
 
-Validate or convert the data before treating it as the new type. Prefer `narrow`, `assert`, or a schema resolver when the runtime shape is not already guaranteed.
+Validate or convert the data at runtime when its shape is uncertain. Use `narrow` or `assert` only when an external check already guarantees the type; use a schema resolver to validate form data.
 
 </Fix>
 

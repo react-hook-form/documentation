@@ -23,9 +23,9 @@ sidebar: apiLinks
 | [criteriaMode](#criteriaMode)                           | Display all validation errors or one at a time.                                                                                                                                                       |
 | [shouldFocusError](#shouldFocusError)                   | Enable or disable built-in focus management.                                                                                                                                                          |
 | [delayError](#delayError)                               | Delay error from appearing instantly.                                                                                                                                                                 |
-| [validate](#validate)                                   | Form-level validation is limited to built-in validation methods.                                                                                                                                      |
+| [validate](#validate)                                   | Run custom form-level validation. This option is mutually exclusive with `resolver`.                                                                                                                  |
 | [shouldUseNativeValidation](#shouldUseNativeValidation) | Use browser built-in form constraint API.                                                                                                                                                             |
-| [shouldUnregister](#shouldUnregister)                   | Enable and disable input unregister after unmount.                                                                                                                                                    |
+| [shouldUnregister](#shouldUnregister)                   | Unregister inputs on unmount instead of retaining their values.                                                                                                                                       |
 | [progressive](#progressive)                             | Forward validation attributes (`required`, `min`, `max`, etc.) as native HTML attributes on inputs. Enables progressive enhancement for the `Form` component (usable HTML before hydration/JS loads). |
 | [disabled](#disabled)                                   | Disable the entire form with all associated inputs.                                                                                                                                                   |
 | [formControl](/docs/createFormControl)                  | Supply a pre-created form control object (from `createFormControl`) instead of letting `useForm` create one internally.                                                                               |
@@ -49,7 +49,7 @@ This option allows you to configure the validation strategy for before a user su
 
 | Name      | Type                        | Description                                                                                                                                                                                                              |
 | --------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| onSubmit  | <TypeText>string</TypeText> | Validation is triggered on the `submit` event, and inputs attach `onChange` event listeners to re-validate themselves.                                                                                                   |
+| onSubmit  | <TypeText>string</TypeText> | Validate on form submission. After submission, `reValidateMode` controls when fields with errors are checked again.                                                                                                      |
 | onBlur    | <TypeText>string</TypeText> | Validation is triggered on the `blur` event.                                                                                                                                                                             |
 | onChange  | <TypeText>string</TypeText> | Validation is triggered on the `change` event for each input, leading to multiple re-renders. Warning: this often comes with a significant impact on performance.                                                        |
 | onTouched | <TypeText>string</TypeText> | Validation is initially triggered on the first `blur` event. After that, it is triggered on every `change` event.<br/><br/>**Note:** when using with `Controller`, make sure to wire up `onBlur` with the `render` prop. |
@@ -186,10 +186,10 @@ function App() {
 
 ---
 
-This property is related to value update behaviors. When `values` or `defaultValues` are updated, the `reset` API is invoked internally. It's important to specify the desired behavior after `values` or `defaultValues` are asynchronously updated. The configuration option itself is a reference to the [reset](/docs/useform/reset) method's options.
+This property controls which state is retained when a change to `values` or the resolution of async `defaultValues` resets the form. Synchronous `defaultValues` are cached after mount; call [`reset`](/docs/useform/reset) to replace them later. These options use the same settings as the `reset` method.
 
 ```javascript copy
-// by default, an asynchronous update to values or defaultValues will reset the form values
+// A change to values or the resolution of async defaultValues resets the form values
 useForm({ values })
 useForm({ defaultValues: async () => await fetch() })
 
@@ -228,7 +228,7 @@ When set to `true` (default), and the user submits a form that fails validation,
 
 <Admonition type="note">
 
-- Only works when the field's `ref` is actually attached to a DOM element — e.g. `<input {...register('test')} />`. A custom-registered input whose returned props are never spread onto a real element (so no `ref` is attached) won't receive focus, since there's nothing to focus.
+- Works when the registered ref exposes a `focus()` method. Custom inputs can work if you connect the ref to a focusable input or component (for example, through `Controller`); disabled and hidden refs are skipped.
 - The focus order is based on the `register` order.
 
 </Admonition>
@@ -284,7 +284,7 @@ const {
 
 By default, an input value will be retained when an input is removed. However, you can set `shouldUnregister` to `true` to `unregister` the input during unmount.
 
-- This is a global configuration that overrides child-level configurations. To have individual behavior, set the configuration at the component or hook level, not at `useForm`.
+- Setting this to `true` makes unmount removal the default for the whole form; a field-level `shouldUnregister: false` cannot opt out. Keep the default `false` and set `shouldUnregister: true` on individual components or hooks when you only want per-field behavior.
 - By default, `shouldUnregister: false` means unmounted fields are **not validated** by built-in validation.
 - By setting `shouldUnregister` to true at `useForm` level, `defaultValues` will **not** be merged against submission result.
 - Setting `shouldUnregister: true` makes your form behave more closely to native forms.
@@ -292,12 +292,23 @@ By default, an input value will be retained when an input is removed. However, y
   - Unmounting an input removes its value.
   - Hidden inputs should use the `hidden` attribute for storing hidden data.
   - Only registered inputs are included as submission data.
-  - Unmounted inputs must be notified at either `useForm` or `useWatch`'s `useEffect` for the hook form to verify that the input is unmounted from the DOM.
+  - When a conditional input is controlled by state outside React Hook Form, React Hook Form needs a render to observe the unmount. If only a nested component re-renders, call `unregister` explicitly or subscribe to the condition with `useWatch`.
 
     ```javascript
-    const NotWork = ({ register, show }) => {
-      // ❌ won't get notified; you need to invoke unregister
-      return show && <input {...register("test")} />
+    import { useState } from "react"
+
+    const NotWork = ({ register }) => {
+      const [show, setShow] = useState(false)
+
+      // This component's local state does not re-render the useForm owner.
+      return (
+        <>
+          <button type="button" onClick={() => setShow((visible) => !visible)}>
+            Toggle field
+          </button>
+          {show && <input {...register("test")} />}
+        </>
+      )
     }
 
     const Work = ({ control, register }) => {
@@ -308,14 +319,11 @@ By default, an input value will be retained when an input is removed. However, y
     }
 
     const App = () => {
-      const [showNotWork, setShowNotWork] = useState(false)
       const { register, control } = useForm({ shouldUnregister: true })
       return (
         <div>
           <input type="checkbox" {...register("show")} />
-          {/* ✅ gets notified in useForm's useEffect */}
-          {showNotWork && <input {...register("test2")} />}
-          <NotWork register={register} show={showNotWork} />
+          <NotWork register={register} />
           <Work control={control} register={register} />
         </div>
       )
@@ -788,6 +796,7 @@ The following list contains references to `useForm` return props.
 - [formState](/docs/useform/formstate)
 - [watch](/docs/useform/watch)
 - [subscribe](/docs/useform/subscribe)
+- [select](/docs/useform/select)
 - [handleSubmit](/docs/useform/handlesubmit)
 - [reset](/docs/useform/reset)
 - [resetField](/docs/useform/resetfield)

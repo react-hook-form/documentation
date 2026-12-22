@@ -1,0 +1,386 @@
+---
+title: select
+seoTitle: "select: Scope and Reshape React Form Fields"
+description: Work with one part of your form using short, type-safe names.
+metaDescription: Use React Hook Form select() to scope methods to a nested object, field, or reshaped group of fields, and build reusable, type-safe form components.
+sidebar: apiLinks
+---
+
+## \</> `select:` <TypeText>(path | map) => FormSelection</TypeText> <Since version="7.95.0" />
+
+`select` gives you a view of one part of your form. The view has the form methods you already know, such as `register`, `setValue`, `formState` and `control`, but its field names start from the part you picked.
+
+```tsx
+const user = form.select("user")
+
+<input {...user.register("firstName")} /> // registers "user.firstName"
+```
+
+A selection does not create a new form. It reads and writes the same underlying values, runs the same validation, and submits with the same `handleSubmit`. A map can expose those values under different names and shapes.
+
+**Use it when you want to:**
+
+- Stop repeating long paths such as `"billing.address.city"`.
+- Write a form component once, for example `<AddressFields />`, and reuse it for `billing.address` and `shipping.address`.
+- Give a component field names that are different from the names in your form data.
+
+### Props
+
+---
+
+| Name | Type                                            | Description                                                                                                                                 | Example                                                         |
+| ---- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| path | <TypeText>string</TypeText>                     | Select a nested object, an array, or a single field. TypeScript suggests the valid paths for you.                                           | `select("user")`<br/>`select("user.firstName")`                 |
+| map  | <TypeText>`Record<string, string>`</TypeText>   | Reshape fields into a new object. Each key is the name you want to use, and each value is a path relative to the current selection.         | `select({ name: "user.firstName", city: "user.address.city" })` |
+| map  | <TypeText>`[Record<string, string>]`</TypeText> | Called on an array selection, it reshapes **each item** of the array. Map values are paths relative to each item. Wrap the map in an array. | `select("items").select([{ label: "name", amount: "price" }])`  |
+
+### Return
+
+---
+
+A `FormSelection`. Its type depends on what you selected.
+
+| You selected                            | You get                                                                                                                                                                                                                                                                                        |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| An object, or a map of fields           | The form methods, with names relative to the selection: `register`, `unregister`, `watch`, `getValues`, `getErrors`, `getFieldState`, `setValue`, `setValues`, `setError`, `clearErrors`, `trigger`, `resetField`, `setFocus`, `subscribe`, `formState` and `control`.                         |
+| A single field or an array (a **leaf**) | Methods for that one value, **without a name argument**: `register()`, `unregister()`, `watch()`, `getValues()`, `getErrors()`, `getFieldState()`, `setError(error)`, `clearErrors()`, `trigger()`, `resetField()`, `setFocus()`, `formState` and `control`. Array selections also have `map`. |
+| Any selection                           | `name` (the full path), `select` (select again from here), and the type helpers `narrow` and `cast`.                                                                                                                                                                                           |
+
+`handleSubmit`, `reset`, `resetDefaultValues` and `Form` belong to the whole form, so selections don't have them. Use the methods from `useForm` for these.
+
+Leaf selections don't have `setValue`, `setValues` or `subscribe`. Call these methods on the parent selection or the form instead. For example, `user.setValue("firstName", "Bill")` sets the field that `form.select("user.firstName")` selects.
+
+The `formState` on a leaf selection has no `errors`, `dirtyFields`, `touchedFields` or `validatingFields`. Use `getFieldState()`, or `fieldState` from `useController`, to read the state of that one field.
+
+<Admonition type="important" title="Rules">
+
+- Selections are cached. `form.select("user")` returns the same object on every render, so you can pass it to child components, `React.memo` and hook dependency arrays without `useMemo`. Maps are cached too, and the order of their keys does not matter.
+- Pass `selection.control` to hooks and components such as `useController`, `useWatch`, `useFormState`, `useFieldArray`, `Controller` and `FieldArray`. They then use names relative to the selection. Don't call methods on `control` yourself.
+- `formState` on an object selection only contains its own part of the form. `errors`, `dirtyFields`, `touchedFields`, `validatingFields`, `defaultValues`, `isDirty` and `isValidating` are scoped. `isValid`, `isSubmitting`, `isSubmitted` and `submitCount` describe the whole form.
+- A `Controller` or `useController` controls one field. Give it a leaf selection's `control`, or a `name` inside an object selection. It cannot control a reshaped group of fields as one value.
+
+</Admonition>
+
+### Examples
+
+---
+
+**Select a nested object**
+
+Write each name once, relative to the object:
+
+```tsx copy
+import { useForm } from "react-hook-form"
+
+type FormValues = {
+  user: {
+    firstName: string
+    lastName: string
+  }
+}
+
+export default function App() {
+  const form = useForm<FormValues>()
+  const user = form.select("user")
+
+  return (
+    <form onSubmit={form.handleSubmit(console.log)}>
+      <input {...user.register("firstName", { required: true })} />
+      <input {...user.register("lastName")} />
+      <button>Submit</button>
+    </form>
+  )
+}
+```
+
+The inputs are still named `user.firstName` and `user.lastName`, and `handleSubmit` receives the full form values.
+
+**Select a single field**
+
+A leaf selection needs no name, so a component can receive one field and doesn't need to know where it is in the form:
+
+```tsx copy
+import { useForm, type FormSelection } from "react-hook-form"
+
+function EmailInput({ email }: { email: FormSelection<string> }) {
+  return (
+    <input type="email" {...email.register({ required: "Enter an email" })} />
+  )
+}
+
+export default function App() {
+  const form = useForm<{ contact: { email: string } }>()
+
+  return (
+    <form onSubmit={form.handleSubmit(console.log)}>
+      <EmailInput email={form.select("contact.email")} />
+      <button>Submit</button>
+    </form>
+  )
+}
+```
+
+The generic describes the selected value type: `FormSelection<string>` accepts a selection of any `string` field, while `FormSelection<{ street: string; city: string }>` accepts a selection of an object with those fields. The same `EmailInput` component can therefore work with `contact.email`, `billing.email` or a field in another form.
+
+**Reuse a form component**
+
+This is where `select` helps most. Type the component's `control` with the shape it edits, and pass it the `control` of any selection that has that shape:
+
+```tsx copy
+import {
+  useForm,
+  useController,
+  useFormState,
+  type Control,
+} from "react-hook-form"
+
+type Address = {
+  street: string
+  city: string
+}
+
+type FormValues = {
+  billing: Address
+  shipping: Address
+}
+
+function AddressFields({ control }: { control: Control<Address> }) {
+  const { field } = useController({ control, name: "city" })
+  const { errors } = useFormState({ control })
+
+  return (
+    <fieldset>
+      <input {...field} />
+      {errors.city && <p>{errors.city.message}</p>}
+    </fieldset>
+  )
+}
+
+export default function App() {
+  const form = useForm<FormValues>()
+
+  return (
+    <form onSubmit={form.handleSubmit(console.log)}>
+      <AddressFields control={form.select("billing").control} />
+      <AddressFields control={form.select("shipping").control} />
+      <button>Submit</button>
+    </form>
+  )
+}
+```
+
+`AddressFields` only knows about `street` and `city`. It works anywhere in any form that has an `Address`, and TypeScript reports an error if you pass the `control` of a different shape.
+
+**Reshape fields**
+
+Pass a map to give fields the names a component expects. The keys are the new names, and the values are paths in the form:
+
+```tsx copy
+const person = form.select({
+  name: "user.firstName",
+  city: "user.address.city",
+})
+
+person.register("name") // registers "user.firstName"
+person.getValues() // { name: "Bill", city: "Sydney" }
+person.setValue("city", "Tokyo") // sets "user.address.city"
+```
+
+**Reshape a field array**
+
+Select the array, then pass a map wrapped in an array to rename the fields of each item. `useFieldArray` reads and writes items in the new shape:
+
+```tsx copy
+import { useForm, useFieldArray } from "react-hook-form"
+
+type FormValues = {
+  items: { name: string; price: number }[]
+}
+
+export default function App() {
+  const form = useForm<FormValues>({
+    defaultValues: { items: [{ name: "Pen", price: 2 }] },
+  })
+  const products = form
+    .select("items")
+    .select([{ label: "name", amount: "price" }])
+  const { fields, append } = useFieldArray({ control: products.control })
+
+  return (
+    <form onSubmit={form.handleSubmit(console.log)}>
+      {products.map(fields, (field, item) => (
+        <div key={field.id}>
+          <input {...item.register("label")} />
+          <input type="number" {...item.register("amount")} />
+        </div>
+      ))}
+
+      {/* saved to the form as { name: "", price: 0 } */}
+      <button type="button" onClick={() => append({ label: "", amount: 0 })}>
+        Add
+      </button>
+    </form>
+  )
+}
+```
+
+`map` works like `fields.map`, and also gives you a selection for each item. The callback receives `(field, item, index, fields, origin)`, where `origin` is the array selection.
+
+**Use a selection from context**
+
+`select` is also returned from `useFormContext`, so a deep component can scope itself:
+
+```tsx copy
+import { useFormContext } from "react-hook-form"
+
+type FormValues = {
+  user: { address: { city: string } }
+}
+
+function CityInput() {
+  const { select } = useFormContext<FormValues>()
+  const city = select("user.address.city")
+
+  return <input {...city.register({ required: true })} />
+}
+```
+
+**Control a single field**
+
+Pass a leaf selection's `control` to `Controller` or `useController`. You don't need a `name`:
+
+```tsx copy
+import { Controller, useForm } from "react-hook-form"
+
+export default function App() {
+  const form = useForm<{ user: { country: string } }>()
+
+  return (
+    <Controller
+      control={form.select("user.country").control}
+      render={({ field }) => (
+        <select {...field}>
+          <option value="au">Australia</option>
+          <option value="jp">Japan</option>
+        </select>
+      )}
+    />
+  )
+}
+```
+
+### TypeScript
+
+---
+
+Paths and values are checked from your form type, at every level:
+
+```tsx
+const user = form.select("user")
+
+user.register("firstName") // ✅
+user.register("firstNam") // ❌ type error
+form.select({ name: "user.nope" }) // ❌ type error
+
+const city = form.select("user.address.city")
+city.getValues() // string
+```
+
+Two helpers change only the type. They return the same selection and do nothing at runtime:
+
+- `narrow(key, value)` narrows a union by its discriminant, for example `form.select("pet").narrow("type", "dog")`. Use it when you already know which member of the union the form holds.
+- `cast<T>()` sets the type yourself, for example `form.select("title").cast<number>()`. TypeScript can't check this, so use `narrow` when you can.
+
+### Tips
+
+---
+
+- Call `select` during render. Repeated calls with the same path or map reuse the cached selection object.
+- Pass the selection, or its `control`, to child components instead of a path string. The child cannot then read or write fields outside its part of the form.
+- Selecting adds no subscription. Reading `selection.formState` or calling `selection.watch()` during render re-renders the component that called `useForm`, as `form.formState` does. In a child component, use [`useFormState`](/docs/useformstate) or [`useWatch`](/docs/usewatch) with `selection.control`, so only that child re-renders.
+- `selection.name` is the full path, for example `"user.address"`. Use it for labels or test IDs.
+
+### Troubleshooting
+
+---
+
+<Troubleshoot>
+
+#### `handleSubmit` or `reset` is undefined on a selection
+
+<Why>
+
+Submitting and resetting act on the whole form, so selections don't have these methods.
+
+</Why>
+
+<Fix>
+
+Use the methods from `useForm` or `useFormContext`:
+
+```tsx
+const form = useForm<FormValues>()
+const user = form.select("user")
+
+<form onSubmit={form.handleSubmit(onSubmit)}>
+```
+
+</Fix>
+
+</Troubleshoot>
+
+<Troubleshoot>
+
+#### `formState.errors` on a selection is empty, but the form is invalid
+
+<Why>
+
+`errors` on a selection only contains the errors of the selected fields. An error in another part of the form shows in `form.formState.errors` and makes `isValid` false, but it is not in the selection's `errors`.
+
+</Why>
+
+<Fix>
+
+Read errors for the whole form from `form.formState`, and use the selection's `errors` for its own fields:
+
+```tsx
+const user = form.select("user")
+
+user.formState.errors.firstName // this part of the form
+form.formState.errors.title // the whole form
+```
+
+</Fix>
+
+</Troubleshoot>
+
+<Troubleshoot>
+
+#### A child component shows old errors or values from a selection
+
+<Why>
+
+`selection.formState` and `selection.watch()` read the current state when they are called, but they don't re-render the child that calls them. The update re-renders the component that called `useForm`. A child wrapped in `React.memo` gets the same cached selection, so it doesn't re-render.
+
+</Why>
+
+<Fix>
+
+Subscribe in the child with `useFormState` or `useWatch`, and pass `selection.control`:
+
+```tsx
+import React from "react"
+import { useFormState, type FormSelection } from "react-hook-form"
+
+type User = { firstName: string }
+
+const UserErrors = React.memo(({ user }: { user: FormSelection<User> }) => {
+  const { errors } = useFormState({ control: user.control })
+
+  return <p>{errors.firstName?.message}</p>
+})
+```
+
+</Fix>
+
+</Troubleshoot>

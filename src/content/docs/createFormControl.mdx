@@ -22,29 +22,38 @@ This function creates the entire form state subscription and allows you to subsc
 
 ---
 
-| Name          | Type                           | Description                                                                               |
-| ------------- | ------------------------------ | ----------------------------------------------------------------------------------------- |
-| `formControl` | <TypeText>Object</TypeText>    | control object for `useForm` hook                                                         |
-| `control`     | <TypeText>Object</TypeText>    | control object for `useController`, `useFormState`, `useWatch`                            |
-| `subscribe`   | <TypeText>Function</TypeText>  | function to [subscribe](/docs/useform/subscribe) for form state updates without rendering |
-| `...returns`  | <TypeText>Functions</TypeText> | `useForm` return methods                                                                  |
+| Name          | Type                           | Description                                                                                       |
+| ------------- | ------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `formControl` | <TypeText>Object</TypeText>    | control object for `useForm` hook                                                                 |
+| `control`     | <TypeText>Object</TypeText>    | control object for `Controller`, `useController`, `useFormState`, `useWatch`, and `useFieldArray` |
+| `subscribe`   | <TypeText>Function</TypeText>  | function to [subscribe](/docs/useform/subscribe) for form state updates without rendering         |
+| `...returns`  | <TypeText>Functions</TypeText> | `useForm` return methods                                                                          |
 
 <Admonition type="important" title="Notes">
-  - This function is completely optional; you can consider using this instead of
-  the `useFormContext` API. - You may find it useful if you would like to
-  subscribe to `formState` while skipping React re-renders.
+
+- This function is optional. Use it when you need to create or access form methods outside a React component, or subscribe to form state without causing a React render.
+
 </Admonition>
 
 <Admonition type="important" title="Rules">
 
-- You should either use this API or the Context API
+- If you use methods directly from `createFormControl`, you don't need a `FormProvider`. To give nested components access through `useFormContext`, pass `formControl` to `useForm` and provide the returned methods:
 
   ```tsx
-  const props = createFormControl()
+  const { formControl } = createFormControl()
+  const methods = useForm({ formControl })
 
-  <FormProvider {...props} /> // ❌ You don't need a provider
+  <FormProvider {...methods}>
+    <NestedFields />
+  </FormProvider>
+  ```
 
-  <input {...props.register("name")} /> // ✅ Use method directly from createFormControl
+- If nested components don't need context, use the methods directly from `createFormControl`:
+
+  ```tsx
+  const { register } = createFormControl()
+
+  <input {...register("name")} />
   ```
 
 - Create the control once. Passing a new instance to `useForm({ formControl })` re-initializes the form. A control created at module scope is a single form shared by every component that uses it and, during server rendering, by every request. For one form per component instance, create it lazily:
