@@ -158,3 +158,27 @@ Destructure the value during render, as in `const { formState: { isValid } } = u
 </Fix>
 
 </Troubleshoot>
+
+<Troubleshoot>
+
+#### `isValid` is always `false`, but no error is shown
+
+<Why>
+
+A field without an input on the page is failing. With a [`resolver`](/docs/useform#resolver), the whole schema must pass, including fields you never rendered, such as an `id` or a field from a hidden section. Its error is in `errors`, but nothing displays it. The submit handler doesn't run either.
+
+</Why>
+
+<Fix>
+
+Submit the form once and log `errors` to find the field:
+
+```javascript
+handleSubmit(onSubmit, (errors) => console.log(errors))
+```
+
+Then give the field a valid value in `defaultValues`, make it optional in the schema, or remove it from the schema.
+
+</Fix>
+
+</Troubleshoot>
