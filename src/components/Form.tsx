@@ -9,7 +9,6 @@ import clsx from "clsx"
 import HomeSection from "./HomeSection"
 import typographyStyles from "../styles/typography.module.css"
 import FormFields from "./FormFields"
-import goToBuilder from "./utils/goToBuilder"
 import styles from "./Form.module.css"
 
 const animationProps = {
@@ -25,15 +24,13 @@ const animationProps = {
 function Form({
   onSubmit,
   submitData,
-  toggleBuilder,
-  formUpdated,
+  onEdit,
   methods,
   devTool,
 }: {
   onSubmit: (data: Record<string, unknown>) => void
   submitData: Record<string, unknown>
-  toggleBuilder: (state: boolean) => void
-  formUpdated: boolean
+  onEdit?: () => void
   methods: UseFormReturn<FieldValues, Record<string, unknown>>
   devTool?: boolean
 }) {
@@ -48,20 +45,6 @@ function Form({
 
   const content = (
     <>
-      {!devTool && formUpdated && (
-        <Animate
-          play={formUpdated}
-          start={{ opacity: 0, transform: "translateY(20px)" }}
-          end={{ opacity: 1 }}
-          delay={1.5}
-          render={({ style }) => (
-            <p style={{ marginBottom: 20, ...style }}>
-              <b className={typographyStyles.note}>Note:</b> your form has been
-              updated.
-            </p>
-          )}
-        />
-      )}
       <div className={clsx(styles.wrapper, !devTool && styles.homeDemo)}>
         {/* eslint-disable-next-line @typescript-eslint/no-misused-promises */}
         <form className={styles.demoForm} onSubmit={handleSubmit(onSubmit)}>
@@ -75,7 +58,7 @@ function Form({
             {home.liveDemo.submit}
           </button>
 
-          {!devTool && (
+          {!devTool && onEdit && (
             <>
               <h3
                 className={typographyStyles.title}
@@ -93,8 +76,7 @@ function Form({
                 type="button"
                 onClick={() => {
                   reset()
-                  toggleBuilder(true)
-                  goToBuilder()
+                  onEdit()
                 }}
               >
                 {generic.edit}

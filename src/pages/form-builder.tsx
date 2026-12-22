@@ -6,7 +6,7 @@ const Api = () => {
   return (
     <>
       <Seo title={builder.title} description={builder.description} />
-      <BuilderPage isStatic />
+      <BuilderPage />
     </>
   )
 }
