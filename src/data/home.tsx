@@ -46,11 +46,6 @@ export default {
     description:
       "Isolate component re-renders for better performance on your page or app. Type in both forms to compare.",
   },
-  watcher: {
-    title: "Subscriptions",
-    description:
-      "Performance is an important aspect of user experience in terms of building forms. Subscribe to individual input and form state updates without re-rendering the entire form.",
-  },
   mount: {
     title: "Faster Mounting",
     description:
@@ -62,9 +57,9 @@ export default {
   liveDemo: {
     description: (
       <>
-        The following form demonstrates form validation in action. Each column
-        represents what has been captured in the custom hook. You can also
-        change fields in the form by clicking the <strong>EDIT</strong> button.
+        This form is built from the fields above and validates as you type. Each
+        column shows what the hook has captured. Click <strong>EDIT</strong> to
+        change the fields.
       </>
     ),
     submit: "Submit",

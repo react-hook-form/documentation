@@ -1,6 +1,4 @@
-import { useState, useRef, useEffect, memo, RefObject } from "react"
-import { useRouter } from "next/router"
-import { Animate } from "react-simple-animate"
+import { useState, useRef, useEffect, memo } from "react"
 import clsx from "clsx"
 import { useForm } from "react-hook-form"
 import type { SubmitHandler } from "react-hook-form"
@@ -11,7 +9,7 @@ import generateCode from "./logic/generateCode"
 import copyClipBoard from "./utils/copyClipBoard"
 import Footer from "./Footer"
 import LearnMore from "./learnMore"
-import goToBuilder from "./utils/goToBuilder"
+import Form from "./Form"
 import builder from "../data/builder"
 import generic from "../data/generic"
 import styles from "./BuilderPage.module.css"
@@ -33,17 +31,7 @@ const defaultValue: FormFieldDefinitionItem = {
   options: "",
 }
 
-function BuilderPage({
-  showBuilder,
-  toggleBuilder,
-  HomeRef,
-  isStatic,
-}: {
-  showBuilder?: boolean
-  toggleBuilder?: (state: boolean) => void
-  HomeRef?: RefObject<HTMLDivElement | null>
-  isStatic?: boolean
-}) {
+function BuilderPage() {
   const {
     state: { formData = [] },
     actions: { updateFormData },
@@ -61,7 +49,9 @@ function BuilderPage({
   const errors = formState.errors
   const [editIndex, setEditIndex] = useState(-1)
   const copyFormData = useRef<GlobalState["formData"]>([])
-  const closeButton = useRef<HTMLButtonElement>(null)
+  const demo = useRef<HTMLDivElement>(null)
+  const demoMethods = useForm()
+  const [submitData, setSubmitData] = useState<Record<string, unknown>>({})
   const [showValidation, toggleValidation] = useState(false)
   const [copied, setCopied] = useState(false)
 
@@ -96,7 +86,6 @@ function BuilderPage({
   copyFormData.current = formData
   const editIndexRef = useRef<number | null>(null)
   editIndexRef.current = editIndex
-  const router = useRouter()
 
   const validate = (value: unknown) => {
     return (
@@ -105,12 +94,6 @@ function BuilderPage({
       ) || editIndexRef.current !== -1
     )
   }
-
-  useEffect(() => {
-    if (showBuilder && closeButton.current) {
-      closeButton.current.focus()
-    }
-  }, [showBuilder])
 
   useEffect(() => {
     setValue("toggle", shouldToggleOn)
@@ -127,7 +110,7 @@ function BuilderPage({
   const code = generateCode(formData)
   const showValidationFields = shouldToggleOn || showValidation
 
-  const child = (
+  return (
     <div className={cards.page}>
       <PageHeader
         eyebrow="Tools"
@@ -164,8 +147,7 @@ function BuilderPage({
             </h2>
           </header>
           <p className={styles.hint}>
-            Create or update a field. Generate Form loads it into the live demo
-            on the homepage.
+            Create or update a field. It shows up in the live demo below.
           </p>
 
           {/* eslint-disable-next-line @typescript-eslint/no-misused-promises */}
@@ -313,13 +295,7 @@ function BuilderPage({
                   className={styles.secondary}
                   type="button"
                   onClick={() => {
-                    if (toggleBuilder) {
-                      toggleBuilder(false)
-                      document.body.style.overflow = "auto"
-                      HomeRef?.current?.scrollIntoView({ behavior: "smooth" })
-                    } else {
-                      router.push("/?goToDemo&updated=true")
-                    }
+                    demo.current?.scrollIntoView({ behavior: "smooth" })
                   }}
                 >
                   {builder.inputCreator.generate} →
@@ -363,45 +339,21 @@ function BuilderPage({
         </section>
       </div>
 
+      <div ref={demo}>
+        <Form
+          methods={demoMethods}
+          onSubmit={setSubmitData}
+          submitData={submitData}
+          onEdit={() => {
+            form.current?.scrollIntoView({ behavior: "smooth" })
+          }}
+        />
+      </div>
+
       <LearnMore />
 
       <Footer />
     </div>
-  )
-
-  if (isStatic) return child
-
-  return (
-    <Animate
-      play={showBuilder || isStatic}
-      easeType="ease-in"
-      duration={0.5}
-      start={{
-        transform: "translateY(100vh)",
-      }}
-      end={{
-        transform: "translateY(0)",
-      }}
-      render={({ style }) => (
-        <main className={styles.root} style={style}>
-          <div id="builder" className={styles.builder}>
-            <button
-              className={styles.closeButton}
-              aria-label="close builder"
-              ref={closeButton}
-              onClick={() => {
-                toggleBuilder?.(false)
-                goToBuilder(false)
-              }}
-            >
-              &#10005;
-            </button>
-
-            {child}
-          </div>
-        </main>
-      )}
-    />
   )
 }
 

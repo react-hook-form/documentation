@@ -211,9 +211,7 @@ export default function DevTools() {
               <Form
                 onSubmit={(data) => console.log(data)}
                 submitData={{}}
-                toggleBuilder={() => {}}
                 methods={methods}
-                formUpdated
                 devTool
               />
             </div>

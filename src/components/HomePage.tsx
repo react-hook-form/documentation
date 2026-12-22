@@ -1,21 +1,15 @@
-import { useState, useRef, useEffect, memo } from "react"
-import { useForm } from "react-hook-form"
-import type { SubmitHandler } from "react-hook-form"
+import { useState, memo } from "react"
 import Link from "next/link"
-import Form from "./Form"
 import Hero from "./Hero"
 import HomeSection from "./HomeSection"
 import IntroVideo from "./IntroVideo"
-import Watcher from "./Watcher"
 import CodePerfCompareSection from "./CodePerfCompareSection"
 import IsolateRender from "./IsolateRender"
 import FooterContent from "./Footer"
-import Builder from "./BuilderPage"
 import FeaturesList from "./FeaturesList"
 import home from "../data/home"
 import styles from "./HomePage.module.css"
 import { SponsorsList } from "./sponsorsList"
-import { useRouter } from "next/router"
 import { GeneralObserver } from "./general-observer"
 import FlipNumbers from "react-flip-numbers"
 import useWindowSize from "./utils/useWindowSize"
@@ -86,45 +80,17 @@ function formatDownloads(n: number): string {
 }
 
 function HomePage({ monthlyDownloads = 0 }: { monthlyDownloads?: number }) {
-  const [submitData, updateSubmitData] = useState({})
-  const [showBuilder, toggleBuilder] = useState(false)
-  const HomeRef = useRef<HTMLDivElement>(null)
-
   const [featurePlay, setFeaturePlay] = useState(false)
   const [isolatePlay, setIsolatePlay] = useState(false)
   // const [isCardPlay, setCardPlay] = useState(false)
   const [renderPlay, setRenderPlay] = useState(false)
   const [renderCounter, setCounterPlay] = useState(false)
-  const [formUpdated, setFormUpdated] = useState(false)
   const { width: windowWidth } = useWindowSize()
   // FlipNumbers only takes pixel sizes, so shrink it on narrow screens.
   const counterHeight = windowWidth > 0 && windowWidth < 480 ? 64 : 96
-  const [watchPlay, setWatchPlay] = useState(false)
-  const { query } = useRouter()
-  const methods = useForm()
-
-  const onSubmit: SubmitHandler<Record<string, unknown>> = (data) => {
-    updateSubmitData(data)
-  }
-
-  useEffect(() => {
-    if (query["goToDemo"] === "") {
-      setTimeout(() => {
-        HomeRef.current?.scrollIntoView({ behavior: "smooth" })
-
-        if (query["updated"]) {
-          setFormUpdated(true)
-        }
-      }, 100)
-    }
-  }, [query])
 
   return (
     <div className={styles.root}>
-      {showBuilder && (
-        <Builder showBuilder toggleBuilder={toggleBuilder} HomeRef={HomeRef} />
-      )}
-
       <main>
         <Hero />
 
@@ -136,16 +102,6 @@ function HomePage({ monthlyDownloads = 0 }: { monthlyDownloads?: number }) {
           <FeaturesList isPlayFeature={featurePlay} />
         </GeneralObserver>
 
-        <div ref={HomeRef} />
-
-        <Form
-          methods={methods}
-          onSubmit={onSubmit}
-          submitData={submitData}
-          toggleBuilder={toggleBuilder}
-          formUpdated={formUpdated}
-        />
-
         <SponsorsList />
 
         <GeneralObserver
@@ -155,14 +111,6 @@ function HomePage({ monthlyDownloads = 0 }: { monthlyDownloads?: number }) {
         >
           <IsolateRender isIsolatePlay={isolatePlay} />
         </GeneralObserver>
-        <GeneralObserver
-          onEnter={() => {
-            setWatchPlay(true)
-          }}
-        >
-          <Watcher isPlayWatch={watchPlay} />
-        </GeneralObserver>
-
         <GeneralObserver
           onEnter={() => {
             setRenderPlay(true)

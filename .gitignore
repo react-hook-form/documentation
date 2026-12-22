@@ -37,3 +37,6 @@ tsconfig.tsbuildinfo
 /public/**/*.md
 /public/llms.txt
 /public/llms-full.txt
+
+# local agent instructions
+/AGENTS.md

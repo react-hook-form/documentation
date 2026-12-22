@@ -1,6 +1,17 @@
 import styles from "./sponsorsList.module.css"
 
-const sponsors = [
+const sponsors: {
+  name: string
+  url: string
+  logo: string
+  invertOnLight?: boolean
+}[] = [
+  {
+    name: "ElevenLabs",
+    url: "https://elevenlabs.io/",
+    logo: "/images/elevenlabs-avatar.svg",
+    invertOnLight: true,
+  },
   {
     name: "follower24",
     url: "https://www.follower24.de/",
@@ -21,7 +32,7 @@ export function SponsorsList() {
       </p>
 
       <ul className={styles.grid}>
-        {sponsors.map(({ name, url, logo }) => (
+        {sponsors.map(({ name, url, logo, invertOnLight }) => (
           <li key={name}>
             <a
               className={styles.card}
@@ -29,7 +40,15 @@ export function SponsorsList() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <img className={styles.logo} src={logo} alt="" />
+              <img
+                className={
+                  invertOnLight
+                    ? `${styles.logo} ${styles.invertOnLight}`
+                    : styles.logo
+                }
+                src={logo}
+                alt=""
+              />
               <span className={styles.name}>{name}</span>
             </a>
           </li>
