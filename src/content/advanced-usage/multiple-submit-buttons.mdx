@@ -1,0 +1,114 @@
+---
+title: Multiple submit buttons
+seoTitle: "Multiple Submit Buttons in React Hook Form"
+description: Give one form several actions, such as Save draft and Publish.
+metaDescription: "Handle multiple submit buttons in React Hook Form: find which button was clicked, run a different action for each, and save a draft without validation."
+sidebar: advancedLinks
+---
+
+A form often needs more than one action, such as **Publish** and **Save draft**. The right approach depends on whether each action needs valid data:
+
+| The button…                              | Use                                                                              |
+| ---------------------------------------- | -------------------------------------------------------------------------------- |
+| Submits valid data, like the main action | `type="submit"` with a `value`, and read which button was clicked                |
+| Saves unfinished work without validation | `type="button"`, and read the values with [`getValues`](/docs/useform/getvalues) |
+
+## Example
+
+**Publish** and **Publish and add another** both validate the form. **Save draft** accepts whatever the user has typed so far.
+
+```tsx copy
+import { useState, type BaseSyntheticEvent } from "react"
+import { useForm } from "react-hook-form"
+
+type PostValues = { title: string; body: string }
+
+async function post(url: string, values: PostValues) {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(values),
+  })
+  if (!response.ok) throw new Error("Request failed")
+}
+
+export default function PostForm() {
+  const [status, setStatus] = useState("")
+  const {
+    register,
+    handleSubmit,
+    getValues,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<PostValues>({ defaultValues: { title: "", body: "" } })
+
+  const onPublish = async (values: PostValues, event?: BaseSyntheticEvent) => {
+    // The button that submitted the form.
+    const { submitter } = event?.nativeEvent as SubmitEvent
+    const intent = (submitter as HTMLButtonElement | null)?.value
+
+    try {
+      await post("/api/posts", values)
+      setStatus("Published.")
+      if (intent === "publish-and-new") reset()
+    } catch {
+      setStatus("We couldn't publish your post. Please try again.")
+    }
+  }
+
+  const onSaveDraft = async () => {
+    try {
+      // No validation: a draft can be incomplete.
+      await post("/api/drafts", getValues())
+      setStatus("Draft saved.")
+    } catch {
+      setStatus("We couldn't save your draft. Please try again.")
+    }
+  }
+
+  return (
+    <form noValidate onSubmit={handleSubmit(onPublish)}>
+      <label htmlFor="title">Title</label>
+      <input
+        id="title"
+        aria-invalid={!!errors.title}
+        aria-describedby={errors.title ? "title-error" : undefined}
+        {...register("title", { required: "Enter a title." })}
+      />
+      {errors.title && (
+        <p id="title-error" role="alert">
+          {errors.title.message}
+        </p>
+      )}
+
+      <label htmlFor="body">Body</label>
+      <textarea id="body" {...register("body")} />
+
+      {/* The first submit button is the one Enter uses. */}
+      <button type="submit" value="publish" disabled={isSubmitting}>
+        Publish
+      </button>
+      <button type="submit" value="publish-and-new" disabled={isSubmitting}>
+        Publish and add another
+      </button>
+      <button type="button" onClick={onSaveDraft} disabled={isSubmitting}>
+        Save draft
+      </button>
+
+      {status && <p role="status">{status}</p>}
+    </form>
+  )
+}
+```
+
+How it fits together:
+
+- **`submitter` is the clicked button.** `handleSubmit` passes the submit event as the second argument, and the browser records the button on `event.nativeEvent.submitter`.
+- **Enter uses the first submit button.** When the user presses Enter in a text input, the browser acts as if they clicked the first submit button in the form. Put your main action first.
+- **The draft skips `handleSubmit`.** No validation runs and no errors appear. `isSubmitting` also stays `false`, so track the draft request yourself if you need a loading state.
+
+## Things to watch
+
+- **Always set `type`.** A `<button>` inside a form is a submit button by default, so a Save draft button without `type="button"` also publishes.
+- **Drafts can hold invalid values.** Validate them again when the user publishes, and don't assume on the server that every field is filled in.
+- **Different rules for each action.** If two actions both validate but need different rules, give each its own handler and check the extra rules there with [`setError`](/docs/useform/seterror).

@@ -335,7 +335,7 @@ export type UseFormProps<
 
 ## \</> ValidateForm {#ValidateForm}
 
-The type of [`useForm`](/docs/useform#validate)'s `validate` option — form-level validation that runs alongside (or instead of) a `resolver`.
+The type of [`useForm`](/docs/useform#validate)'s `validate` option — form-level validation for forms without a `resolver`. If you set both, only the `resolver` runs.
 
 ```tsx copy
 export type ValidateFormEventType =

@@ -183,6 +183,16 @@ If the same record is refetched while the user edits it, decide whether to repla
 - `reset(freshValues)` replaces all values and makes them the new baseline.
 - `reset(freshValues, { keepDirtyValues: true })` updates fields the user hasn't touched and keeps edited ones. Read `formState.dirtyFields` in the component for this option to work.
 
+**Lists are matched by position, not by ID.** If the server returns rows in a different order, or adds or removes one, `keepDirtyValues` puts the user's edit on whichever row now has that index. For example, after editing the first of rows A, B, and C, a refetch that returns C, A, B leaves the edit on row C. For forms with a [field array](/docs/usefieldarray), update the form only when there are no unsaved changes:
+
+```tsx
+const { isDirty } = formState
+
+useEffect(() => {
+  if (!isDirty) reset(freshValues)
+}, [freshValues, isDirty, reset])
+```
+
 Do not call `reset` on every render, or every time a query library returns a new object with the same data.
 
 ## Other ways to load data

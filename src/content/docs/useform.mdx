@@ -1017,3 +1017,37 @@ const {
 </Fix>
 
 </Troubleshoot>
+
+<Troubleshoot>
+
+#### A form-level `validate` error does not show in `fieldState.error`
+
+<Why>
+
+Errors returned by the form-level [`validate`](#validate) option are stored under `errors.form`, not under the field's own name. `fieldState.error` and `errors.email` only hold errors from the field's rules or a resolver.
+
+</Why>
+
+<Fix>
+
+Read the error from `errors.form`:
+
+```javascript
+const {
+  formState: { errors },
+} = useForm({
+  validate: ({ formValues }) =>
+    formValues.email
+      ? true
+      : { email: { type: "required", message: "Enter your email." } },
+})
+
+errors.form?.email?.message // ✅
+errors.email?.message // ❌ undefined
+```
+
+If the error should belong to the field, use the `validate` rule of [`register`](/docs/useform/register#options) or a [`resolver`](#resolver).
+
+</Fix>
+
+</Troubleshoot>

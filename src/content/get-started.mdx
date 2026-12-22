@@ -516,9 +516,9 @@ function App() {
 
 ```tsx copy
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
+import { Controller, useForm } from "react-hook-form"
 import { z } from "zod"
-import { Form, FormControl, FormField } from "@/components/ui/form"
+import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 
 const FormSchema = z.object({
@@ -540,20 +540,20 @@ export function InputForm() {
   }
 
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)}>
-        <FormField
-          control={form.control}
-          name="username"
-          render={({ field }) => (
-            <FormControl>
-              <Input {...field} />
-            </FormControl>
-          )}
-        />
-        <button type="submit">Submit</button>
-      </form>
-    </Form>
+    <form onSubmit={form.handleSubmit(onSubmit)}>
+      <Controller
+        control={form.control}
+        name="username"
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor="username">Username</FieldLabel>
+            <Input {...field} id="username" aria-invalid={fieldState.invalid} />
+            <FieldError errors={[fieldState.error]} />
+          </Field>
+        )}
+      />
+      <button type="submit">Submit</button>
+    </form>
   )
 }
 ```

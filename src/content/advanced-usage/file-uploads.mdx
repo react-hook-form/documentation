@@ -1,0 +1,230 @@
+---
+title: File uploads
+seoTitle: "Upload Files Before Submit in React Hook Form"
+description: Upload files as soon as they are chosen, and submit only when they are ready.
+metaDescription: "Upload files in React Hook Form before submit: track pending uploads, block submission until they finish, retry failures, and store only the file IDs."
+sidebar: advancedLinks
+---
+
+There are two ways to send files with a form. Pick one before you write any code:
+
+| Your form…                                                                 | Do this                                                                                                                        |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Sends small files together with the other values                           | `register` the input and send `FormData` on submit. See [file input](/docs/useform/register) and [`Form`](/docs/useform/form). |
+| Uploads each file as soon as it is chosen, for example to a storage bucket | Keep the upload progress in the component, and store only the uploaded file's ID in the form. The rest of this page shows how. |
+
+## What goes where
+
+- **In the form:** what your API needs on submit, such as `{ id, name }` for each uploaded file.
+- **In the component:** everything temporary, such as the `File` object, progress, and failures.
+
+This keeps the submitted values small and serializable, and the rest of the form does not re-render while a file uploads.
+
+## Example
+
+This example expects `POST /api/uploads` to accept one file as `FormData` and return `{ "id": "..." }`.
+
+```tsx copy
+import { useRef, useState, type ChangeEvent } from "react"
+import {
+  FormProvider,
+  useController,
+  useForm,
+  useFormContext,
+} from "react-hook-form"
+
+type UploadedFile = { id: string; name: string }
+type ReportValues = { title: string; attachments: UploadedFile[] }
+
+// Files that are not in the form yet: still uploading, or failed.
+type Upload = { key: string; file: File; status: "uploading" | "failed" }
+
+async function uploadFile(file: File): Promise<UploadedFile> {
+  const body = new FormData()
+  body.append("file", file)
+  const response = await fetch("/api/uploads", { method: "POST", body })
+  if (!response.ok) throw new Error("Upload failed")
+  const { id } = await response.json()
+  return { id, name: file.name }
+}
+
+function AttachmentsField() {
+  const { control, getValues, getFieldState, setValue, trigger } =
+    useFormContext<ReportValues>()
+  const [uploads, setUploads] = useState<Upload[]>([])
+  // Validation reads the ref, so it always sees the latest uploads.
+  const unfinished = useRef(new Map<string, Upload>())
+
+  const { field, fieldState } = useController({
+    control,
+    name: "attachments",
+    rules: {
+      validate: (files) => {
+        const pending = [...unfinished.current.values()]
+        if (pending.some((upload) => upload.status === "failed"))
+          return "Retry or remove the files that failed."
+        if (pending.length > 0) return "Wait for the uploads to finish."
+        return files.length > 0 || "Attach at least one file."
+      },
+    },
+  })
+
+  const sync = () => {
+    setUploads([...unfinished.current.values()])
+    // Update an error that is already on screen, but don't show a new one.
+    if (getFieldState("attachments").invalid) trigger("attachments")
+  }
+
+  const start = async (key: string, file: File) => {
+    unfinished.current.set(key, { key, file, status: "uploading" })
+    sync()
+    try {
+      const uploaded = await uploadFile(file)
+      unfinished.current.delete(key)
+      // Read the value after the upload, because others may have finished.
+      setValue("attachments", [...getValues("attachments"), uploaded], {
+        shouldDirty: true,
+      })
+    } catch {
+      unfinished.current.set(key, { key, file, status: "failed" })
+    }
+    sync()
+  }
+
+  const onSelect = (event: ChangeEvent<HTMLInputElement>) => {
+    for (const file of Array.from(event.target.files ?? [])) {
+      start(crypto.randomUUID(), file)
+    }
+    // Lets the user choose the same file again.
+    event.target.value = ""
+  }
+
+  return (
+    <div>
+      <label htmlFor="attachments">Attachments</label>
+      <input
+        id="attachments"
+        type="file"
+        multiple
+        ref={field.ref}
+        onBlur={field.onBlur}
+        onChange={onSelect}
+        aria-invalid={fieldState.invalid}
+        aria-describedby={fieldState.error ? "attachments-error" : undefined}
+      />
+
+      <ul>
+        {field.value.map((file) => (
+          <li key={file.id}>
+            {file.name}{" "}
+            <button
+              type="button"
+              aria-label={`Remove ${file.name}`}
+              onClick={() => {
+                setValue(
+                  "attachments",
+                  getValues("attachments").filter(({ id }) => id !== file.id),
+                  { shouldDirty: true }
+                )
+                sync()
+              }}
+            >
+              Remove
+            </button>
+          </li>
+        ))}
+        {uploads.map(({ key, file, status }) => (
+          <li key={key}>
+            {file.name}{" "}
+            {status === "uploading" ? (
+              "Uploading…"
+            ) : (
+              <>
+                Upload failed.{" "}
+                <button
+                  type="button"
+                  aria-label={`Retry ${file.name}`}
+                  onClick={() => start(key, file)}
+                >
+                  Retry
+                </button>{" "}
+                <button
+                  type="button"
+                  aria-label={`Remove ${file.name}`}
+                  onClick={() => {
+                    unfinished.current.delete(key)
+                    sync()
+                  }}
+                >
+                  Remove
+                </button>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      {fieldState.error && (
+        <p id="attachments-error" role="alert">
+          {fieldState.error.message}
+        </p>
+      )}
+    </div>
+  )
+}
+
+export default function ReportForm() {
+  const methods = useForm<ReportValues>({
+    defaultValues: { title: "", attachments: [] },
+  })
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = methods
+
+  const onSubmit = async (values: ReportValues) => {
+    // { title: "Q4 report", attachments: [{ id: "file_1", name: "q4.pdf" }] }
+    console.log(values)
+  }
+
+  return (
+    <FormProvider {...methods}>
+      <form noValidate onSubmit={handleSubmit(onSubmit)}>
+        <label htmlFor="title">Title</label>
+        <input
+          id="title"
+          aria-invalid={!!errors.title}
+          aria-describedby={errors.title ? "title-error" : undefined}
+          {...register("title", { required: "Enter a title." })}
+        />
+        {errors.title && (
+          <p id="title-error" role="alert">
+            {errors.title.message}
+          </p>
+        )}
+
+        <AttachmentsField />
+
+        <button type="submit" disabled={isSubmitting}>
+          Save report
+        </button>
+      </form>
+    </FormProvider>
+  )
+}
+```
+
+How it fits together:
+
+- **Unfinished uploads block submission.** The `validate` rule fails while a file is uploading or has failed, so `handleSubmit` does not call `onSubmit`.
+- **Several files can finish in any order.** Each upload reads the current value with [`getValues`](/docs/useform/getvalues) after it finishes, so two uploads do not overwrite each other.
+- **Only failed files are sent again.** Each file has its own status, so a retry does not upload the others twice.
+- **The input has no form value.** Browsers don't let you set the value of a file input. Pass `field.ref` so the input receives focus when validation fails, but don't spread `field` onto it.
+
+## Things to watch
+
+- **Using a schema resolver.** Field-level `rules` don't run when you pass a [`resolver`](/docs/useform#resolver). Check for unfinished uploads before you call `handleSubmit`, or disable the submit button while files upload.
+- **Keep the field mounted while files upload.** Its list of unfinished uploads is lost when it unmounts, so in a [multi-step form](/advanced-usage/multi-step-forms), stay on the step until the uploads finish.
+- **Files nobody submits.** A user can upload a file and then leave. Delete unclaimed files on the server after some time.
+- **Check files on the server.** `accept` and client-side size checks help the user, but they can be bypassed.
