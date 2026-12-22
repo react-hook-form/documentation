@@ -39,43 +39,26 @@ This method returns individual field state. It is useful for retrieving nested f
   getFieldState("test") // ✅ returns state for the registered field
   getFieldState("non-existent-name") // ❌ returns default/false state since this name was never registered
   ```
-- `getFieldState` works by subscribing to form state updates, and you can subscribe to the formState in the following ways:
-  - You can subscribe at the `useForm`, `useFormContext` or `useFormState`. This is will establish the form state subscription and `getFieldState` second argument will no longer be required.
+- To keep the result current during render, subscribe to the matching form-state properties. For example, read `dirtyFields` for a field's `isDirty`, not the form's aggregate `isDirty`.
 
-    ```javascript
-    const {
-      register,
-      formState: { isDirty },
-    } = useForm()
-    register("test")
-    getFieldState("test") // ✅
-    ```
+  ```javascript
+  const {
+    register,
+    getFieldState,
+    formState: { dirtyFields },
+  } = useForm()
+  register("test")
+  const { isDirty } = getFieldState("test")
+  ```
 
-    ```javascript
-    const { isDirty } = useFormState()
-    register("test")
-    getFieldState("test") // ✅
-    ```
+- You can also pass a scoped `useFormState` result as the second argument. Reading field state through that result sets up the relevant subscriptions.
 
-    ```javascript
-    const {
-      register,
-      formState: { isDirty },
-    } = useFormContext()
-    register("test")
-    getFieldState("test") // ✅
-    ```
-
-  - When form state subscription is not set up, you can pass the entire `formState` as the second optional argument by following the example below:
-    ```javascript
-    const { register } = useForm()
-    register("test")
-    const { isDirty } = getFieldState("test") // ❌ formState isDirty is not subscribed at useForm
-    const { register, formState } = useForm()
-    const { isDirty } = getFieldState("test", formState) // ✅ formState.isDirty subscribed
-    const { formState } = useFormContext()
-    const { isTouched } = getFieldState("test", formState) // ✅ formState.touchedFields subscribed
-    ```
+  ```javascript
+  const { control, register, getFieldState } = useForm()
+  const formState = useFormState({ control, name: "test", exact: true })
+  register("test")
+  const { isDirty, isTouched } = getFieldState("test", formState)
+  ```
 
 </Admonition>
 
@@ -90,7 +73,7 @@ export default function App() {
   const {
     register,
     getFieldState,
-    formState: { isDirty, isValid },
+    formState: { dirtyFields, touchedFields },
   } = useForm({
     mode: "onChange",
 
@@ -106,8 +89,8 @@ export default function App() {
   return (
     <form>
       <input {...register("firstName", { required: true })} />{" "}
-      <p>{getFieldState("firstName").isDirty && "dirty"}</p>{" "}
-      <p>{getFieldState("firstName").isTouched && "touched"}</p>
+      <p>{fieldState.isDirty && "dirty"}</p>{" "}
+      <p>{fieldState.isTouched && "touched"}</p>
       <button
         type="button"
         onClick={() => console.log(getFieldState("firstName"))}
