@@ -236,6 +236,7 @@ The following video tutorial explains the `handleSubmit` API in detail.
   })
   ```
 
+- To run a different action for each submit button, read `event.nativeEvent.submitter` from the second argument of `onValid`. See [Multiple submit buttons](/advanced-usage/multiple-submit-buttons).
 - Transform the data inside `onValid` (or in your resolver) and not in the inputs. Inputs keep their raw values, and you send the shape your API needs.
 - When you call `handleSubmit(onValid)()` without an event, nothing calls `preventDefault`. Use this to submit from a keyboard shortcut or a timer.
 

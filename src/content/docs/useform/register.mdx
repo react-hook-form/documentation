@@ -251,7 +251,7 @@ export default function App() {
 
 **File input**
 
-A file input's value is a `FileList`, not a string. `required` works as usual, use `validate` to check things like file size, and build a `FormData` from the files when you submit.
+A file input's value is a `FileList`, not a string. `required` works as usual, use `validate` to check things like file size, and build a `FormData` from the files when you submit. To upload files as soon as they are chosen, see [File uploads](/advanced-usage/file-uploads).
 
 ```tsx copy
 import { useForm } from "react-hook-form"

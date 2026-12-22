@@ -8,6 +8,11 @@ export const advancedLinks: Pages = [
   },
   { name: "Handling server errors", pathname: "/advanced-usage/server-errors" },
   { name: "Multi-step forms", pathname: "/advanced-usage/multi-step-forms" },
+  { name: "File uploads", pathname: "/advanced-usage/file-uploads" },
+  {
+    name: "Multiple submit buttons",
+    pathname: "/advanced-usage/multiple-submit-buttons",
+  },
   { name: "Server Actions", pathname: "/advanced-usage/server-actions" },
   {
     name: "Transform and parse",

@@ -54,7 +54,20 @@ export function ProfileForm() {
 
 ## Input and output types
 
-Most schemas infer the submitted output automatically. When a schema transforms its input, declare both sides explicitly:
+A schema can accept one type and return another. `z.coerce`, `.default()`, and `.transform()` all do this. For these schemas, `z.infer` gives you only the output type, so don't pass it to `useForm` on its own.
+
+The simplest option is to leave out the generic. `useForm` infers both types from the resolver:
+
+```tsx
+const schema = z.object({
+  age: z.coerce.number(),
+  newsletter: z.boolean().default(false),
+})
+
+const form = useForm({ resolver: zodResolver(schema) })
+```
+
+If you need to write the types, declare both sides:
 
 ```tsx
 useForm<z.input<typeof schema>, unknown, z.output<typeof schema>>({
@@ -67,8 +80,66 @@ Use `z.input` for values entered by the form and `z.output` for the parsed data 
 ## Common issues
 
 - Keep validation rules in the schema instead of duplicating them in `register`.
-- Use `z.coerce.number()` or `valueAsNumber` for numeric HTML inputs.
+- Use `valueAsNumber` or `z.coerce.number()` for numeric HTML inputs. With `z.coerce`, see [input and output types](#Inputandoutputtypes).
 - Give controlled components a defined `defaultValue` or `defaultValues` entry.
 - For all messages from a field, use `criteriaMode: "all"` and render the collected error types.
+
+## Troubleshooting
+
+<Troubleshoot>
+
+#### `Type 'Resolver<…>' is not assignable to type 'Resolver<…>'`
+
+<Why>
+
+The schema's input and output types are different, but `useForm<z.infer<typeof schema>>` uses the output type for both. The end of the error message shows which kind of field caused it:
+
+- `Type 'unknown' is not assignable to type 'number'`: a `z.coerce` field. In Zod 4, its input type is `unknown`.
+- `Type 'undefined' is not assignable to type 'boolean'`: a `.default()` field. Its input is optional.
+
+</Why>
+
+<Fix>
+
+Remove the generic, or pass both types:
+
+```tsx
+// ❌ one type for both sides
+useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema) })
+
+// ✅ inferred from the resolver
+useForm({ resolver: zodResolver(schema) })
+
+// ✅ written out
+useForm<z.input<typeof schema>, unknown, z.output<typeof schema>>({
+  resolver: zodResolver(schema),
+})
+```
+
+</Fix>
+
+</Troubleshoot>
+
+<Troubleshoot>
+
+#### `No overload matches this call` mentioning `_zod.version.minor`
+
+<Why>
+
+The installed `@hookform/resolvers` was built for an older Zod 4 release, and its types only accept that version. Validation still works at runtime.
+
+</Why>
+
+<Fix>
+
+Update to `@hookform/resolvers` 5.4.2 or later:
+
+```bash
+npm install @hookform/resolvers@latest zod@latest
+```
+
+</Fix>
+
+</Troubleshoot>
 
 See [all schema resolvers](/integrations/resolvers), [`useForm`](/docs/useform), and the [TypeScript guide](/ts).

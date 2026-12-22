@@ -207,3 +207,29 @@ Check that the field's input is rendered and the name matches its `register` cal
 </Fix>
 
 </Troubleshoot>
+
+<Troubleshoot>
+
+#### An error from `trigger` stays after the user fixes the field
+
+<Why>
+
+`trigger` validates once. It does not count as a submission, so [`reValidateMode`](/docs/useform#reValidateMode) does not apply yet. With the default `mode: "onSubmit"`, the error stays until the next `trigger` or `handleSubmit` call.
+
+</Why>
+
+<Fix>
+
+Use `mode: "onTouched"` and mark the fields as touched when you trigger them. They are then validated again on every change:
+
+```javascript
+const { trigger } = useForm({ mode: "onTouched" })
+
+await trigger(["firstName", "email"], { shouldTouch: true })
+```
+
+`shouldTouch` requires version 7.87.0. In earlier versions, use `mode: "onChange"`, which also shows errors while the user types in a field for the first time.
+
+</Fix>
+
+</Troubleshoot>
