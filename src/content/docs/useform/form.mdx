@@ -85,7 +85,7 @@ The request body depends on `encType`, or on a `Content-Type` header in `headers
 | `application/x-www-form-urlencoded` | `URLSearchParams` made from the `FormData`. Files are sent as their file name only.             |
 | `text/plain`                        | One `name=value` line for each field. Files are sent as their file name only.                   |
 
-When values are encoded as `FormData`, nested objects and arrays use dot-notation keys, for example `user.name` and `items.0.title`. `undefined` values are skipped. Each file in a `FileList` is appended under the same key.
+When values are encoded as `FormData`, nested objects and arrays use dot-notation keys, for example `user.name` and `items.0.title`. `undefined` values are skipped, but `null` values are sent as the string `"null"`. Each file in a `FileList` is appended under the same key.
 
 <Admonition type="important" title="Rules">
 
@@ -411,6 +411,50 @@ Setting `Content-Type: multipart/form-data` by hand omits the boundary generated
 <Fix>
 
 For file uploads, leave `Content-Type` unset (and leave `encType` unset or use `multipart/form-data`) so the browser sends `FormData` with the correct boundary.
+
+</Fix>
+
+</Troubleshoot>
+
+<Troubleshoot>
+
+#### An empty field reaches the server as `"null"`
+
+<Why>
+
+`FormData` only holds strings and files, so a `null` value is sent as the string `"null"`. `Form` leaves out `undefined` values, but not `null`, because `null` can be a value you meant to send. Some controlled components use `null` for an empty value, for example an MUI `Autocomplete` with nothing selected.
+
+</Why>
+
+<Fix>
+
+If the field should be left out instead, turn `null` into `undefined` in your resolver:
+
+```tsx
+import { z } from "zod"
+import { zodResolver } from "@hookform/resolvers/zod"
+
+const schema = z.object({
+  country: z
+    .string()
+    .nullable()
+    .transform((value) => value ?? undefined),
+})
+
+const { control } = useForm({ resolver: zodResolver(schema) })
+```
+
+`Form` sends the values your resolver returns, so `country` is not added to the `FormData`.
+
+To preserve `null`, skip the transformation and set `encType="application/json"`. The request body will then include `"country": null`:
+
+```tsx
+const schema = z.object({ country: z.string().nullable() })
+
+<Form control={control} action="/api/profile" encType="application/json">
+  {/* fields */}
+</Form>
+```
 
 </Fix>
 
