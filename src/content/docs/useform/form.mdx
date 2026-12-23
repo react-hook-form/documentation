@@ -444,7 +444,17 @@ const schema = z.object({
 const { control } = useForm({ resolver: zodResolver(schema) })
 ```
 
-`Form` sends the values your resolver returns, so `country` is not added to the `FormData`. To keep `null` instead, set `encType="application/json"`; the body then has `"country": null`.
+`Form` sends the values your resolver returns, so `country` is not added to the `FormData`.
+
+To preserve `null`, skip the transformation and set `encType="application/json"`. The request body will then include `"country": null`:
+
+```tsx
+const schema = z.object({ country: z.string().nullable() })
+
+<Form control={control} action="/api/profile" encType="application/json">
+  {/* fields */}
+</Form>
+```
 
 </Fix>
 
