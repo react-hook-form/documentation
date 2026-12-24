@@ -1,0 +1,26 @@
+{
+  "/docs/usecontroller": {
+    "summary": "field.ref is the actual DOM element instead of a partial proxy.",
+    "anchor": "InputRef"
+  },
+  "/docs/usecontroller/controller": {
+    "summary": "field.ref is the actual DOM element instead of a partial proxy.",
+    "anchor": "InputRef"
+  },
+  "/docs/usefieldarray": {
+    "summary": "fields[].id is renamed to key, and the keyName option is removed.",
+    "anchor": "useFieldArray"
+  },
+  "/docs/usewatch/watch": {
+    "summary": "The names prop is renamed to name.",
+    "anchor": "WatchComponent"
+  },
+  "/docs/useform/watch": {
+    "summary": "The WatchObserver type for the callback overload is no longer exported. Prefer subscribe.",
+    "anchor": "watchCallback"
+  },
+  "/docs/useformcontext": {
+    "summary": "With the React Compiler, read formState in nested components through useFormState.",
+    "anchor": "ReactCompiler"
+  }
+}

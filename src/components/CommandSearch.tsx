@@ -176,6 +176,16 @@ const normalize = (value: string) =>
     .replace(/\s+/g, " ")
     .trim()
 
+// Keep exact API names intact, then compare common ways to describe a symptom.
+const symptomTerms = (text: string) =>
+  text
+    .replace(
+      /\b(?:never|doesnt|dont|isnt|wont|does not|do not|is not)\b/g,
+      "not"
+    )
+    .replace(/\b(?:changes?|changing|updates?|updating|updated)\b/g, "update")
+    .replace(/\b(?:stuck|stays|still)\b/g, "stuck")
+
 function rankLocal(item: Result, query: string, words: string[]) {
   const title = normalize(item.title)
   if (title === query) return 0
@@ -183,7 +193,14 @@ function rankLocal(item: Result, query: string, words: string[]) {
   if (title.includes(query)) return 2
   if (words.every((word) => title.includes(word))) return 3
   const text = `${title} ${normalize(item.keywords ?? "")}`
-  return words.every((word) => text.includes(word)) ? 4 : -1
+  if (words.every((word) => text.includes(word))) return 4
+  if (item.group !== "Troubleshooting") return -1
+  const symptom = symptomTerms(text)
+  return symptomTerms(query)
+    .split(" ")
+    .every((word) => symptom.includes(word))
+    ? 5
+    : -1
 }
 
 function groupResults(results: Result[]) {
@@ -193,13 +210,22 @@ function groupResults(results: Result[]) {
   )
 }
 
-function searchLocal(query: string): Result[] {
+function searchLocal(query: string, symptoms: Result[]): Result[] {
   const q = normalize(query)
   if (!q) return []
   const words = q.split(" ")
-  return LOCAL_INDEX.map((item) => ({ item, rank: rankLocal(item, q, words) }))
+  return [...LOCAL_INDEX, ...symptoms]
+    .map((item) => ({ item, rank: rankLocal(item, q, words) }))
     .filter(({ rank }) => rank >= 0)
-    .sort((a, b) => a.rank - b.rank)
+    .sort((a, b) => {
+      if (a.rank !== b.rank) return a.rank - b.rank
+      if (
+        a.item.group === "Troubleshooting" &&
+        b.item.group === "Troubleshooting"
+      )
+        return a.item.title.length - b.item.title.length
+      return 0
+    })
     .slice(0, 6)
     .map(({ item }) => item)
 }
@@ -257,6 +283,7 @@ export default function CommandSearch() {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
+  const [symptoms, setSymptoms] = useState<Result[] | null>(null)
   const [remote, setRemote] = useState<Result[]>([])
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -291,6 +318,24 @@ export default function CommandSearch() {
       window.removeEventListener(OPEN_EVENT, onOpen)
     }
   }, [])
+
+  // Load the generated symptom index once, only when search is used.
+  useEffect(() => {
+    if (!open || symptoms) return
+    const controller = new AbortController()
+    fetch("/troubleshooting.json", { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) return
+        const cards = (await response.json()) as Omit<Result, "group">[]
+        setSymptoms(
+          cards.map((card) => ({ ...card, group: "Troubleshooting" }))
+        )
+      })
+      .catch(() => {
+        // The built-in index and Algolia remain available. Retry on next open.
+      })
+    return () => controller.abort()
+  }, [open, symptoms])
 
   useEffect(() => {
     if (!open) return
@@ -327,8 +372,8 @@ export default function CommandSearch() {
   useEffect(() => {
     const q = query.trim()
     setFailed(false)
+    setRemote([])
     if (!q) {
-      setRemote([])
       setLoading(false)
       return
     }
@@ -355,8 +400,8 @@ export default function CommandSearch() {
   const results = useMemo(() => {
     const q = query.trim()
     if (!q) return QUICK_LINKS
-    return groupResults(dedupe([...searchLocal(q), ...remote]))
-  }, [query, remote])
+    return groupResults(dedupe([...searchLocal(q, symptoms ?? []), ...remote]))
+  }, [query, remote, symptoms])
 
   useEffect(() => setActive(0), [results])
 
@@ -435,7 +480,7 @@ export default function CommandSearch() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   onKeyDown={onInputKeyDown}
-                  placeholder="Search API, guides, FAQs…"
+                  placeholder="Search APIs, guides, errors…"
                   spellCheck={false}
                   autoComplete="off"
                   role="combobox"
@@ -449,7 +494,7 @@ export default function CommandSearch() {
 
               <p className={styles.notice} role="status">
                 {failed &&
-                  "Full search is unavailable right now. Only matching page titles are shown."}
+                  "Full search is unavailable right now. Showing local matches only."}
               </p>
 
               <ul

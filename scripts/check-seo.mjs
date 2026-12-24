@@ -104,6 +104,24 @@ for (const [route, html] of pages) {
   }
 }
 
+const guide = readFileSync(join(PUBLIC_DIR, "troubleshooting.md"), "utf8")
+const full = readFileSync(join(PUBLIC_DIR, "llms-full.txt"), "utf8")
+const index = readFileSync(join(PUBLIC_DIR, "llms.txt"), "utf8")
+if (!index.includes("/troubleshooting.md)"))
+  report("/llms.txt", "missing troubleshooting guide")
+if (/<CodeArea\b|<TabGroup\b|@\/components\/codeExamples/.test(full))
+  report("/llms-full.txt", "unresolved example markup")
+const symptoms = JSON.parse(
+  readFileSync(join(PUBLIC_DIR, "troubleshooting.json"), "utf8")
+)
+for (const { href } of symptoms) {
+  if (!guide.includes(href + ")"))
+    report("/troubleshooting.md", "missing link " + href)
+  const [route, id] = href.split("#")
+  if (!pages.get(route)?.includes(`id="${id}"`))
+    report(route, "broken troubleshooting link " + href)
+}
+
 if (failures.length) {
   console.error(`SEO check failed with ${failures.length} problem(s):`)
   for (const failure of [...new Set(failures)]) console.error(`- ${failure}`)
