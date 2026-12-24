@@ -45,6 +45,7 @@ const COLUMNS = [
     heading: "Community",
     links: [
       { href: "/about-us", label: "About us" },
+      { href: "/contributors", label: "Contributors" },
       { href: "/media", label: "Media" },
       { href: "/sponsors", label: "Sponsors" },
       {

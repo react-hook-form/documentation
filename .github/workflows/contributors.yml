@@ -1,0 +1,31 @@
+name: Refresh contributors
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: refresh-contributors
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/contributors.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Save updated directory
+        run: |
+          git add src/data/contributors.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh contributor directory"
+          git push

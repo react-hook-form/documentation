@@ -1,0 +1,84 @@
+.grid,
+.preview {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.grid > li {
+  flex: 0 0
+    calc((100% - (var(--columns) - 1) * var(--space-3)) / var(--columns));
+  min-width: 0;
+}
+
+.grid {
+  --columns: 2;
+}
+
+@media (min-width: 480px) {
+  .grid {
+    --columns: 3;
+  }
+}
+
+@media (min-width: 640px) {
+  .grid {
+    --columns: 4;
+  }
+}
+
+@media (min-width: 900px) {
+  .grid {
+    --columns: 6;
+  }
+}
+
+.card {
+  composes: alumniCard from "../pages/about-us.module.css";
+}
+
+.name {
+  composes: alumniName from "../pages/about-us.module.css";
+}
+
+.card:hover .name,
+.card:focus-visible .name {
+  color: var(--color-accent-text);
+}
+
+.preview img {
+  display: block;
+  border-radius: var(--radius-full);
+  width: 44px;
+  height: 44px;
+}
+
+.preview a:hover img {
+  outline: 2px solid var(--color-accent-text);
+  outline-offset: 3px;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.list .card {
+  flex-direction: row;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+}
+
+.list .card img {
+  width: 36px;
+  height: 36px;
+  margin: 0;
+}

@@ -62,3 +62,13 @@ pnpm run format:fix
 ## License
 
 By contributing your code to the react-hook-form GitHub repository, you agree to license your contribution under the MIT license.
+
+## Contributor directory
+
+GitHub Actions refreshes the directory every Monday. To credit someone GitHub
+missed, including for non-code work, add their GitHub username without the
+`@` to `scripts/manual-contributors.json` and run `node scripts/contributors.mjs`
+from the repository root. Include both JSON files in your pull request.
+
+The snapshot retains historical accounts by GitHub ID. To remove a manual
+credit, delete it from both files. The script lists the repositories it checks.

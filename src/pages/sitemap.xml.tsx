@@ -15,6 +15,7 @@ const STATIC_PATHS = [
   "/dev-tools",
   "/form-builder",
   "/about-us",
+  "/contributors",
   "/media",
   "/sponsors",
   "/resources",

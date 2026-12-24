@@ -236,3 +236,9 @@
 .alumniCard:hover .handle {
   color: var(--color-accent-text);
 }
+
+.viewAll {
+  display: block;
+  text-align: center;
+  margin-top: var(--space-4);
+}
