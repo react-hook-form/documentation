@@ -1331,25 +1331,32 @@ export default function App() {
     autocomplete: NestedValue<Option[]>
     select: NestedValue<number[]>
   }>({
-    defaultValues: { autocomplete: [], select: [] },
+    defaultValues: {
+      autocomplete: [] as Option[] as NestedValue<Option[]>,
+      select: [] as number[] as NestedValue<number[]>,
+    },
   })
   const onSubmit = handleSubmit((data) => console.log(data))
 
   useEffect(() => {
     register("autocomplete", {
-      validate: (value) => value.length || "This is required.",
+      validate: (value) => value.length > 0 || "This is required.",
     })
     register("select", {
-      validate: (value) => value.length || "This is required.",
+      validate: (value) => value.length > 0 || "This is required.",
     })
   }, [register])
 
   return (
     <form onSubmit={onSubmit}>
       <Autocomplete
+        multiple
         options={options}
+        value={watch("autocomplete")}
         getOptionLabel={(option: Option) => option.label}
-        onChange={(e, options) => setValue("autocomplete", options)}
+        onChange={(e, options) =>
+          setValue("autocomplete", options as NestedValue<Option[]>)
+        }
         renderInput={(params) => (
           <TextField
             {...params}
@@ -1360,10 +1367,12 @@ export default function App() {
       />
 
       <Select
-        value=""
         multiple
-        // cast required because NestedValue<number[]> bypasses field-level type inference
-        onChange={(e) => setValue("select", e.target.value as number[])}
+        value={watch("select")}
+        // cast required because NestedValue<number[]> is not a plain number[]
+        onChange={(e) =>
+          setValue("select", e.target.value as NestedValue<number[]>)
+        }
       >
         <MenuItem value={10}>Ten</MenuItem>
         <MenuItem value={20}>Twenty</MenuItem>
