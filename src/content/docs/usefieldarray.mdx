@@ -708,3 +708,55 @@ Or keep the default and read your own `id` from form values with ``getValues(`it
 </Fix>
 
 </Troubleshoot>
+
+<Troubleshoot>
+
+#### A row's field stays required after the checkbox that makes it optional is checked
+
+<Why>
+
+A field's own rule runs on its own value. It does not look at other fields in the row. A schema field such as `middleName: z.string().min(1)`, or `required: true` in `register`, keeps failing whatever the checkbox says. A refinement added to the row object can't cancel an error the field's own rule already reported.
+
+</Why>
+
+<Fix>
+
+Move the condition to where both values are visible. With a schema, check the row as a whole and attach the error to the field with `path`:
+
+```javascript
+const child = z
+  .object({ hasNoMiddleName: z.boolean(), middleName: z.string() })
+  .refine((child) => child.hasNoMiddleName || child.middleName.trim() !== "", {
+    message: "Enter a middle name.",
+    path: ["middleName"],
+  })
+
+const schema = z.object({ children: z.array(child) })
+```
+
+With built-in rules, read the row from the form values in `validate`. Add `deps` to the checkbox, so the field is checked again when the checkbox changes:
+
+```javascript
+fields.map((field, index) => (
+  <div key={field.id}>
+    <input
+      type="checkbox"
+      {...register(`children.${index}.hasNoMiddleName`, {
+        deps: `children.${index}.middleName`,
+      })}
+    />
+    <input
+      {...register(`children.${index}.middleName`, {
+        validate: (value, values) =>
+          values.children[index].hasNoMiddleName ||
+          value.trim() !== "" ||
+          "Enter a middle name.",
+      })}
+    />
+  </div>
+))
+```
+
+</Fix>
+
+</Troubleshoot>

@@ -9,6 +9,7 @@ export const advancedLinks: Pages = [
   { name: "Handling server errors", pathname: "/advanced-usage/server-errors" },
   { name: "Multi-step forms", pathname: "/advanced-usage/multi-step-forms" },
   { name: "File uploads", pathname: "/advanced-usage/file-uploads" },
+  { name: "Autosave", pathname: "/advanced-usage/autosave" },
   {
     name: "Multiple submit buttons",
     pathname: "/advanced-usage/multiple-submit-buttons",
@@ -134,6 +135,10 @@ export const faqLinks: Pages = [
   {
     name: "Can different fields validate at different times?",
     pathname: "#Perfieldvalidationtiming",
+  },
+  {
+    name: "How do I check that two passwords match?",
+    pathname: "#Howtovalidatepasswordconfirmation",
   },
   {
     name: "How do I show progress during async validation?",
@@ -608,4 +613,5 @@ export const integrationLinks: Pages = [
   { name: "Next.js", pathname: "/integrations/nextjs" },
   { name: "shadcn/ui", pathname: "/integrations/shadcn-ui" },
   { name: "React 19", pathname: "/integrations/react-19" },
+  { name: "React Native", pathname: "/integrations/react-native" },
 ]

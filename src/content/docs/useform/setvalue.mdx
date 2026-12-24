@@ -227,3 +227,44 @@ setValue("email", value, {
 </Fix>
 
 </Troubleshoot>
+
+<Troubleshoot>
+
+#### `Argument of type 'null' is not assignable to parameter of type 'number'`
+
+<Why>
+
+`setValue` accepts the field's type in the form values. When the form type is the schema's validated output, such as `{ age: number }`, there is no way to clear the field: `null` and `undefined` are rejected, even though an empty field is a normal state while the user is editing.
+
+</Why>
+
+<Fix>
+
+Let the schema's input accept `null` while its output requires a number, and pass both types to `useForm`:
+
+```typescript
+const schema = z.object({
+  age: z
+    .number()
+    .nullable()
+    .pipe(z.number({ error: "Enter your age." })),
+})
+
+const { setValue, handleSubmit } = useForm<
+  z.input<typeof schema>, // age: number | null while editing
+  unknown,
+  z.output<typeof schema> // age: number after validation
+>({
+  resolver: zodResolver(schema),
+  defaultValues: { age: null },
+})
+
+setValue("age", null) // clears the field
+handleSubmit((data) => data.age) // a number
+```
+
+With Valibot, the same schema is `v.pipe(v.nullable(v.number()), v.number("Enter your age."))`. Without a resolver, type the field as `number | null` and use `required` to reject `null`. A native number input still needs its own conversion between text and numbers. See [Transform and parse](/advanced-usage/transform-and-parse).
+
+</Fix>
+
+</Troubleshoot>
