@@ -167,10 +167,12 @@ const rankedSponsors: RankedSponsor[] = [
   ...sponsorData.past,
 ]
 
-const byRank = (sponsors: Sponsor[]) => {
+const byRank = (sponsors: Sponsor[], first?: string) => {
   const rankOf = (sponsor: Sponsor) =>
-    rankedSponsors.find((ranked) => isSameSponsor(sponsor, ranked))?.rank ??
-    Infinity
+    sponsor.name === first
+      ? -Infinity
+      : (rankedSponsors.find((ranked) => isSameSponsor(sponsor, ranked))
+          ?.rank ?? Infinity)
   return sponsors
     .map((sponsor, index) => ({ sponsor, index, rank: rankOf(sponsor) }))
     .sort((a, b) => a.rank - b.rank || a.index - b.index)
@@ -240,7 +242,7 @@ export const getStaticProps = async () => {
 
   return {
     props: {
-      majorSponsors: byRank(majorSponsors),
+      majorSponsors: byRank(majorSponsors, "ElevenLabs"),
       supportingSponsors: byRank(supportingSponsors),
       individualSponsors: byRank(individualSponsors),
       pastBusinessSponsors: pastSponsors.filter((s) => !isIndividual(s)),
@@ -301,17 +303,27 @@ const MajorSponsorList = ({ sponsors }: { sponsors: Sponsor[] }) => (
   </ul>
 )
 
-const SponsorGrid = ({ sponsors }: { sponsors: Sponsor[] }) => (
+const SponsorGrid = ({
+  sponsors,
+  individual = false,
+}: {
+  sponsors: Sponsor[]
+  individual?: boolean
+}) => (
   <ul className={styles.grid}>
     {sponsors.map(({ name, imgUrl, url }) => (
       <li key={name}>
         <a
           href={url}
           target="_blank"
-          rel="noopener noreferrer"
+          rel={
+            individual
+              ? "noopener noreferrer nofollow sponsored"
+              : "noopener noreferrer"
+          }
           className={styles.card}
         >
-          <span className={styles.logo}>
+          <span className={individual ? styles.portrait : styles.logo}>
             <SponsorLogo name={name} imgUrl={imgUrl} />
           </span>
           <span className={styles.name}>{name}</span>
@@ -323,16 +335,16 @@ const SponsorGrid = ({ sponsors }: { sponsors: Sponsor[] }) => (
 )
 
 const SponsorChips = ({ sponsors }: { sponsors: Sponsor[] }) => (
-  <ul className={styles.pastList}>
+  <ul className={styles.chipList}>
     {sponsors.map(({ name, imgUrl, url }) => (
       <li key={name}>
         <a
           href={url}
           target="_blank"
           rel="noopener noreferrer nofollow sponsored"
-          className={styles.pastItem}
+          className={styles.chip}
         >
-          <span className={styles.pastAvatar} aria-hidden>
+          <span className={styles.chipAvatar} aria-hidden>
             <SponsorLogo name={name} imgUrl={imgUrl} />
           </span>
           {name}
@@ -411,13 +423,16 @@ const Sponsors = ({
               <h2 id="individual-sponsors" className={styles.tierLabel}>
                 Individual sponsors
               </h2>
-              <SponsorChips sponsors={individualSponsors} />
+              <SponsorGrid sponsors={individualSponsors} individual />
             </section>
           )}
 
           {pastBusinessSponsors.length + pastIndividualSponsors.length > 0 && (
-            <section aria-labelledby="past-sponsors" className={styles.tier}>
-              <h2 id="past-sponsors" className={styles.tierLabel}>
+            <section
+              aria-labelledby="past-sponsors"
+              className={styles.pastSponsors}
+            >
+              <h2 id="past-sponsors" className={styles.pastTitle}>
                 Past sponsors
               </h2>
               <p className={styles.pastLead}>

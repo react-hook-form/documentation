@@ -229,7 +229,8 @@
   border-color: rgba(236, 89, 144, 0.45);
 }
 
-.logo {
+.logo,
+.portrait {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -240,6 +241,18 @@
   border-radius: var(--radius-lg);
   background: #fff;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+.portrait {
+  padding: 0;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .name {
@@ -273,7 +286,7 @@
   font-weight: 600;
 }
 
-.pastList {
+.chipList {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -283,7 +296,7 @@
   list-style: none;
 }
 
-.pastItem {
+.chip {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -296,11 +309,11 @@
   transition: var(--transition-interactive);
 }
 
-.pastItem:hover {
+.chip:hover {
   border-color: rgba(236, 89, 144, 0.45);
 }
 
-.pastAvatar {
+.chipAvatar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -315,7 +328,7 @@
   font-weight: 700;
 }
 
-.pastAvatar img {
+.chipAvatar img {
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -334,6 +347,26 @@
   font-weight: 700;
 }
 
-.pastAvatar .initial {
+.chipAvatar .initial {
   font-size: inherit;
+}
+
+.pastSponsors {
+  margin-top: calc(var(--space-12) + var(--space-6));
+  padding: var(--space-8) clamp(16px, 4vw, 40px);
+  border-radius: var(--radius-xl);
+  background: rgba(128, 140, 180, 0.08);
+}
+
+.pastTitle {
+  margin: 0 0 var(--space-2);
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.chipList + .pastGroup {
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border-muted);
 }
