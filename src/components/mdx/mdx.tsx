@@ -9,6 +9,7 @@ import Popup from "../Popup"
 import type { MDXComponents as Components } from "mdx/types"
 import { Admonition } from "../Admonition"
 import { Troubleshoot, Why, Fix } from "../Troubleshoot"
+import CopySection from "../CopySection"
 import { Tips } from "../Tips"
 import { NextStep, NextSteps } from "../NextSteps"
 import { CodeSandBoxLink } from "../CodeSandbox"
@@ -43,6 +44,7 @@ export const MDXComponents: Components = {
   LegacyAnchorRedirect,
   Troubleshoot,
   Tips,
+  CopySection,
   NextStep,
   NextSteps,
   Why,

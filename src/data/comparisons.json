@@ -1,0 +1,57 @@
+[
+  {
+    "title": "watch vs useWatch vs subscribe vs getValues",
+    "href": "/faqs#watchvsgetValuesvsstate",
+    "keywords": "read values re-render performance"
+  },
+  {
+    "title": "register vs Controller vs useController",
+    "href": "/advanced-usage/controlled-and-uncontrolled#Whichonetouse",
+    "keywords": "controlled uncontrolled inputs"
+  },
+  {
+    "title": "reset vs setValue vs resetField",
+    "href": "/faqs#ShouldIuseresetorsetValue",
+    "keywords": "setValues resetDefaultValues update values default"
+  },
+  {
+    "title": "formState vs useFormState",
+    "href": "/advanced-usage/isolating-subscriptions#Whatcausesarerender",
+    "keywords": "re-render performance errors isDirty"
+  },
+  {
+    "title": "Form vs handleSubmit",
+    "href": "/docs/useform/form#FormcomponentvshandleSubmit",
+    "keywords": "submit request"
+  },
+  {
+    "title": "useActionState vs Form vs handleSubmit",
+    "href": "/integrations/nextjs#Choosingasubmissionpattern",
+    "keywords": "server action nextjs submit"
+  },
+  {
+    "title": "useFormContext vs ConnectForm vs control",
+    "href": "/advanced-usage/connect-form#Whentousewhich",
+    "keywords": "FormProvider nested components props context"
+  },
+  {
+    "title": "valueAsNumber vs setValueAs vs schema transform",
+    "href": "/advanced-usage/transform-and-parse#Choosewheretoconvert",
+    "keywords": "valueAsDate parse convert number coerce"
+  },
+  {
+    "title": "shouldUnregister vs disabled",
+    "href": "/advanced-usage/conditional-fields#Hiddenfieldskeepremoveorskip",
+    "keywords": "hidden conditional fields unmount"
+  },
+  {
+    "title": "Zod vs Yup vs Valibot and other resolvers",
+    "href": "/integrations/resolvers#Resolvercomparison",
+    "keywords": "schema validation library joi ajv vest arktype"
+  },
+  {
+    "title": "React Hook Form vs Formik vs Redux Form",
+    "href": "/faqs#ReactHookFormFormikorReduxForm",
+    "keywords": "rhf alternative library"
+  }
+]

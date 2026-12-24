@@ -5,6 +5,11 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { dirname, join, relative, sep } from "node:path"
 import { fileURLToPath } from "node:url"
+import comparisons from "../src/data/comparisons.json" with { type: "json" }
+import {
+  findHeadings,
+  getSection,
+} from "../src/components/utils/markdownSections.mjs"
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..")
 const PAGES_DIR = join(ROOT, ".next/server/pages")
@@ -120,6 +125,67 @@ for (const { href } of symptoms) {
   const [route, id] = href.split("#")
   if (!pages.get(route)?.includes(`id="${id}"`))
     report(route, "broken troubleshooting link " + href)
+}
+
+for (const { title, href } of comparisons) {
+  const [route, id] = href.split("#")
+  if (!pages.get(route)?.includes(`id="${id}"`))
+    report(route, `broken comparison link ${href}`)
+  if (!index.includes(`[${title}](https://react-hook-form.com${href})`))
+    report("/llms.txt", `missing comparison ${title}`)
+}
+
+const plainText = (text) =>
+  text
+    .replace(/<(\w+)[^>]*>.*?<\/\1>/g, "")
+    .replace(/\]\([^)]*\)/g, "")
+    .replace(/&[a-z#0-9]+;/g, "")
+    .replace(/[^\p{L}\p{N}]/gu, "")
+    .toLowerCase()
+
+function checkMarkdown(name, markdown) {
+  let fence = ""
+  for (const line of markdown.split("\n")) {
+    const ticks = line.match(/^(?:> ?)*\s*(`{3,})/)?.[1]
+    if (ticks) {
+      if (!fence) fence = ticks
+      else if (ticks.length >= fence.length) fence = ""
+      continue
+    }
+    if (fence) continue
+    if (/\]\([/#]/.test(line)) report(name, `relative link in "${line}"`)
+    if (/^\|/.test(line) && /(?<!\\)\| {2,}\S|\S {2,}\||-{4,}/.test(line))
+      report(name, `padded table row "${line.slice(0, 80)}"`)
+  }
+}
+
+checkMarkdown("/llms-full.txt", full)
+checkMarkdown("/troubleshooting.md", guide)
+
+for (const [route, html] of pages) {
+  const file = join(PUBLIC_DIR, `${route}.md`)
+  if (route === "/" || !existsSync(file)) continue
+  const markdown = readFileSync(file, "utf8")
+  const labels = [
+    ...html.matchAll(/<h[2-4][^>]* id="([^"]+)" data-toc="([^"]*)"/g),
+  ]
+  const headings = findHeadings(markdown)
+  if (labels.length !== headings.length) {
+    report(
+      route,
+      `${labels.length} HTML headings but ${headings.length} in Markdown`
+    )
+    continue
+  }
+  labels.forEach(([, id, label], position) => {
+    if (!plainText(headings[position].text).includes(plainText(label)))
+      report(route, `section "${id}" does not match its Markdown heading`)
+    if (
+      getSection(markdown, position, "").length <
+      headings[position].text.length + 20
+    )
+      report(route, `section "${id}" is empty`)
+  })
 }
 
 if (failures.length) {

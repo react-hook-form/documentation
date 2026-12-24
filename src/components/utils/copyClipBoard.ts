@@ -11,7 +11,20 @@ function copyWithTextarea(text: string) {
   }
 }
 
-export default async function copyToClipboard(text: string) {
+export default async function copyToClipboard(
+  source: string | Promise<string>
+) {
+  if (
+    typeof source !== "string" &&
+    typeof ClipboardItem !== "undefined" &&
+    navigator.clipboard
+  ) {
+    const blob = source.then((text) => new Blob([text], { type: "text/plain" }))
+    await navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })])
+    return
+  }
+
+  const text = await source
   if (navigator.clipboard) {
     await navigator.clipboard.writeText(text)
   } else {

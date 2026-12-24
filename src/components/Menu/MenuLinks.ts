@@ -89,6 +89,10 @@ export const faqLinks: Pages = [
     pathname: "#ShouldIuseregisterorController",
   },
   {
+    name: "Should I use reset or setValue?",
+    pathname: "#ShouldIuseresetorsetValue",
+  },
+  {
     name: "How do I use a schema library?",
     pathname: "#HowdoIuseaschemavalidator",
   },

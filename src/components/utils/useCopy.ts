@@ -13,7 +13,7 @@ export default function useCopy() {
     return () => clearTimeout(id)
   }, [result])
 
-  const copy = (text: string, key = "") =>
+  const copy = (text: string | Promise<string>, key = "") =>
     void copyClipBoard(text).then(
       () => setResult({ key, label: generic.codeCopied }),
       () => setResult({ key, label: generic.copyFailed })

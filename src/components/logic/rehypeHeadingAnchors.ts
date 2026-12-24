@@ -7,6 +7,8 @@ type Node = {
   type: string
   tagName?: string
   value?: string
+  name?: string
+  attributes?: { type: string; name: string; value: string }[]
   properties?: Record<string, unknown>
   children?: Node[]
 }
@@ -45,6 +47,7 @@ export function rehypeHeadingAnchors() {
         if (typeof props.id === "string") used.add(props.id)
         if (label) props.dataToc = label
         if (typeof props.id === "string" && label) {
+          props.ariaLabel = label
           node.children = [
             {
               type: "element",
@@ -57,6 +60,14 @@ export function rehypeHeadingAnchors() {
               children: [],
             },
             ...(node.children ?? []),
+            {
+              type: "mdxJsxTextElement",
+              name: "CopySection",
+              attributes: [
+                { type: "mdxJsxAttribute", name: "id", value: props.id },
+              ],
+              children: [],
+            },
           ]
         }
         return
