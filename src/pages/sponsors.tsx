@@ -4,11 +4,18 @@ import PageHeader from "../components/PageHeader"
 import CtaCard from "../components/CtaCard"
 import cards from "../styles/cards.module.css"
 import styles from "./sponsors.module.css"
+import pastSponsorData from "../data/pastSponsors.json"
 
 interface Sponsor {
   name: string
   imgUrl: string
   url: string
+}
+
+interface PastSponsor {
+  name: string
+  url: string
+  imgUrl: string | null
 }
 
 const README_URL =
@@ -119,9 +126,54 @@ const parseSponsorSection = (section: string): Sponsor[] => {
   return sponsors
 }
 
+// The README's "Past Sponsors" table is a grid of `[Name](url)` links.
+const parsePastSponsorSection = (section: string): PastSponsor[] =>
+  Array.from(section.matchAll(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g)).map(
+    ([, name, url]) => ({ name: name.trim(), url, imgUrl: null })
+  )
+
+const nameKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "")
+
+// Profile hosts are shared by many sponsors, so they can't identify one.
+const domainKey = (url: string) => {
+  const domain = getDomain(url)
+  return /(^|\.)(opencollective\.com|github\.com)$/.test(domain) ? "" : domain
+}
+
+// Merges the README's curated list with the Open Collective and GitHub data,
+// lists each sponsor once, and leaves out current sponsors.
+const mergePastSponsors = (
+  lists: PastSponsor[][],
+  currentSponsors: Sponsor[]
+): PastSponsor[] => {
+  const current = new Set(
+    currentSponsors.flatMap(({ name, url }) => [nameKey(name), domainKey(url)])
+  )
+  const merged: PastSponsor[] = []
+
+  lists.flat().forEach((sponsor) => {
+    const keys = [nameKey(sponsor.name), domainKey(sponsor.url)].filter(Boolean)
+    if (keys.some((key) => current.has(key))) return
+
+    const existing = merged.find((other) =>
+      [nameKey(other.name), domainKey(other.url)].some(
+        (key) => key && keys.includes(key)
+      )
+    )
+    if (existing) {
+      existing.imgUrl ??= sponsor.imgUrl
+      return
+    }
+    merged.push({ ...sponsor })
+  })
+
+  return merged
+}
+
 export const getStaticProps = async () => {
   let majorSponsors = fallbackMajorSponsors
   let supportingSponsors = fallbackSupportingSponsors
+  let readmePastSponsors: PastSponsor[] = []
 
   try {
     const res = await fetch(README_URL)
@@ -137,12 +189,28 @@ export const getStaticProps = async () => {
       ])
     )
 
+    readmePastSponsors = parsePastSponsorSection(
+      extractSection(markdown, "### Past Sponsors", ["### Backers", "\n## "])
+    )
+
     if (parsedMajor.length) majorSponsors = parsedMajor
     if (parsedSupporting.length) supportingSponsors = parsedSupporting
   } catch {}
 
+  const pastSponsors = mergePastSponsors(
+    [
+      readmePastSponsors,
+      pastSponsorData.sponsors.map(({ name, url, imgUrl }) => ({
+        name,
+        url,
+        imgUrl,
+      })),
+    ],
+    [...majorSponsors, ...supportingSponsors]
+  )
+
   return {
-    props: { majorSponsors, supportingSponsors },
+    props: { majorSponsors, supportingSponsors, pastSponsors },
     revalidate: 86400,
   }
 }
@@ -210,6 +278,30 @@ const SponsorGrid = ({ sponsors }: { sponsors: Sponsor[] }) => (
   </ul>
 )
 
+const PastSponsorList = ({ sponsors }: { sponsors: PastSponsor[] }) => (
+  <ul className={styles.pastList}>
+    {sponsors.map(({ name, imgUrl, url }) => (
+      <li key={name}>
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer nofollow sponsored"
+          className={styles.pastItem}
+        >
+          <span className={styles.pastAvatar} aria-hidden>
+            {imgUrl ? (
+              <img src={imgUrl} alt="" loading="lazy" />
+            ) : (
+              name.charAt(0).toUpperCase()
+            )}
+          </span>
+          {name}
+        </a>
+      </li>
+    ))}
+  </ul>
+)
+
 const HeartIcon = (
   <svg viewBox="0 0 16 16">
     <path d="M8 14.25s-5.75-3.4-5.75-7.6A3.15 3.15 0 015.4 3.5c1.1 0 2 .55 2.6 1.4.6-.85 1.5-1.4 2.6-1.4a3.15 3.15 0 013.15 3.15c0 4.2-5.75 7.6-5.75 7.6z" />
@@ -219,9 +311,11 @@ const HeartIcon = (
 const Sponsors = ({
   majorSponsors,
   supportingSponsors,
+  pastSponsors,
 }: {
   majorSponsors: Sponsor[]
   supportingSponsors: Sponsor[]
+  pastSponsors: PastSponsor[]
 }) => {
   return (
     <>
@@ -264,6 +358,34 @@ const Sponsors = ({
             </h2>
             <SponsorGrid sponsors={supportingSponsors} />
           </section>
+
+          {pastSponsors.length > 0 && (
+            <section aria-labelledby="past-sponsors" className={styles.tier}>
+              <h2 id="past-sponsors" className={styles.tierLabel}>
+                Past sponsors
+              </h2>
+              <p className={styles.pastLead}>
+                Thank you to everyone who has supported React Hook Form through{" "}
+                <a
+                  href={OPEN_COLLECTIVE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open Collective
+                </a>{" "}
+                and{" "}
+                <a
+                  href="https://github.com/sponsors/bluebill1049"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  GitHub Sponsors
+                </a>
+                .
+              </p>
+              <PastSponsorList sponsors={pastSponsors} />
+            </section>
+          )}
 
           <CtaCard
             icon={HeartIcon}
