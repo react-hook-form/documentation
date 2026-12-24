@@ -265,6 +265,14 @@
   font-size: var(--text-sm);
 }
 
+.pastGroup {
+  margin: var(--space-6) 0 var(--space-3);
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
 .pastList {
   display: flex;
   flex-wrap: wrap;

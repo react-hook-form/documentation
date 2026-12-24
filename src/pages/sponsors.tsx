@@ -219,16 +219,32 @@ export const getStaticProps = async () => {
   )
   const currentSponsors = [...majorSponsors, ...supportingSponsors]
 
-  const pastSponsors = mergeSponsors(
-    [readmePastSponsors, sponsorData.past.map(toSponsor)],
-    [...currentSponsors, ...sponsorData.current]
+  const individualSponsors = mergeSponsors(
+    [
+      sponsorData.current
+        .filter(({ kind }) => kind === "individual")
+        .map(toSponsor),
+    ],
+    currentSponsors
   )
+
+  const pastSponsors = byRank(
+    mergeSponsors(
+      [readmePastSponsors, sponsorData.past.map(toSponsor)],
+      [...currentSponsors, ...sponsorData.current]
+    )
+  )
+  const isIndividual = (sponsor: Sponsor) =>
+    rankedSponsors.find((ranked) => isSameSponsor(sponsor, ranked))?.kind ===
+    "individual"
 
   return {
     props: {
       majorSponsors: byRank(majorSponsors),
       supportingSponsors: byRank(supportingSponsors),
-      pastSponsors: byRank(pastSponsors),
+      individualSponsors: byRank(individualSponsors),
+      pastBusinessSponsors: pastSponsors.filter((s) => !isIndividual(s)),
+      pastIndividualSponsors: pastSponsors.filter(isIndividual),
     },
     revalidate: 86400,
   }
@@ -306,7 +322,7 @@ const SponsorGrid = ({ sponsors }: { sponsors: Sponsor[] }) => (
   </ul>
 )
 
-const PastSponsorList = ({ sponsors }: { sponsors: Sponsor[] }) => (
+const SponsorChips = ({ sponsors }: { sponsors: Sponsor[] }) => (
   <ul className={styles.pastList}>
     {sponsors.map(({ name, imgUrl, url }) => (
       <li key={name}>
@@ -335,11 +351,15 @@ const HeartIcon = (
 const Sponsors = ({
   majorSponsors,
   supportingSponsors,
-  pastSponsors,
+  individualSponsors,
+  pastBusinessSponsors,
+  pastIndividualSponsors,
 }: {
   majorSponsors: Sponsor[]
   supportingSponsors: Sponsor[]
-  pastSponsors: Sponsor[]
+  individualSponsors: Sponsor[]
+  pastBusinessSponsors: Sponsor[]
+  pastIndividualSponsors: Sponsor[]
 }) => {
   return (
     <>
@@ -383,7 +403,19 @@ const Sponsors = ({
             <SponsorGrid sponsors={supportingSponsors} />
           </section>
 
-          {pastSponsors.length > 0 && (
+          {individualSponsors.length > 0 && (
+            <section
+              aria-labelledby="individual-sponsors"
+              className={styles.tier}
+            >
+              <h2 id="individual-sponsors" className={styles.tierLabel}>
+                Individual sponsors
+              </h2>
+              <SponsorChips sponsors={individualSponsors} />
+            </section>
+          )}
+
+          {pastBusinessSponsors.length + pastIndividualSponsors.length > 0 && (
             <section aria-labelledby="past-sponsors" className={styles.tier}>
               <h2 id="past-sponsors" className={styles.tierLabel}>
                 Past sponsors
@@ -407,7 +439,18 @@ const Sponsors = ({
                 </a>
                 .
               </p>
-              <PastSponsorList sponsors={pastSponsors} />
+              {pastBusinessSponsors.length > 0 && (
+                <>
+                  <h3 className={styles.pastGroup}>Businesses</h3>
+                  <SponsorChips sponsors={pastBusinessSponsors} />
+                </>
+              )}
+              {pastIndividualSponsors.length > 0 && (
+                <>
+                  <h3 className={styles.pastGroup}>Individuals</h3>
+                  <SponsorChips sponsors={pastIndividualSponsors} />
+                </>
+              )}
             </section>
           )}
 

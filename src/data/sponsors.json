@@ -58,14 +58,6 @@
       "rank": 26
     },
     {
-      "name": "Hung Nguyen",
-      "url": "https://hung.dev/",
-      "imgUrl": "https://images.opencollective.com/nvh95/bc27721/avatar.png",
-      "kind": "individual",
-      "source": "opencollective",
-      "rank": 28
-    },
-    {
       "name": "Miyamae Yuya",
       "url": "https://opencollective.com/miyamae-yuya",
       "imgUrl": "https://images.opencollective.com/miyamae-yuya/e8218bf/avatar.png",
@@ -106,30 +98,6 @@
       "rank": 39
     },
     {
-      "name": "Nathaniel Meierpolys",
-      "url": "https://github.com/nmeierpolys",
-      "imgUrl": "https://avatars.githubusercontent.com/u/530045?v=4",
-      "kind": "individual",
-      "source": "github",
-      "rank": 40
-    },
-    {
-      "name": "Limetec Biotechnologies",
-      "url": "https://opencollective.com/limetec-biotechnologies",
-      "imgUrl": null,
-      "kind": "organization",
-      "source": "opencollective",
-      "rank": 41
-    },
-    {
-      "name": "Ryota Murakami",
-      "url": "https://laststance.io/",
-      "imgUrl": "https://avatars.githubusercontent.com/u/5501268?v=4",
-      "kind": "individual",
-      "source": "github",
-      "rank": 54
-    },
-    {
       "name": "Acquisity",
       "url": "https://www.acquisity.ai/",
       "imgUrl": "https://images.opencollective.com/acquisity/64f8224/logo.png",
@@ -159,7 +127,7 @@
       "name": "Route4Me Route Planner",
       "url": "https://route4me.com/",
       "imgUrl": "https://images.opencollective.com/route4me/71fb6fa/avatar.png",
-      "kind": "individual",
+      "kind": "organization",
       "source": "opencollective",
       "rank": 3
     },
@@ -308,6 +276,14 @@
       "rank": 27
     },
     {
+      "name": "Hung Nguyen",
+      "url": "https://hung.dev/",
+      "imgUrl": "https://images.opencollective.com/nvh95/bc27721/avatar.png",
+      "kind": "individual",
+      "source": "opencollective",
+      "rank": 28
+    },
+    {
       "name": "St. Galler Kantonalbank AG",
       "url": "https://opencollective.com/st-galler-kantonalbank-ag",
       "imgUrl": "https://images.opencollective.com/st-galler-kantonalbank-ag/bfdd17f/logo.png",
@@ -318,7 +294,7 @@
     {
       "name": "Jake Gibel",
       "url": "https://opencollective.com/jake-gibel",
-      "imgUrl": null,
+      "imgUrl": "https://avatars.githubusercontent.com/u/1953965?v=4",
       "kind": "individual",
       "source": "opencollective",
       "rank": 32
@@ -340,20 +316,28 @@
       "rank": 34
     },
     {
-      "name": "JGibel",
-      "url": "https://github.com/JGibel",
-      "imgUrl": "https://avatars.githubusercontent.com/u/1953965?v=4",
-      "kind": "individual",
-      "source": "github",
-      "rank": 36
-    },
-    {
       "name": "Gadget",
       "url": "https://gadget.dev/",
       "imgUrl": "https://images.opencollective.com/gadget/f91bb86/logo.png",
       "kind": "organization",
       "source": "opencollective",
       "rank": 37
+    },
+    {
+      "name": "Nathaniel Meierpolys",
+      "url": "https://github.com/nmeierpolys",
+      "imgUrl": "https://avatars.githubusercontent.com/u/530045?v=4",
+      "kind": "individual",
+      "source": "github",
+      "rank": 40
+    },
+    {
+      "name": "Limetec Biotechnologies",
+      "url": "https://opencollective.com/limetec-biotechnologies",
+      "imgUrl": null,
+      "kind": "organization",
+      "source": "opencollective",
+      "rank": 41
     },
     {
       "name": "Chris Gunawardena",
@@ -450,6 +434,14 @@
       "kind": "individual",
       "source": "github",
       "rank": 53
+    },
+    {
+      "name": "Ryota Murakami",
+      "url": "https://laststance.io/",
+      "imgUrl": "https://avatars.githubusercontent.com/u/5501268?v=4",
+      "kind": "individual",
+      "source": "github",
+      "rank": 54
     },
     {
       "name": "Jie Peng",
@@ -839,7 +831,7 @@
       "name": "Forminit",
       "url": "https://forminit.com/",
       "imgUrl": "https://images.opencollective.com/forminit/02b72b8/avatar.png",
-      "kind": "individual",
+      "kind": "organization",
       "source": "opencollective",
       "rank": 103
     },
@@ -906,14 +898,6 @@
       "kind": "individual",
       "source": "github",
       "rank": 112
-    },
-    {
-      "name": "Guest",
-      "url": "https://opencollective.com/guest-cf9de92b",
-      "imgUrl": null,
-      "kind": "individual",
-      "source": "opencollective",
-      "rank": 113
     },
     {
       "name": "Omer Aplak",
