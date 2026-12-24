@@ -125,7 +125,6 @@ const parseSponsorSection = (section: string): Sponsor[] => {
   return sponsors
 }
 
-// The README's "Past Sponsors" table is a grid of `[Name](url)` links.
 const parsePastSponsorSection = (section: string): Sponsor[] =>
   Array.from(section.matchAll(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g)).map(
     ([, name, url]) => ({ name: name.trim(), url, imgUrl: null })
@@ -133,7 +132,6 @@ const parsePastSponsorSection = (section: string): Sponsor[] =>
 
 const nameKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "")
 
-// Profile hosts are shared by many sponsors, so they can't identify one.
 const domainKey = (url: string) => {
   const domain = getDomain(url)
   return /(^|\.)(opencollective\.com|github\.com)$/.test(domain) ? "" : domain
@@ -147,8 +145,6 @@ const isSameSponsor = (a: Sponsor, b: Sponsor) => {
   return sponsorKeys(b).some((key) => keys.includes(key))
 }
 
-// Merges lists, listing each sponsor once and filling in a missing logo from
-// a later list. Sponsors matching `exclude` are left out.
 const mergeSponsors = (lists: Sponsor[][], exclude: Sponsor[] = []) => {
   const merged: Sponsor[] = []
 
@@ -171,8 +167,6 @@ const rankedSponsors: RankedSponsor[] = [
   ...sponsorData.past,
 ]
 
-// Orders sponsors by the total they have given across Open Collective and
-// GitHub Sponsors. Sponsors with no known total keep their order, at the end.
 const byRank = (sponsors: Sponsor[]) => {
   const rankOf = (sponsor: Sponsor) =>
     rankedSponsors.find((ranked) => isSameSponsor(sponsor, ranked))?.rank ??
@@ -216,9 +210,6 @@ export const getStaticProps = async () => {
     if (parsedSupporting.length) supportingSponsors = parsedSupporting
   } catch {}
 
-  // The README names the major and supporting sponsors. Organizations paying
-  // through Open Collective or GitHub Sponsors now that it doesn't list yet
-  // join the supporting sponsors.
   const currentOrganizations = sponsorData.current
     .filter(({ kind }) => kind === "organization")
     .map(toSponsor)
@@ -253,7 +244,6 @@ const getDomain = (url: string): string => {
 
 const OPEN_COLLECTIVE_URL = "https://opencollective.com/react-hook-form"
 
-// Some sponsors have no logo: show their initial instead.
 const SponsorLogo = ({ name, imgUrl }: Pick<Sponsor, "name" | "imgUrl">) =>
   imgUrl ? (
     <img src={imgUrl} alt="" loading="lazy" />

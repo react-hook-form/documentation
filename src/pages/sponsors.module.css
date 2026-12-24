@@ -257,7 +257,6 @@
   color: var(--color-accent-text);
 }
 
-/* Past sponsors: a compact list of names */
 .pastLead {
   margin: 0 auto var(--space-5);
   max-width: 560px;
