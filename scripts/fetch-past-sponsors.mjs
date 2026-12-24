@@ -33,8 +33,16 @@ async function fetchOpenCollective() {
   if (!res.ok) throw new Error(`Open Collective: HTTP ${res.status}`)
   const members = await res.json()
 
+  // One-time donors stay "active" forever, so a backer whose last payment is
+  // over 13 months old also counts as past (yearly backers pay within 12).
+  const cutoff = Date.now() - 13 * 30 * 24 * 60 * 60 * 1000
+  const isPast = (m) =>
+    !m.isActive ||
+    !m.lastTransactionAt ||
+    Date.parse(m.lastTransactionAt) < cutoff
+
   return members
-    .filter((m) => m.role === "BACKER" && !m.isActive)
+    .filter((m) => m.role === "BACKER" && isPast(m))
     .filter((m) => m.name && m.name !== "Incognito")
     .sort((a, b) => b.totalAmountDonated - a.totalAmountDonated)
     .map((m) => ({

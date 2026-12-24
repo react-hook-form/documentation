@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-24T05:59:49.654Z",
+  "updatedAt": "2026-12-24T07:33:40.678Z",
   "sponsors": [
+    {
+      "name": "CasinoReviews",
+      "url": "https://www.casinoreviews.net",
+      "imgUrl": "https://images.opencollective.com/casinoreviews/adca197/logo.png",
+      "kind": "organization",
+      "source": "opencollective"
+    },
     {
       "name": "Route4Me Route Planner",
       "url": "https://route4me.com/",
@@ -9,9 +16,23 @@
       "source": "opencollective"
     },
     {
+      "name": "Mirakl",
+      "url": "https://www.mirakl.com",
+      "imgUrl": "https://images.opencollective.com/mirakl/d4061c4/logo.png",
+      "kind": "organization",
+      "source": "opencollective"
+    },
+    {
       "name": "Buy Instagram Followers Twicsy",
       "url": "https://twicsy.com/buy-instagram-followers",
       "imgUrl": "https://images.opencollective.com/buy-instagram-followers-twicsy/b4c5d7f/logo.png",
+      "kind": "organization",
+      "source": "opencollective"
+    },
+    {
+      "name": "Sanity",
+      "url": "https://www.sanity.io/",
+      "imgUrl": "https://images.opencollective.com/sanity_io/22d22f9/logo.png",
       "kind": "organization",
       "source": "opencollective"
     },
@@ -30,6 +51,13 @@
       "source": "opencollective"
     },
     {
+      "name": "Wantedly",
+      "url": "https://wantedlyinc.com/ja",
+      "imgUrl": "https://images.opencollective.com/wantedly/88bca87/logo.png",
+      "kind": "organization",
+      "source": "opencollective"
+    },
+    {
       "name": "Toss",
       "url": "https://toss.im/",
       "imgUrl": "https://images.opencollective.com/toss/3ed69b3/logo.png",
@@ -37,9 +65,23 @@
       "source": "opencollective"
     },
     {
+      "name": "Underbelly",
+      "url": "https://www.underbelly.is",
+      "imgUrl": "https://images.opencollective.com/underbelly/989a4a6/logo.png",
+      "kind": "organization",
+      "source": "opencollective"
+    },
+    {
       "name": "Improving",
       "url": "https://www.improving.com/",
       "imgUrl": "https://images.opencollective.com/improving/57da827/logo.png",
+      "kind": "organization",
+      "source": "opencollective"
+    },
+    {
+      "name": "FEConf",
+      "url": "https://feconf.kr/",
+      "imgUrl": "https://images.opencollective.com/feconf/2b8b319/logo.png",
       "kind": "organization",
       "source": "opencollective"
     },
@@ -58,10 +100,24 @@
       "source": "opencollective"
     },
     {
+      "name": "St. Galler Kantonalbank AG",
+      "url": "https://opencollective.com/st-galler-kantonalbank-ag",
+      "imgUrl": "https://images.opencollective.com/st-galler-kantonalbank-ag/bfdd17f/logo.png",
+      "kind": "organization",
+      "source": "opencollective"
+    },
+    {
       "name": "Jake Gibel",
       "url": "https://opencollective.com/jake-gibel",
       "imgUrl": null,
       "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Knowledge Work",
+      "url": "https://knowledgework.com/",
+      "imgUrl": "https://images.opencollective.com/knowledge-work/f91b72d/logo.png",
+      "kind": "organization",
       "source": "opencollective"
     },
     {
@@ -100,6 +156,20 @@
       "source": "opencollective"
     },
     {
+      "name": "Micky",
+      "url": "https://opencollective.com/guest-e0373b78",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Ani Ravi",
+      "url": "https://aniravi.com",
+      "imgUrl": "https://images.opencollective.com/anirudh-ravichandran/f6363f4/avatar.png",
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
       "name": "Hung Nguyen",
       "url": "https://hung.dev",
       "imgUrl": "https://images.opencollective.com/nvh95/bc27721/avatar.png",
@@ -121,8 +191,29 @@
       "source": "opencollective"
     },
     {
+      "name": "Thinkmill",
+      "url": "https://www.thinkmill.com.au",
+      "imgUrl": "https://images.opencollective.com/thinkmill/28910ec/logo.png",
+      "kind": "organization",
+      "source": "opencollective"
+    },
+    {
       "name": "Ivan Miskovic",
       "url": "https://opencollective.com/ivan-miskovic",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Marmelab",
+      "url": "https://marmelab.com",
+      "imgUrl": "https://images.opencollective.com/marmelab/d7fd82f/logo.png",
+      "kind": "organization",
+      "source": "opencollective"
+    },
+    {
+      "name": "Jonathan Greene",
+      "url": "https://opencollective.com/guest-b04424c3",
       "imgUrl": null,
       "kind": "individual",
       "source": "opencollective"
@@ -163,6 +254,48 @@
       "source": "opencollective"
     },
     {
+      "name": "Simon Victory",
+      "url": "https://twitter.com/svict4",
+      "imgUrl": "https://images.opencollective.com/svict4/5b81f49/avatar.png",
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Brad Beebe",
+      "url": "https://opencollective.com/brad-beebe",
+      "imgUrl": "https://images.opencollective.com/brad-beebe/8fc31df/avatar.png",
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Justin P",
+      "url": "https://labratrevenge.com",
+      "imgUrl": "https://images.opencollective.com/justin-p/b83704b/avatar.png",
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "tieste",
+      "url": "https://opencollective.com/tieste",
+      "imgUrl": "https://images.opencollective.com/tieste/d5fb68e/avatar.png",
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "tt4g",
+      "url": "https://opencollective.com/guest-ef949556",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "xkxx",
+      "url": "https://opencollective.com/xkxx",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
       "name": "Ched Cheatham",
       "url": "https://opencollective.com/user-1b69b750",
       "imgUrl": null,
@@ -198,6 +331,13 @@
       "source": "opencollective"
     },
     {
+      "name": "Vasiliy L.",
+      "url": "https://opencollective.com/vasiliy-l",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
       "name": "Garth McRae",
       "url": "https://opencollective.com/garth-mcrae",
       "imgUrl": "https://images.opencollective.com/garth-mcrae/445f5a7/avatar.png",
@@ -205,8 +345,43 @@
       "source": "opencollective"
     },
     {
+      "name": "Hugo Massing",
+      "url": "https://opencollective.com/hugo-massing",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
       "name": "Baqer Mamouri",
       "url": "https://opencollective.com/baqer-mamouri",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Eduardo Rocha",
+      "url": "https://hockdudu.ch/",
+      "imgUrl": "https://images.opencollective.com/hockdudu/9a09eed/avatar.png",
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "PARK SOMI",
+      "url": "https://opencollective.com/guest-20fd1f04",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Harvey Carpenter",
+      "url": "https://opencollective.com/harvey-carpenter",
+      "imgUrl": "https://images.opencollective.com/harvey-carpenter/bc14bf7/avatar.png",
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Barry May",
+      "url": "https://opencollective.com/barrymay",
       "imgUrl": null,
       "kind": "individual",
       "source": "opencollective"
@@ -219,8 +394,141 @@
       "source": "opencollective"
     },
     {
+      "name": "Lana Petkovic",
+      "url": "https://opencollective.com/lana-petkovic",
+      "imgUrl": "https://images.opencollective.com/lana-petkovic/8fc27af/avatar.png",
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Chris Seckler",
+      "url": "https://opencollective.com/chris-seckler",
+      "imgUrl": "https://images.opencollective.com/chris-seckler/d7c037c/avatar.png",
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Marko Trebizan",
+      "url": "https://opencollective.com/marko-trebizan",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Eliot Jackson",
+      "url": "https://opencollective.com/eliot-jackson",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Gabrio Frantzen",
+      "url": "https://opencollective.com/gabrio-frantzen",
+      "imgUrl": "https://images.opencollective.com/gabrio-frantzen/b72ce26/avatar.png",
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Paul Vandell",
+      "url": "https://opencollective.com/paul-vandell",
+      "imgUrl": "https://images.opencollective.com/paul-vandell/03a0105/avatar.png",
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Amad Khan",
+      "url": "https://opencollective.com/amad-khan",
+      "imgUrl": "https://images.opencollective.com/amad-khan/0dcac9f/avatar.png",
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Patrick Kenny",
+      "url": "https://opencollective.com/guest-a97dd911",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Paweł Philipczyk",
+      "url": "https://opencollective.com/pawel-philipczyk",
+      "imgUrl": "https://images.opencollective.com/pawel-philipczyk/3f56e09/avatar.png",
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Paul Wharff",
+      "url": "https://opencollective.com/guest-5f1eb46d",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Luis Vierroth",
+      "url": "https://opencollective.com/luis-vierroth",
+      "imgUrl": "https://images.opencollective.com/luis-vierroth/8c3782f/avatar.png",
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Helio",
+      "url": "https://opencollective.com/helio",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "C.T. Bell",
+      "url": "https://opencollective.com/guest-3aa474d9",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Ifeanyi Oraelosi",
+      "url": "https://opencollective.com/guest-67c1392e",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Christian Kulesza",
+      "url": "https://opencollective.com/guest-4845120a",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
       "name": "Daniel Worsnup",
       "url": "https://opencollective.com/daniel-worsnup",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Brian Ruff",
+      "url": "https://opencollective.com/brian-ruff2",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Kyunghee Lim",
+      "url": "https://opencollective.com/guest-4cbc50aa",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Guest",
+      "url": "https://opencollective.com/guest-eafd8a9f",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Nikita Seleckis",
+      "url": "https://opencollective.com/nikita-seleckis",
       "imgUrl": null,
       "kind": "individual",
       "source": "opencollective"
@@ -233,8 +541,29 @@
       "source": "opencollective"
     },
     {
+      "name": "Fabian Schulze",
+      "url": "https://opencollective.com/fabian-schulze",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
       "name": "Mike Phillips",
       "url": "https://opencollective.com/guest-8980d36c",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Benjamin Altpeter",
+      "url": "https://benjamin-altpeter.de",
+      "imgUrl": "https://images.opencollective.com/baltpeter/9126be5/avatar.png",
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Abdi Saeed",
+      "url": "https://opencollective.com/abdi-saeed",
       "imgUrl": null,
       "kind": "individual",
       "source": "opencollective"
@@ -243,6 +572,90 @@
       "name": "Benjamin Piouffle",
       "url": "https://benjamin.piouffle.com/",
       "imgUrl": "https://images.opencollective.com/betree/eb1a3dd/avatar.png",
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Venkata Bavisetti",
+      "url": "https://opencollective.com/venkata-bavisetti",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Bohdan Ptyts",
+      "url": "https://opencollective.com/bohdan-ptyts",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Andreas Knöfel",
+      "url": "https://opencollective.com/andreas-knoefel",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Isabel Vazquez",
+      "url": "https://opencollective.com/isabel-vazquez",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Yaroslav",
+      "url": "https://opencollective.com/user-e8dc9f3b",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Branko Toshin",
+      "url": "https://opencollective.com/guest-6687750c",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Yuki Uchiyama",
+      "url": "https://opencollective.com/guest-709a8f09",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Keitaro Shishido",
+      "url": "https://opencollective.com/guest-6de7f7d6",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Klaus Gy",
+      "url": "https://opencollective.com/guest-2f0d3d77",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Supakit Khawmeewong",
+      "url": "https://opencollective.com/loukhin",
+      "imgUrl": "https://images.opencollective.com/loukhin/192a663/avatar.png",
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Henrique Silva",
+      "url": "https://opencollective.com/henrique-silva",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Francisco Treviño Velázquez",
+      "url": "https://opencollective.com/francisco-trevino-velazquez",
+      "imgUrl": "https://images.opencollective.com/francisco-trevino-velazquez/c0b056f/avatar.png",
       "kind": "individual",
       "source": "opencollective"
     },
@@ -257,6 +670,55 @@
       "name": "Barry Jacobs",
       "url": "https://opencollective.com/barry-jacobs",
       "imgUrl": "https://images.opencollective.com/barry-jacobs/fe4b2f0/avatar.png",
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Daniel Del Core",
+      "url": "https://www.danieldelcore.com",
+      "imgUrl": "https://images.opencollective.com/daniel-del-core/b48dfcb/avatar.png",
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Pamela Yang",
+      "url": "https://opencollective.com/pamela-yang",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Florencia Calvo",
+      "url": "https://opencollective.com/florencia-calvo",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Thomas Whitaker",
+      "url": "https://opencollective.com/thomas-whitaker",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Mat Jaworski",
+      "url": "https://opencollective.com/mat-jaworski",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Ansaf Ahmed",
+      "url": "https://opencollective.com/ansaf-ahmed",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Sergei Garcia",
+      "url": "https://opencollective.com/sergei-garcia",
+      "imgUrl": "https://images.opencollective.com/sergei-garcia/b19c6c0/avatar.png",
       "kind": "individual",
       "source": "opencollective"
     },
@@ -278,6 +740,48 @@
       "name": "Thomas Hoang",
       "url": "https://github.com/megatunger",
       "imgUrl": "https://images.opencollective.com/megatunger/d4a02c4/avatar.png",
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Ryan Harvey",
+      "url": "https://opencollective.com/guest-252c1881",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "38elements",
+      "url": "https://japanese-document.github.io/lit/api-LitElement.html",
+      "imgUrl": "https://images.opencollective.com/38elements/5dfbefe/avatar.png",
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Oleksii Bruma",
+      "url": "https://opencollective.com/oleksii-bruma",
+      "imgUrl": null,
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Sergei Petrov",
+      "url": "https://opencollective.com/sergei-petrov",
+      "imgUrl": "https://images.opencollective.com/sergei-petrov/abffc71/avatar.png",
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Leo Raspaud",
+      "url": "https://github.com/Leo-RASPAUD",
+      "imgUrl": "https://images.opencollective.com/leo-raspaud/c8fe48b/avatar.png",
+      "kind": "individual",
+      "source": "opencollective"
+    },
+    {
+      "name": "Pavel Rozhkov",
+      "url": "https://opencollective.com/guest-d13dd27f",
+      "imgUrl": null,
       "kind": "individual",
       "source": "opencollective"
     }
