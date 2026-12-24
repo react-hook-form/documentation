@@ -1,0 +1,252 @@
+---
+title: Autosave
+seoTitle: "Autosave Forms with React Hook Form"
+description: Save while the user types, or save each field when it loses focus, without a submit button.
+metaDescription: "Autosave React Hook Form forms: debounce saves with subscribe, keep edits made during a save, save each field on blur, and keep local drafts."
+sidebar: advancedLinks
+---
+
+Some forms save as the user works, instead of waiting for a submit button: a settings page, a document editor, or a long application form. There are two common designs:
+
+| Design                                  | Use                                                                                   |
+| --------------------------------------- | ------------------------------------------------------------------------------------- |
+| Save the whole form after a short pause | [`subscribe`](/docs/useform/subscribe) with a debounce, as in the `useAutosave` hook  |
+| Save each field when the user leaves it | The `onBlur` option of [`register`](/docs/useform/register), as in the per-field save |
+
+Both designs mark the saved values as the new baseline, so `formState.isDirty` tells you whether anything is still unsaved.
+
+## Save the whole form after a pause
+
+`subscribe` runs a callback when values change, without re-rendering the form. The hook below waits until the user pauses, saves, and handles a change made while a save is still in progress:
+
+```tsx copy
+// use-autosave.ts
+import { useEffect, useRef, useState } from "react"
+import type { FieldValues, UseFormReturn } from "react-hook-form"
+
+type AutosaveStatus = "idle" | "saving" | "saved" | "error"
+
+export function useAutosave<T extends FieldValues>(
+  form: UseFormReturn<T>,
+  save: (values: T) => Promise<void>,
+  delay = 1000
+): AutosaveStatus {
+  const { subscribe, getValues, resetDefaultValues } = form
+  const [status, setStatus] = useState<AutosaveStatus>("idle")
+
+  // Always call the latest save function without restarting the subscription.
+  const saveRef = useRef(save)
+  useEffect(() => {
+    saveRef.current = save
+  })
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let saving = false
+    let changedWhileSaving = false
+
+    const run = async () => {
+      // One save at a time. Save again once the current save finishes.
+      if (saving) {
+        changedWhileSaving = true
+        return
+      }
+      saving = true
+      // A deep copy: getValues() shares nested objects with the form,
+      // so later typing would change `sent` too.
+      const sent = structuredClone(getValues())
+      setStatus("saving")
+
+      try {
+        await saveRef.current(sent)
+        // The sent values become the new defaults. Values typed during the
+        // save differ from them, so they stay dirty and are saved next.
+        resetDefaultValues(sent)
+        setStatus("saved")
+      } catch {
+        // The form stays dirty, so the next change tries again.
+        setStatus("error")
+      } finally {
+        saving = false
+        if (changedWhileSaving) {
+          changedWhileSaving = false
+          void run()
+        }
+      }
+    }
+
+    const unsubscribe = subscribe({
+      formState: { values: true, isDirty: true },
+      callback: ({ isDirty }) => {
+        clearTimeout(timer)
+        // Updating the defaults after a save also runs this callback. Skip it
+        // when nothing is left to save.
+        if (isDirty) timer = setTimeout(run, delay)
+      },
+    })
+
+    return () => {
+      clearTimeout(timer)
+      unsubscribe()
+    }
+  }, [subscribe, getValues, resetDefaultValues, delay])
+
+  return status
+}
+```
+
+Use it in any form, and show the status so the user knows their work is safe:
+
+```tsx copy
+import { useForm } from "react-hook-form"
+import { useAutosave } from "./use-autosave"
+
+type Settings = { displayName: string; bio: string }
+
+async function saveSettings(values: Settings) {
+  const response = await fetch("/api/settings", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(values),
+  })
+  if (!response.ok) throw new Error("Request failed")
+}
+
+export function SettingsForm({ settings }: { settings: Settings }) {
+  const form = useForm<Settings>({ defaultValues: settings })
+  const status = useAutosave(form, saveSettings)
+
+  return (
+    <form noValidate onSubmit={(event) => event.preventDefault()}>
+      <label htmlFor="displayName">Display name</label>
+      <input id="displayName" {...form.register("displayName")} />
+
+      <label htmlFor="bio">Bio</label>
+      <textarea id="bio" {...form.register("bio")} />
+
+      <p aria-live="polite">
+        {status === "saving" && "Saving…"}
+        {status === "saved" && "All changes saved."}
+        {status === "error" && "We couldn't save your changes."}
+      </p>
+    </form>
+  )
+}
+```
+
+How it fits together:
+
+- **Debounce.** Each change restarts the timer, so typing a word sends one request, not one per key.
+- **A change during a save.** If the timer fires while a request is in flight, the hook waits for it and saves again. Requests never overlap, so an older request can't finish after a newer one and overwrite it on the server.
+- **Edits made during a save.** [`resetDefaultValues(sent)`](/docs/useform/resetdefaultvalues) makes the values that were sent the new defaults, without changing what is on screen. Anything the user typed after the request started differs from the new defaults, so it stays dirty and is saved next. Calling `reset(serverResponse)` instead would replace those newer edits. `sent` is a deep copy because `getValues()` shares nested objects with the form.
+- **Errors and touched fields.** `resetDefaultValues` only changes the defaults and the dirty state. Validation errors, touched fields, and the submit state are kept.
+- **Leaving the page.** Changes from the last `delay` milliseconds are not saved if the component unmounts first. Keep the delay short, or [warn before the page unloads](/advanced-usage/editing-saved-data#Example) while the form is dirty.
+- **Validation.** The hook saves drafts whether or not they are valid. To save only valid values, skip the save when `await form.trigger()` returns `false`. Note that `trigger` also shows the errors.
+
+To save only the fields that changed, add `dirtyFields: true` to the subscription and build the request body in `run` with the `getDirtyValues` helper from [Editing saved data](/advanced-usage/editing-saved-data#Saveonlywhatchanged), for example `getDirtyValues(form.formState.dirtyFields, sent)`. Keep passing the full `sent` object to `resetDefaultValues`.
+
+## Save each field when it loses focus
+
+When each field is independent, save it on its own as the user leaves it. `register` accepts an `onBlur` callback, which runs when the field loses focus. Validate the field with [`trigger`](/docs/useform/trigger) before saving it:
+
+```tsx copy
+import { useForm } from "react-hook-form"
+
+type Profile = { name: string; email: string }
+type FieldName = keyof Profile
+
+export function ProfileFields({
+  profile,
+  saveField,
+}: {
+  profile: Profile
+  saveField: (name: FieldName, value: string) => Promise<void>
+}) {
+  const {
+    register,
+    trigger,
+    getValues,
+    getFieldState,
+    resetDefaultValues,
+    setError,
+    formState,
+  } = useForm<Profile>({ mode: "onBlur", defaultValues: profile })
+  // Subscribe to errors and dirtyFields, which getFieldState reads.
+  const { errors, dirtyFields } = formState
+
+  const saveOnBlur = (name: FieldName) => async () => {
+    if (!getFieldState(name, formState).isDirty) return
+    if (!(await trigger(name))) return
+
+    const value = getValues(name)
+    try {
+      await saveField(name, value)
+      // The saved value becomes the field's default. If the user typed in
+      // the field again during the save, that newer text stays dirty.
+      resetDefaultValues({
+        ...formState.defaultValues,
+        [name]: value,
+      } as Profile)
+    } catch {
+      setError(name, { type: "server", message: "We couldn't save this." })
+    }
+  }
+
+  return (
+    <form noValidate onSubmit={(event) => event.preventDefault()}>
+      <label htmlFor="name">Name</label>
+      <input
+        id="name"
+        {...register("name", {
+          required: "Enter your name.",
+          onBlur: saveOnBlur("name"),
+        })}
+      />
+      {errors.name && <p role="alert">{errors.name.message}</p>}
+
+      <label htmlFor="email">Email</label>
+      <input
+        id="email"
+        type="email"
+        {...register("email", {
+          pattern: { value: /\S+@\S+/, message: "Enter a valid email." },
+          onBlur: saveOnBlur("email"),
+        })}
+      />
+      {errors.email && <p role="alert">{errors.email.message}</p>}
+      {Object.keys(dirtyFields).length > 0 && <p>Unsaved changes</p>}
+    </form>
+  )
+}
+```
+
+A field that was not changed, or that fails validation, is not saved.
+
+## Keep a draft in the browser
+
+To protect work against a closed tab without a server request, save the values to `localStorage` and restore them as the default values. Use the same hook with a different save function. The draft then becomes the baseline: `isDirty` means "differs from the saved draft", and `reset()` returns to the draft, not to the server's data.
+
+```tsx copy
+const DRAFT_KEY = "application-draft"
+
+function readDraft(): Application {
+  const saved = localStorage.getItem(DRAFT_KEY)
+  return saved ? JSON.parse(saved) : emptyApplication
+}
+
+// Read the draft once, on the first render.
+const [draft] = useState(readDraft)
+const form = useForm<Application>({ defaultValues: draft })
+useAutosave(
+  form,
+  async (values) => localStorage.setItem(DRAFT_KEY, JSON.stringify(values)),
+  500
+)
+
+const onSubmit = async (values: Application) => {
+  await submitApplication(values)
+  localStorage.removeItem(DRAFT_KEY)
+}
+```
+
+`localStorage` only exists in the browser. With server rendering, read the draft in an effect and load it with [`reset`](/docs/useform/reset). Store only values that can be turned into JSON. A `File` or a `Date`, for example, does not survive the round trip unchanged. To warn about unsaved changes before the page unloads, see [Editing saved data](/advanced-usage/editing-saved-data#Example).

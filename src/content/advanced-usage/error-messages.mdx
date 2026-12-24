@@ -170,6 +170,27 @@ export function FieldMessage<T extends FieldValues>({
 
 Use it inside a `FormProvider`, for example `<FieldMessage<FormValues> name="address.city" />`. Point the input's `aria-describedby` at the same `id` so screen readers read the message with the field. The `get` helper exported by `react-hook-form` resolves dotted paths such as `address.city`, which plain property access cannot.
 
+## Translate messages
+
+An error stores its message as a string, at the time the field is validated. If a rule calls your translation function, such as `required: t("required")`, errors already on screen stay in the old language after the user switches language, until each field is validated again.
+
+Store a translation key in the rule instead, and translate it when you render:
+
+```tsx
+<div>
+  <input
+    type="email"
+    {...register("email", {
+      required: "errors.email.required",
+      pattern: { value: /\S+@\S+/, message: "errors.email.invalid" },
+    })}
+  />
+  {errors.email?.message && <p role="alert">{t(errors.email.message)}</p>}
+</div>
+```
+
+Schemas work the same way, for example `z.string().min(1, "errors.email.required")`. Translate in one place, such as the [reusable message component](#ReusableMessageComponent) above, so no message is shown untranslated. For a message that needs a value, such as a minimum length, look it up by `error.type` and pass the value from your rules to the translation function.
+
 ## Errors that don't belong to one field
 
 - **Server and request errors**: set them with `setError("root.server", ...)` and read them from `errors.root?.server`. See [Handling server errors](/advanced-usage/server-errors).

@@ -223,3 +223,144 @@ An older version of this pattern had `Form` loop over its children with `React.C
 - Cloning elements is fragile, and the React docs [recommend alternatives](https://react.dev/reference/react/cloneElement#alternatives).
 
 Context, as above, reaches fields at any depth and keeps them typed.
+
+## Troubleshooting
+
+These TypeScript errors come up when a component or hook is generic over the form's values type. The examples use Zod 4.
+
+---
+
+<Troubleshoot>
+
+#### `Type 'UseFormReturn<FieldValues, any, unknown>' is not assignable to type 'UseFormReturn<T>'`
+
+<Why>
+
+Inside a generic component, `useForm` can't infer `T` from a resolver built from `schema: z.ZodType<T>`. In Zod 4, the second type parameter of `ZodType`, the schema's input type, defaults to `unknown`, which is not a valid values type, so the call falls back to `FieldValues`.
+
+</Why>
+
+<Fix>
+
+Pass `T` to `useForm`, and type the schema's input and output as `T`:
+
+```tsx
+function AuthForm<T extends FieldValues>({
+  schema,
+  defaultValues,
+}: {
+  schema: z.ZodType<T, T>
+  defaultValues: DefaultValues<T>
+}) {
+  const form = useForm<T>({ resolver: zodResolver(schema), defaultValues })
+  // ...
+}
+```
+
+A schema that transforms its values, such as `z.coerce.number()`, has different input and output types. Use the wrapper hook in the next card for those schemas.
+
+</Fix>
+
+</Troubleshoot>
+
+<Troubleshoot>
+
+#### `Type 'input<TSchema>' does not satisfy the constraint 'FieldValues'` in a `useZodForm` hook
+
+<Why>
+
+With `TSchema extends z.ZodType`, Zod 4 infers both the input and the output as `unknown`. In Zod 3 they were `any`, so the same hook compiled before the upgrade.
+
+</Why>
+
+<Fix>
+
+Constrain the schema to objects, and pass its input and output types to `useForm`:
+
+```tsx
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm, type FieldValues, type UseFormProps } from "react-hook-form"
+import { z } from "zod"
+
+export function useZodForm<TSchema extends z.ZodType<FieldValues, FieldValues>>(
+  schema: TSchema,
+  options?: Omit<
+    UseFormProps<z.input<TSchema>, unknown, z.output<TSchema>>,
+    "resolver"
+  >
+) {
+  return useForm<z.input<TSchema>, unknown, z.output<TSchema>>({
+    ...options,
+    resolver: zodResolver(schema),
+  })
+}
+```
+
+Field names are checked against the schema, and `handleSubmit` receives the parsed output, such as a number from `z.coerce.number<string>()`.
+
+</Fix>
+
+</Troubleshoot>
+
+<Troubleshoot>
+
+#### `Type '"memberId"' is not assignable to type 'Path<T>'`
+
+<Why>
+
+A reusable field component declares `T extends { memberId: number }` and passes `name: "memberId"`. `Path<T>` is computed from `T`, and TypeScript can't compute it while `T` is still generic, even though the constraint guarantees that `memberId` exists.
+
+</Why>
+
+<Fix>
+
+Take the field name as a prop, typed with [`FieldPathByValue`](/ts#FieldPathByValue). TypeScript then checks it where the form's real type is known:
+
+```tsx
+function MemberInput<T extends FieldValues>({
+  control,
+  name,
+}: {
+  control: Control<T>
+  name: FieldPathByValue<T, number>
+}) {
+  const { field } = useController({ control, name })
+  // ...
+}
+
+;<MemberInput control={control} name="memberId" /> // checked: a number field
+```
+
+If the name must stay fixed, assert it once: `useController({ control, name: "memberId" as Path<T> })`.
+
+</Fix>
+
+</Troubleshoot>
+
+<Troubleshoot>
+
+#### `Property 'email' does not exist on type 'FieldErrors<…>'` with a union of form shapes
+
+<Why>
+
+For a discriminated union, such as an email form or a phone form chosen by `type`, the `errors` type only has the keys that every member of the union shares. `email` only exists in one member.
+
+</Why>
+
+<Fix>
+
+Read the error with [`getFieldState`](/docs/useform/getfieldstate), which accepts any path of the union:
+
+```tsx
+const { register, getFieldState, formState } = useForm<ContactValues>({
+  resolver: zodResolver(contactSchema),
+})
+
+const emailError = getFieldState("email", formState).error
+```
+
+Passing `formState` subscribes the component to the field states `getFieldState` reads, such as errors and dirty fields, so it re-renders when they change.
+
+</Fix>
+
+</Troubleshoot>

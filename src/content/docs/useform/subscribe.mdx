@@ -82,7 +82,7 @@ export default function App() {
 
 **Autosave a draft**
 
-Because `subscribe` doesn't re-render, it suits side effects like saving a draft while the user types:
+Because `subscribe` doesn't re-render, it suits side effects like saving a draft while the user types. For saving to a server, including changes made while a save is in progress, see [Autosave](/advanced-usage/autosave):
 
 ```tsx copy
 import { useEffect } from "react"
@@ -183,11 +183,13 @@ return subscribe({
 
 A new subscription is being created on each render, or an effect creates one without removing the previous subscription.
 
+One subscription can also run more than once for a single change when you select several `formState` keys. For example, with `{ values: true, isDirty: true }`, the first change to a clean form runs the callback once for the new value and once for `isDirty` becoming `true`.
+
 </Why>
 
 <Fix>
 
-Create the subscription in an effect and return the unsubscribe function:
+Create the subscription in an effect and return the unsubscribe function. Select only the `formState` keys you need, and debounce work that must run once per change, such as a save:
 
 ```javascript
 useEffect(

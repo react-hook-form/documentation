@@ -1,0 +1,315 @@
+---
+title: React Native
+seoTitle: "React Hook Form with React Native"
+description: Build validated React Native forms with Controller, focus handling, and tests.
+metaDescription: "Use React Hook Form in React Native: connect TextInput with Controller, move focus between fields, convert numbers, submit from a Button, and write tests."
+sidebar: integrationLinks
+---
+
+React Hook Form works the same way in React Native: `useForm` holds the values, runs the validation, and calls your submit handler. The difference is that React Native has no DOM. There is no `<input>` element for [`register`](/docs/useform/register) to read, so every input connects through [`Controller`](/docs/usecontroller/controller) or [`useController`](/docs/usecontroller).
+
+| Web                                        | React Native                                                         |
+| ------------------------------------------ | -------------------------------------------------------------------- |
+| `<input {...register("email")} />`         | `Controller` or `useController`, wired to `onChangeText` and `value` |
+| `<form onSubmit={handleSubmit(onSubmit)}>` | `<Button onPress={() => handleSubmit(onSubmit)()} />`                |
+| [`<Form />`](/docs/useform/form)           | Not useful. It is built around `<form>`, `FormData`, and `fetch`     |
+| `shouldUseNativeValidation`                | Not available. It uses the browser's validation messages             |
+| `setFocus` and focusing the first error    | Works, as long as `field.ref` is passed to the input's `ref`         |
+
+## A reusable text field
+
+Write the wiring once with `useController`, and pass `field.ref` to the `TextInput`. With the ref, [`setFocus`](/docs/useform/setfocus) works, and the first invalid field gets focus when a submit fails.
+
+```tsx copy
+// text-field.tsx
+import { Text, TextInput, View, type TextInputProps } from "react-native"
+import {
+  useController,
+  type FieldValues,
+  type UseControllerProps,
+} from "react-hook-form"
+
+type TextFieldProps<T extends FieldValues> = UseControllerProps<T> & {
+  label: string
+} & Omit<TextInputProps, "value" | "onChangeText" | "onBlur" | "defaultValue">
+
+export function TextField<T extends FieldValues>({
+  name,
+  control,
+  rules,
+  defaultValue,
+  shouldUnregister,
+  disabled,
+  exact,
+  label,
+  ...inputProps
+}: TextFieldProps<T>) {
+  const { field, fieldState } = useController({
+    name,
+    control,
+    rules,
+    defaultValue,
+    shouldUnregister,
+    disabled,
+    exact,
+  })
+
+  return (
+    <View>
+      <Text>{label}</Text>
+      <TextInput
+        ref={field.ref}
+        value={field.value}
+        onChangeText={field.onChange}
+        onBlur={field.onBlur}
+        editable={!field.disabled}
+        accessibilityLabel={label}
+        {...inputProps}
+      />
+      {fieldState.error && (
+        <Text accessibilityRole="alert">{fieldState.error.message}</Text>
+      )}
+    </View>
+  )
+}
+```
+
+`onChangeText` passes the text itself, which is what `field.onChange` expects. Use it instead of `onChange`, which passes a native event object.
+
+## Example
+
+The keyboard's **Next** key moves to the next field, and the last field submits the form. On iOS, number pads have no return key, so there the **Sign up** button is the only way to submit from **Age**.
+
+```tsx copy
+import { Button, Switch, Text, TextInput, View } from "react-native"
+import { Controller, useForm } from "react-hook-form"
+import { TextField } from "./text-field"
+
+type SignUpValues = {
+  email: string
+  password: string
+  age: number | null
+  newsletter: boolean
+}
+
+export function SignUpForm({
+  onSignUp,
+}: {
+  onSignUp: (values: SignUpValues) => Promise<void>
+}) {
+  const {
+    control,
+    handleSubmit,
+    setFocus,
+    formState: { isSubmitting },
+  } = useForm<SignUpValues>({
+    defaultValues: { email: "", password: "", age: null, newsletter: false },
+  })
+
+  // Called without an event: React Native has no form to submit.
+  const submit = () => handleSubmit(onSignUp)()
+
+  return (
+    <View>
+      <TextField
+        control={control}
+        name="email"
+        label="Email"
+        rules={{ required: "Enter your email." }}
+        autoCapitalize="none"
+        autoComplete="email"
+        keyboardType="email-address"
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => setFocus("password")}
+      />
+
+      <TextField
+        control={control}
+        name="password"
+        label="Password"
+        rules={{
+          required: "Enter a password.",
+          minLength: { value: 8, message: "Use at least 8 characters." },
+        }}
+        secureTextEntry
+        autoComplete="new-password"
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => setFocus("age")}
+      />
+
+      <Controller
+        control={control}
+        name="age"
+        rules={{ required: "Enter your age." }}
+        render={({ field, fieldState }) => (
+          <View>
+            <Text>Age</Text>
+            <TextInput
+              ref={field.ref}
+              accessibilityLabel="Age"
+              keyboardType="number-pad"
+              returnKeyType="done"
+              // The form stores a number; the input shows text.
+              value={field.value === null ? "" : String(field.value)}
+              onChangeText={(text) =>
+                field.onChange(text === "" ? null : Number(text))
+              }
+              onBlur={field.onBlur}
+              onSubmitEditing={submit}
+            />
+            {fieldState.error && (
+              <Text accessibilityRole="alert">{fieldState.error.message}</Text>
+            )}
+          </View>
+        )}
+      />
+
+      <Controller
+        control={control}
+        name="newsletter"
+        render={({ field }) => (
+          <View>
+            <Text>Send me product news</Text>
+            <Switch value={field.value} onValueChange={field.onChange} />
+          </View>
+        )}
+      />
+
+      <Button
+        title={isSubmitting ? "Signing up…" : "Sign up"}
+        disabled={isSubmitting}
+        onPress={submit}
+      />
+    </View>
+  )
+}
+```
+
+How it fits together:
+
+- **Submitting.** `handleSubmit(onSignUp)` returns a submit function. `submit` calls it without an event, because there is no form event to prevent in React Native, and React Native's press event does not match the web event type that function accepts in TypeScript.
+- **Moving focus.** `onSubmitEditing` runs when the user presses the keyboard's return key. `submitBehavior="submit"` keeps the keyboard open while focus moves to the next field.
+- **Numbers.** `TextInput` only deals in text, so convert in `onChangeText` and back to text for `value`. Store `null` for an empty input instead of `0` or `NaN`, and let the `required` rule reject it.
+- **Other components.** Wire any component the same way: pass its value to `field.value` and its change callback to `field.onChange`. For `Switch`, that is `value` and `onValueChange`.
+- **Errors.** With the default [`shouldFocusError`](/docs/useform#shouldFocusError), a failed submit focuses the first invalid field that has a ref.
+
+## Testing
+
+`handleSubmit` is asynchronous, so assert after the submission has finished. With [React Native Testing Library](https://callstack.github.io/react-native-testing-library/), wait for the result with `waitFor` or a `findBy…` query. In version 14, `render` and `fireEvent` return promises too, so await them. Awaiting them is harmless in older versions:
+
+```tsx copy
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react-native"
+import { SignUpForm } from "./sign-up-form"
+
+test("submits the entered values", async () => {
+  const onSignUp = jest.fn().mockResolvedValue(undefined)
+  await render(<SignUpForm onSignUp={onSignUp} />)
+
+  await fireEvent.changeText(screen.getByLabelText("Email"), "ada@example.com")
+  await fireEvent.changeText(screen.getByLabelText("Password"), "correct horse")
+  await fireEvent.changeText(screen.getByLabelText("Age"), "36")
+  await fireEvent.press(screen.getByText("Sign up"))
+
+  await waitFor(() => expect(onSignUp).toHaveBeenCalled())
+  expect(onSignUp.mock.calls[0][0]).toEqual({
+    email: "ada@example.com",
+    password: "correct horse",
+    age: 36,
+    newsletter: false,
+  })
+})
+
+test("shows an error for an empty email", async () => {
+  await render(<SignUpForm onSignUp={jest.fn()} />)
+  await fireEvent.press(screen.getByText("Sign up"))
+  // findByText waits for the message, and fails if it never appears.
+  await screen.findByText("Enter your email.")
+})
+```
+
+If the submit handler navigates to another screen or calls an API, wait for that result too, such as the new screen's heading or the mocked request. See [Testing forms](/advanced-usage/testing) for more patterns.
+
+## Troubleshooting
+
+---
+
+<Troubleshoot>
+
+#### `onSubmit` is never called and the field always fails `required`
+
+<Why>
+
+`register` returns `onChange`, `onBlur`, `name`, and `ref` for a DOM input. `TextInput` does not call `onChange` with a DOM event, and its `ref` is not a DOM element, so React Hook Form never receives a value. The field stays empty, `required` fails, and `handleSubmit` does not call your handler.
+
+</Why>
+
+<Fix>
+
+Connect the input with `Controller` or `useController` instead of spreading `register`:
+
+```tsx
+<Controller
+  control={control}
+  name="email"
+  rules={{ required: "Enter your email." }}
+  render={({ field }) => (
+    <TextInput
+      ref={field.ref}
+      value={field.value}
+      onChangeText={field.onChange}
+      onBlur={field.onBlur}
+    />
+  )}
+/>
+```
+
+</Fix>
+
+</Troubleshoot>
+
+<Troubleshoot>
+
+#### `setFocus` does nothing, and a failed submit doesn't focus the field
+
+<Why>
+
+React Hook Form focuses a field through the ref it received. If the `ref` from `field` is not passed to the `TextInput`, there is nothing to focus.
+
+</Why>
+
+<Fix>
+
+Pass `ref={field.ref}` to the input. For a custom input component, forward the ref to the inner `TextInput`, or expose a `focus` method with `useImperativeHandle`.
+
+</Fix>
+
+</Troubleshoot>
+
+<Troubleshoot>
+
+#### TypeScript rejects `onPress={handleSubmit(onSubmit)}`
+
+<Why>
+
+The error starts with `Type '(e?: BaseSyntheticEvent<…>) => Promise<…>' is not assignable to type …`. The function returned by `handleSubmit` is typed for web events (`BaseSyntheticEvent`), and React Native's press and submit-editing events have a different shape. The rest of the message depends on your React Native version.
+
+</Why>
+
+<Fix>
+
+Call the submit function without an event. It does not need one in React Native:
+
+```tsx
+<Button title="Save" onPress={() => handleSubmit(onSubmit)()} />
+```
+
+</Fix>
+
+</Troubleshoot>

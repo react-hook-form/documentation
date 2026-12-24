@@ -319,3 +319,27 @@ const onSubmit = async (data) => {
 </Fix>
 
 </Troubleshoot>
+
+<Troubleshoot>
+
+#### ESLint reports `Cannot access refs during render` on `handleSubmit(onSubmit)`
+
+<Why>
+
+The `react-hooks/refs` rule, part of the recommended config in `eslint-plugin-react-hooks` 7, reports a ref passed to a function during render, because that function might read it right away. `onSubmit={handleSubmit(onSubmit)}` calls `handleSubmit` during render. If `onSubmit` reads a ref, such as `signatureRef.current`, the rule can't tell that `onSubmit` only runs later, when the form is submitted.
+
+</Why>
+
+<Fix>
+
+Call `handleSubmit` inside the event handler, so the call no longer happens during render:
+
+```javascript
+<form onSubmit={(event) => handleSubmit(onSubmit)(event)}>
+```
+
+The form behaves the same.
+
+</Fix>
+
+</Troubleshoot>

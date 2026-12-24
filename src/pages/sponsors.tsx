@@ -4,11 +4,17 @@ import PageHeader from "../components/PageHeader"
 import CtaCard from "../components/CtaCard"
 import cards from "../styles/cards.module.css"
 import styles from "./sponsors.module.css"
+import sponsorData from "../data/sponsors.json"
 
 interface Sponsor {
   name: string
-  imgUrl: string
+  imgUrl: string | null
   url: string
+}
+
+interface RankedSponsor extends Sponsor {
+  kind: string
+  rank: number
 }
 
 const README_URL =
@@ -119,9 +125,68 @@ const parseSponsorSection = (section: string): Sponsor[] => {
   return sponsors
 }
 
+const parsePastSponsorSection = (section: string): Sponsor[] =>
+  Array.from(section.matchAll(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g)).map(
+    ([, name, url]) => ({ name: name.trim(), url, imgUrl: null })
+  )
+
+const nameKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "")
+
+const domainKey = (url: string) => {
+  const domain = getDomain(url)
+  return /(^|\.)(opencollective\.com|github\.com)$/.test(domain) ? "" : domain
+}
+
+const sponsorKeys = ({ name, url }: Sponsor) =>
+  [nameKey(name), domainKey(url)].filter(Boolean)
+
+const isSameSponsor = (a: Sponsor, b: Sponsor) => {
+  const keys = sponsorKeys(a)
+  return sponsorKeys(b).some((key) => keys.includes(key))
+}
+
+const mergeSponsors = (lists: Sponsor[][], exclude: Sponsor[] = []) => {
+  const merged: Sponsor[] = []
+
+  lists.flat().forEach((sponsor) => {
+    if (exclude.some((other) => isSameSponsor(sponsor, other))) return
+
+    const existing = merged.find((other) => isSameSponsor(sponsor, other))
+    if (existing) {
+      existing.imgUrl ??= sponsor.imgUrl
+      return
+    }
+    merged.push({ ...sponsor })
+  })
+
+  return merged
+}
+
+const rankedSponsors: RankedSponsor[] = [
+  ...sponsorData.current,
+  ...sponsorData.past,
+]
+
+const byRank = (sponsors: Sponsor[]) => {
+  const rankOf = (sponsor: Sponsor) =>
+    rankedSponsors.find((ranked) => isSameSponsor(sponsor, ranked))?.rank ??
+    Infinity
+  return sponsors
+    .map((sponsor, index) => ({ sponsor, index, rank: rankOf(sponsor) }))
+    .sort((a, b) => a.rank - b.rank || a.index - b.index)
+    .map(({ sponsor }) => sponsor)
+}
+
+const toSponsor = ({ name, url, imgUrl }: Sponsor): Sponsor => ({
+  name,
+  url,
+  imgUrl,
+})
+
 export const getStaticProps = async () => {
   let majorSponsors = fallbackMajorSponsors
   let supportingSponsors = fallbackSupportingSponsors
+  let readmePastSponsors: Sponsor[] = []
 
   try {
     const res = await fetch(README_URL)
@@ -137,12 +202,50 @@ export const getStaticProps = async () => {
       ])
     )
 
+    readmePastSponsors = parsePastSponsorSection(
+      extractSection(markdown, "### Past Sponsors", ["### Backers", "\n## "])
+    )
+
     if (parsedMajor.length) majorSponsors = parsedMajor
     if (parsedSupporting.length) supportingSponsors = parsedSupporting
   } catch {}
 
+  const currentOrganizations = sponsorData.current
+    .filter(({ kind }) => kind === "organization")
+    .map(toSponsor)
+  supportingSponsors = mergeSponsors(
+    [supportingSponsors, currentOrganizations],
+    majorSponsors
+  )
+  const currentSponsors = [...majorSponsors, ...supportingSponsors]
+
+  const individualSponsors = mergeSponsors(
+    [
+      sponsorData.current
+        .filter(({ kind }) => kind === "individual")
+        .map(toSponsor),
+    ],
+    currentSponsors
+  )
+
+  const pastSponsors = byRank(
+    mergeSponsors(
+      [readmePastSponsors, sponsorData.past.map(toSponsor)],
+      [...currentSponsors, ...sponsorData.current]
+    )
+  )
+  const isIndividual = (sponsor: Sponsor) =>
+    rankedSponsors.find((ranked) => isSameSponsor(sponsor, ranked))?.kind ===
+    "individual"
+
   return {
-    props: { majorSponsors, supportingSponsors },
+    props: {
+      majorSponsors: byRank(majorSponsors),
+      supportingSponsors: byRank(supportingSponsors),
+      individualSponsors: byRank(individualSponsors),
+      pastBusinessSponsors: pastSponsors.filter((s) => !isIndividual(s)),
+      pastIndividualSponsors: pastSponsors.filter(isIndividual),
+    },
     revalidate: 86400,
   }
 }
@@ -157,6 +260,15 @@ const getDomain = (url: string): string => {
 
 const OPEN_COLLECTIVE_URL = "https://opencollective.com/react-hook-form"
 
+const SponsorLogo = ({ name, imgUrl }: Pick<Sponsor, "name" | "imgUrl">) =>
+  imgUrl ? (
+    <img src={imgUrl} alt="" loading="lazy" />
+  ) : (
+    <span className={styles.initial} aria-hidden>
+      {name.charAt(0).toUpperCase()}
+    </span>
+  )
+
 const MajorSponsorList = ({ sponsors }: { sponsors: Sponsor[] }) => (
   <ul className={styles.majorList}>
     {sponsors.map(({ name, imgUrl, url }) => (
@@ -169,7 +281,7 @@ const MajorSponsorList = ({ sponsors }: { sponsors: Sponsor[] }) => (
         </span>
         <div className={styles.majorBody}>
           <span className={styles.majorLogo}>
-            <img src={imgUrl} alt="" loading="lazy" />
+            <SponsorLogo name={name} imgUrl={imgUrl} />
           </span>
           <div className={styles.majorText}>
             <h3>{name}</h3>
@@ -200,10 +312,30 @@ const SponsorGrid = ({ sponsors }: { sponsors: Sponsor[] }) => (
           className={styles.card}
         >
           <span className={styles.logo}>
-            <img src={imgUrl} alt="" loading="lazy" />
+            <SponsorLogo name={name} imgUrl={imgUrl} />
           </span>
           <span className={styles.name}>{name}</span>
           <span className={styles.domain}>{getDomain(url)}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+)
+
+const SponsorChips = ({ sponsors }: { sponsors: Sponsor[] }) => (
+  <ul className={styles.pastList}>
+    {sponsors.map(({ name, imgUrl, url }) => (
+      <li key={name}>
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer nofollow sponsored"
+          className={styles.pastItem}
+        >
+          <span className={styles.pastAvatar} aria-hidden>
+            <SponsorLogo name={name} imgUrl={imgUrl} />
+          </span>
+          {name}
         </a>
       </li>
     ))}
@@ -219,9 +351,15 @@ const HeartIcon = (
 const Sponsors = ({
   majorSponsors,
   supportingSponsors,
+  individualSponsors,
+  pastBusinessSponsors,
+  pastIndividualSponsors,
 }: {
   majorSponsors: Sponsor[]
   supportingSponsors: Sponsor[]
+  individualSponsors: Sponsor[]
+  pastBusinessSponsors: Sponsor[]
+  pastIndividualSponsors: Sponsor[]
 }) => {
   return (
     <>
@@ -264,6 +402,57 @@ const Sponsors = ({
             </h2>
             <SponsorGrid sponsors={supportingSponsors} />
           </section>
+
+          {individualSponsors.length > 0 && (
+            <section
+              aria-labelledby="individual-sponsors"
+              className={styles.tier}
+            >
+              <h2 id="individual-sponsors" className={styles.tierLabel}>
+                Individual sponsors
+              </h2>
+              <SponsorChips sponsors={individualSponsors} />
+            </section>
+          )}
+
+          {pastBusinessSponsors.length + pastIndividualSponsors.length > 0 && (
+            <section aria-labelledby="past-sponsors" className={styles.tier}>
+              <h2 id="past-sponsors" className={styles.tierLabel}>
+                Past sponsors
+              </h2>
+              <p className={styles.pastLead}>
+                Thank you to everyone who has supported React Hook Form through{" "}
+                <a
+                  href={OPEN_COLLECTIVE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open Collective
+                </a>{" "}
+                and{" "}
+                <a
+                  href="https://github.com/sponsors/bluebill1049"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  GitHub Sponsors
+                </a>
+                .
+              </p>
+              {pastBusinessSponsors.length > 0 && (
+                <>
+                  <h3 className={styles.pastGroup}>Businesses</h3>
+                  <SponsorChips sponsors={pastBusinessSponsors} />
+                </>
+              )}
+              {pastIndividualSponsors.length > 0 && (
+                <>
+                  <h3 className={styles.pastGroup}>Individuals</h3>
+                  <SponsorChips sponsors={pastIndividualSponsors} />
+                </>
+              )}
+            </section>
+          )}
 
           <CtaCard
             icon={HeartIcon}
