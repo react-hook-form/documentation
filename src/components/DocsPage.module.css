@@ -111,3 +111,42 @@
   background: none;
   font-size: inherit;
 }
+
+.main :global(#docs-content) :is(h2, h3, h4)[id] {
+  position: relative;
+}
+
+.main :global(.heading-anchor) {
+  position: absolute;
+  left: -14px;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  color: var(--color-text-muted);
+  font-weight: 400;
+  text-decoration: none;
+  opacity: 0;
+  transition: var(--transition-interactive);
+}
+
+.main :global(.heading-anchor)::before {
+  content: "#";
+}
+
+.main :is(h2, h3, h4):hover > :global(.heading-anchor),
+.main :global(.heading-anchor):focus-visible {
+  opacity: 1;
+}
+
+.main :global(.heading-anchor):hover {
+  color: var(--color-accent-text);
+}
+
+.main section > :is(h3, h4) > :global(.heading-anchor) {
+  left: 3px;
+}
+
+@media (hover: none) {
+  .main :global(.heading-anchor) {
+    opacity: 0.6;
+  }
+}

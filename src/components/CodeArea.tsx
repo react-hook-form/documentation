@@ -1,5 +1,6 @@
 import copyClipBoard from "./utils/copyClipBoard"
 import ClipBoard from "./ClipBoard"
+import { setCodeLanguage, useCodeLanguage } from "./utils/useCodeLanguage"
 import styles from "./CodeArea.module.css"
 import { useRef, useState } from "react"
 import { CodeSandBoxLink } from "./CodeSandbox"
@@ -28,13 +29,15 @@ export default function CodeArea({
   withOutCopy?: boolean
   isExpo?: boolean
 }) {
-  const [currentType, setType] = useState<
-    (typeof ToggleTypes)[keyof typeof ToggleTypes]
-  >(() => {
-    if (rawData) return ToggleTypes.js
-    if (tsRawData) return ToggleTypes.ts
-    return ToggleTypes.types
-  })
+  const language = useCodeLanguage()
+  const [showTypes, setShowTypes] = useState(false)
+  const preferTs = language === "TS" && !!tsRawData
+  const currentType =
+    showTypes || (!rawData && !tsRawData)
+      ? ToggleTypes.types
+      : rawData && !preferTs
+        ? ToggleTypes.js
+        : ToggleTypes.ts
 
   const codeAreaRef = useRef<HTMLDivElement | null>(null)
 
@@ -47,8 +50,9 @@ export default function CodeArea({
       <div className={styles.buttonWrapper}>
         {((rawData && tsRawData) || (rawData && rawTypes)) && (
           <button
-            onClick={() => {
-              setType(ToggleTypes.js)
+            onClick={(event) => {
+              setShowTypes(false)
+              setCodeLanguage(ToggleTypes.js, event.currentTarget)
             }}
             className={`${styles.button} ${styles.codeLink} ${
               currentType === ToggleTypes.js ? styles.active : ""
@@ -59,8 +63,9 @@ export default function CodeArea({
         )}
         {((tsRawData && rawData) || (tsRawData && rawTypes)) && (
           <button
-            onClick={() => {
-              setType(ToggleTypes.ts)
+            onClick={(event) => {
+              setShowTypes(false)
+              setCodeLanguage(ToggleTypes.ts, event.currentTarget)
             }}
             className={`${styles.button} ${styles.codeLink} ${
               currentType === ToggleTypes.ts ? styles.active : ""
@@ -72,7 +77,7 @@ export default function CodeArea({
         {((rawTypes && rawData) || (rawTypes && tsRawData)) && (
           <button
             onClick={() => {
-              setType(ToggleTypes.types)
+              setShowTypes(true)
             }}
             className={`${styles.button} ${styles.codeLink} ${
               currentType === ToggleTypes.types ? styles.active : ""
@@ -84,9 +89,7 @@ export default function CodeArea({
         {!withOutCopy && (
           <ClipBoard
             className={styles.button}
-            onClick={() => {
-              copyClipBoard(codeAreaRef.current?.innerText || "")
-            }}
+            onClick={() => copyClipBoard(codeAreaRef.current?.innerText || "")}
           />
         )}
 
@@ -101,7 +104,7 @@ export default function CodeArea({
         )}
       </div>
 
-      <div className={styles.wrapper} ref={codeAreaRef}>
+      <div className={styles.reserveSandbox} ref={codeAreaRef}>
         {currentType === ToggleTypes.js && (
           <PrismSyntaxHighlight className="language-javascript">
             {rawData}

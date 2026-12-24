@@ -11,10 +11,10 @@ export default function PageHeader({
   lead?: ReactNode
 }) {
   return (
-    <header className={styles.header}>
+    <div className={styles.header}>
       <p className={styles.eyebrow}>{eyebrow}</p>
       <h1 id="main">{title}</h1>
       {lead && <p className={styles.lead}>{lead}</p>}
-    </header>
+    </div>
   )
 }

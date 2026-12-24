@@ -144,6 +144,17 @@
   overscroll-behavior: contain;
 }
 
+.notice {
+  margin: 0;
+  padding: var(--space-3) var(--space-5) 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.notice:empty {
+  display: none;
+}
+
 .group {
   padding: var(--space-3) var(--space-3) var(--space-1);
   font-size: var(--text-xs);

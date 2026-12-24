@@ -373,3 +373,22 @@
   margin-left: auto;
   color: var(--color-accent-text);
 }
+
+:global(.light) .codePane {
+  background: var(--color-purple);
+}
+
+:global(.light) .codePane .paneHeader {
+  border-bottom-color: rgba(152, 164, 200, 0.2);
+  color: #98a4c8;
+}
+
+:global(.light) .codePane .copy {
+  border: 1px solid rgba(152, 164, 200, 0.35) !important;
+  color: #98a4c8;
+}
+
+:global(.light) .codePane .copy:hover {
+  background: none;
+  color: #fff;
+}

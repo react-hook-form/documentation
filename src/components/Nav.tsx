@@ -84,8 +84,8 @@ const TABS = [
 ] as const
 
 export default function Nav() {
-  const { asPath } = useRouter()
-  const pathname = asPath.split(/[?#]/)[0]
+  const { asPath, pathname: route } = useRouter()
+  const pathname = route === "/404" ? route : asPath.split(/[?#]/)[0]
   const [resourcesOpen, setResourcesOpen] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)

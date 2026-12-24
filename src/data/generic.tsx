@@ -37,7 +37,7 @@ export default {
   deleteAll: "Delete All",
   create: "Create",
   update: "Update",
-  copied: "Copy code into your clipboard.",
+  copied: "Copy code",
   return: "Return",
   blog: "Articles/Blog",
   video: "Videos",

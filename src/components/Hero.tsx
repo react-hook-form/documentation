@@ -39,9 +39,10 @@ export default function Hero() {
           onClick={() =>
             void copyClipBoard(INSTALL).then(() => setCopied(true))
           }
-          aria-label="Copy install command"
         >
-          <span className={styles.prompt}>$</span>
+          <span className={styles.prompt} aria-hidden>
+            $
+          </span>
           <code>{INSTALL}</code>
           <span className={styles.copyHint}>{copied ? "Copied" : "Copy"}</span>
         </button>

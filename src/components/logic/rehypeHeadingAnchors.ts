@@ -44,6 +44,21 @@ export function rehypeHeadingAnchors() {
         }
         if (typeof props.id === "string") used.add(props.id)
         if (label) props.dataToc = label
+        if (typeof props.id === "string" && label) {
+          node.children = [
+            {
+              type: "element",
+              tagName: "a",
+              properties: {
+                href: `#${props.id}`,
+                className: ["heading-anchor"],
+                ariaLabel: `Link to ${label}`,
+              },
+              children: [],
+            },
+            ...(node.children ?? []),
+          ]
+        }
         return
       }
       node.children?.forEach(walk)

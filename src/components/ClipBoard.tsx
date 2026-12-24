@@ -5,7 +5,7 @@ const ClipBoard = ({
   className,
   onClick,
 }: {
-  onClick: () => void
+  onClick: () => Promise<unknown>
   className?: string
 }) => {
   const [copiedCode, setCopiedCode] = useState<boolean>(false)
@@ -28,12 +28,16 @@ const ClipBoard = ({
     <button
       className={className}
       onClick={() => {
-        onClick()
-        setCopiedCode(true)
+        onClick().then(
+          () => setCopiedCode(true),
+          () => {}
+        )
       }}
       aria-label={generic.copied}
     >
-      {copiedCode ? generic.codeCopied : generic.copy}
+      <span aria-live="polite">
+        {copiedCode ? generic.codeCopied : generic.copy}
+      </span>
     </button>
   )
 }

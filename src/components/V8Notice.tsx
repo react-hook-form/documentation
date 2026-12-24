@@ -38,7 +38,7 @@ export default function V8Notice({ slug }: { slug: string }) {
   if (!change) return null
 
   return (
-    <aside className={styles.notice}>
+    <aside className={styles.notice} aria-label="Changes in v8">
       <span className={styles.badge}>v8 beta</span>
       <p>
         {change.summary}{" "}

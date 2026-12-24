@@ -468,7 +468,10 @@ export default function FormPlayground() {
               {copied ? "Copied" : "Copy"}
             </button>
           </div>
-          <PrismSyntaxHighlight className="language-tsx">
+          <PrismSyntaxHighlight
+            className="language-tsx"
+            scrollLabel="App.tsx code"
+          >
             {code}
           </PrismSyntaxHighlight>
         </div>

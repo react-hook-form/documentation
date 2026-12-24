@@ -111,7 +111,7 @@ function BuilderPage() {
   const showValidationFields = shouldToggleOn || showValidation
 
   return (
-    <div className={cards.page}>
+    <main className={cards.page}>
       <PageHeader
         eyebrow="Tools"
         title={builder.builder.title}
@@ -332,7 +332,10 @@ function BuilderPage() {
               <i />
               <span>App.jsx</span>
             </div>
-            <PrismSyntaxHighlight className="language-jsx">
+            <PrismSyntaxHighlight
+              className="language-jsx"
+              scrollLabel="Generated code"
+            >
               {code}
             </PrismSyntaxHighlight>
           </div>
@@ -353,7 +356,7 @@ function BuilderPage() {
       <LearnMore />
 
       <Footer />
-    </div>
+    </main>
   )
 }
 

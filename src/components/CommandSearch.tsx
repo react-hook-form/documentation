@@ -39,6 +39,11 @@ const ANCHOR_GROUPS: { group: string; page: string; links: Pages }[] = [
     links: sidebar.getStartedLinks,
   },
   { group: "Advanced", page: "/advanced-usage", links: sidebar.advancedLinks },
+  {
+    group: "Integrations",
+    page: "/integrations",
+    links: sidebar.integrationLinks,
+  },
   { group: "TypeScript", page: "/ts", links: sidebar.tsLinks },
   { group: "FAQs", page: "/faqs", links: sidebar.faqLinks },
   {
@@ -118,7 +123,7 @@ const LOCAL_INDEX: Result[] = [
   ...ANCHOR_GROUPS.flatMap(({ group, page, links }) =>
     links.map((link) => ({
       group,
-      title: link.name,
+      title: link.name === "Overview" ? group : link.name,
       href: link.pathname.startsWith("#")
         ? `${page}${link.pathname}`
         : link.pathname,
@@ -164,17 +169,39 @@ function toRelative(url: string) {
   }
 }
 
-function searchLocal(query: string): Result[] {
-  const q = query.toLowerCase()
-  return LOCAL_INDEX.filter((item) =>
-    `${item.title} ${item.keywords ?? ""}`.toLowerCase().includes(q)
+const normalize = (value: string) =>
+  value
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim()
+
+function rankLocal(item: Result, query: string, words: string[]) {
+  const title = normalize(item.title)
+  if (title === query) return 0
+  if (title.startsWith(query)) return 1
+  if (title.includes(query)) return 2
+  if (words.every((word) => title.includes(word))) return 3
+  const text = `${title} ${normalize(item.keywords ?? "")}`
+  return words.every((word) => text.includes(word)) ? 4 : -1
+}
+
+function groupResults(results: Result[]) {
+  const groups = [...new Set(results.map((result) => result.group))]
+  return groups.flatMap((group) =>
+    results.filter((result) => result.group === group)
   )
-    .sort(
-      (a, b) =>
-        Number(!a.title.toLowerCase().startsWith(q)) -
-        Number(!b.title.toLowerCase().startsWith(q))
-    )
+}
+
+function searchLocal(query: string): Result[] {
+  const q = normalize(query)
+  if (!q) return []
+  const words = q.split(" ")
+  return LOCAL_INDEX.map((item) => ({ item, rank: rankLocal(item, q, words) }))
+    .filter(({ rank }) => rank >= 0)
+    .sort((a, b) => a.rank - b.rank)
     .slice(0, 6)
+    .map(({ item }) => item)
 }
 
 async function searchAlgolia(
@@ -198,6 +225,7 @@ async function searchAlgolia(
       }),
     }
   )
+  if (!res.ok) throw new Error(res.statusText)
   const { hits = [] } = (await res.json()) as { hits: AlgoliaHit[] }
 
   return hits.map((hit) => {
@@ -231,6 +259,7 @@ export default function CommandSearch() {
   const [query, setQuery] = useState("")
   const [remote, setRemote] = useState<Result[]>([])
   const [loading, setLoading] = useState(false)
+  const [failed, setFailed] = useState(false)
   const [active, setActive] = useState(0)
   const [isMac, setIsMac] = useState(true)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -269,9 +298,23 @@ export default function CommandSearch() {
     setRemote([])
     setActive(0)
     document.body.style.overflow = "hidden"
+    const previousFocus = document.activeElement
     requestAnimationFrame(() => inputRef.current?.focus())
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false)
+      } else if (e.key === "Tab") {
+        e.preventDefault()
+        inputRef.current?.focus()
+      }
+    }
+    document.addEventListener("keydown", onKey)
     return () => {
+      document.removeEventListener("keydown", onKey)
       document.body.style.overflow = ""
+      if (previousFocus instanceof HTMLElement) {
+        previousFocus.focus({ preventScroll: true })
+      }
     }
   }, [open])
 
@@ -283,6 +326,7 @@ export default function CommandSearch() {
 
   useEffect(() => {
     const q = query.trim()
+    setFailed(false)
     if (!q) {
       setRemote([])
       setLoading(false)
@@ -293,8 +337,14 @@ export default function CommandSearch() {
     const timer = setTimeout(() => {
       searchAlgolia(q, controller.signal)
         .then(setRemote)
-        .catch(() => {})
-        .finally(() => setLoading(false))
+        .catch(() => {
+          if (controller.signal.aborted) return
+          setRemote([])
+          setFailed(true)
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) setLoading(false)
+        })
     }, 120)
     return () => {
       clearTimeout(timer)
@@ -305,7 +355,7 @@ export default function CommandSearch() {
   const results = useMemo(() => {
     const q = query.trim()
     if (!q) return QUICK_LINKS
-    return dedupe([...searchLocal(q), ...remote])
+    return groupResults(dedupe([...searchLocal(q), ...remote]))
   }, [query, remote])
 
   useEffect(() => setActive(0), [results])
@@ -332,8 +382,6 @@ export default function CommandSearch() {
     } else if (e.key === "Enter") {
       e.preventDefault()
       go(results[active])
-    } else if (e.key === "Escape") {
-      setOpen(false)
     }
   }
 
@@ -343,14 +391,17 @@ export default function CommandSearch() {
         type="button"
         className={styles.trigger}
         onClick={() => setOpen(true)}
-        aria-label="Search documentation"
+        aria-label="Search docs"
+        aria-keyshortcuts="Meta+K Control+K"
       >
         <svg viewBox="0 0 24 24" aria-hidden>
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-3.5-3.5" />
         </svg>
         <span className={styles.triggerLabel}>Search docs…</span>
-        <kbd className={styles.triggerKbd}>{isMac ? "⌘" : "Ctrl"} K</kbd>
+        <kbd className={styles.triggerKbd} aria-hidden>
+          {isMac ? "⌘" : "Ctrl"} K
+        </kbd>
       </button>
 
       {open &&
@@ -361,7 +412,10 @@ export default function CommandSearch() {
             className={styles.overlay}
             role="presentation"
             onMouseDown={(e) => {
-              if (e.target === e.currentTarget) setOpen(false)
+              if (e.target === e.currentTarget) {
+                e.preventDefault()
+                setOpen(false)
+              }
             }}
           >
             <div
@@ -393,13 +447,18 @@ export default function CommandSearch() {
                 <kbd className={styles.esc}>Esc</kbd>
               </div>
 
+              <p className={styles.notice} role="status">
+                {failed &&
+                  "Full search is unavailable right now. Only matching page titles are shown."}
+              </p>
+
               <ul
                 id="command-search-results"
                 ref={listRef}
                 className={styles.results}
                 role="listbox"
               >
-                {results.length === 0 && !loading && (
+                {results.length === 0 && !loading && !failed && (
                   <li className={styles.empty}>
                     No results for <strong>“{query}”</strong>
                   </li>
