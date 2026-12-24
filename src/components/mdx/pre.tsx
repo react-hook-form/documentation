@@ -1,9 +1,8 @@
 import type { DetailedHTMLProps, HTMLAttributes, ReactNode } from "react"
 import { isValidElement, useRef } from "react"
-import clsx from "clsx"
 import ClipBoard from "../ClipBoard"
 import styles from "../CodeArea.module.css"
-import copyClipBoard from "../utils/copyClipBoard"
+import { toolbarSpace } from "../utils/toolbarSpace"
 import { CodeSandBoxLink } from "../CodeSandbox"
 
 export const Pre = (
@@ -38,7 +37,7 @@ export const Pre = (
         {canCopy && (
           <ClipBoard
             className={styles.button}
-            onClick={() => copyClipBoard(preRef.current?.innerText ?? "")}
+            getText={() => preRef.current?.innerText ?? ""}
           />
         )}
         {props.sandbox && (
@@ -51,10 +50,10 @@ export const Pre = (
       </div>
       <div
         ref={preRef}
-        className={clsx(
-          canCopy && styles.reserveCopy,
-          props.sandbox && styles.reserveSandbox
-        )}
+        {...toolbarSpace({
+          copy: canCopy ? 1 : 0,
+          sandbox: props.sandbox ? 1 : 0,
+        })}
       >
         {props.children}
       </div>

@@ -91,11 +91,11 @@
 }
 
 @media (min-width: 768px) {
-  .reserveCopy :global(.token-line):first-child {
-    padding-right: 64px;
+  .toolbarInline :global(.token-line):first-child {
+    padding-right: var(--toolbar-width);
   }
 
-  .reserveSandbox :global(.token-line):first-child {
-    padding-right: 210px;
+  .toolbarAbove :global(.token-line):first-child {
+    padding-top: 32px;
   }
 }

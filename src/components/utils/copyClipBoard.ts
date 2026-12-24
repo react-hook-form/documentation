@@ -1,26 +1,20 @@
-export default function copyToClipboard(text: string) {
-  return new Promise((resolve, reject) => {
-    if (navigator?.clipboard) {
-      const cb = navigator.clipboard
-      cb.writeText(text).then(resolve).catch(reject)
-    } else {
-      try {
-        const body = document.querySelector("body")
+function copyWithTextarea(text: string) {
+  const textarea = document.createElement("textarea")
+  textarea.value = text
+  document.body.appendChild(textarea)
 
-        const textarea = document.createElement("textarea")
-        body?.appendChild(textarea)
+  try {
+    textarea.select()
+    if (!document.execCommand("copy")) throw new Error("Copy failed")
+  } finally {
+    textarea.remove()
+  }
+}
 
-        textarea.value = text
-        textarea.select()
-
-        document.execCommand("copy")
-
-        body?.removeChild(textarea)
-
-        resolve(0)
-      } catch (e) {
-        reject(e instanceof Error ? e : new Error(String(e)))
-      }
-    }
-  })
+export default async function copyToClipboard(text: string) {
+  if (navigator.clipboard) {
+    await navigator.clipboard.writeText(text)
+  } else {
+    copyWithTextarea(text)
+  }
 }

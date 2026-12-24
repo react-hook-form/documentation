@@ -1,20 +1,13 @@
-import { useEffect, useState } from "react"
 import Link from "next/link"
 import home from "../data/home"
 import FormPlayground from "./FormPlayground"
-import copyClipBoard from "./utils/copyClipBoard"
+import useCopy from "./utils/useCopy"
 import styles from "./Hero.module.css"
 
 const INSTALL = "npm install react-hook-form"
 
 export default function Hero() {
-  const [copied, setCopied] = useState(false)
-
-  useEffect(() => {
-    if (!copied) return
-    const id = setTimeout(() => setCopied(false), 2000)
-    return () => clearTimeout(id)
-  }, [copied])
+  const { copy, copyLabel } = useCopy()
 
   return (
     <>
@@ -36,15 +29,15 @@ export default function Hero() {
         <button
           type="button"
           className={styles.install}
-          onClick={() =>
-            void copyClipBoard(INSTALL).then(() => setCopied(true))
-          }
+          onClick={() => copy(INSTALL)}
         >
           <span className={styles.prompt} aria-hidden>
             $
           </span>
           <code>{INSTALL}</code>
-          <span className={styles.copyHint}>{copied ? "Copied" : "Copy"}</span>
+          <span className={styles.copyHint} aria-live="polite">
+            {copyLabel()}
+          </span>
         </button>
       </section>
 

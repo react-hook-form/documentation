@@ -1,4 +1,4 @@
-import copyClipBoard from "./utils/copyClipBoard"
+import { toolbarSpace } from "./utils/toolbarSpace"
 import ClipBoard from "./ClipBoard"
 import { setCodeLanguage, useCodeLanguage } from "./utils/useCodeLanguage"
 import styles from "./CodeArea.module.css"
@@ -39,6 +39,11 @@ export default function CodeArea({
         ? ToggleTypes.js
         : ToggleTypes.ts
 
+  const showJs = !!rawData && !!(tsRawData || rawTypes)
+  const showTs = !!tsRawData && !!(rawData || rawTypes)
+  const showTypesButton = !!rawTypes && !!(rawData || tsRawData)
+  const sandboxUrl = currentType === ToggleTypes.js ? url : tsUrl
+
   const codeAreaRef = useRef<HTMLDivElement | null>(null)
 
   return (
@@ -48,7 +53,7 @@ export default function CodeArea({
       }}
     >
       <div className={styles.buttonWrapper}>
-        {((rawData && tsRawData) || (rawData && rawTypes)) && (
+        {showJs && (
           <button
             onClick={(event) => {
               setShowTypes(false)
@@ -61,7 +66,7 @@ export default function CodeArea({
             JS
           </button>
         )}
-        {((tsRawData && rawData) || (tsRawData && rawTypes)) && (
+        {showTs && (
           <button
             onClick={(event) => {
               setShowTypes(false)
@@ -74,7 +79,7 @@ export default function CodeArea({
             TS
           </button>
         )}
-        {((rawTypes && rawData) || (rawTypes && tsRawData)) && (
+        {showTypesButton && (
           <button
             onClick={() => {
               setShowTypes(true)
@@ -89,22 +94,28 @@ export default function CodeArea({
         {!withOutCopy && (
           <ClipBoard
             className={styles.button}
-            onClick={() => copyClipBoard(codeAreaRef.current?.innerText || "")}
+            getText={() => codeAreaRef.current?.innerText ?? ""}
           />
         )}
 
-        {((url && currentType === ToggleTypes.js) ||
-          (tsUrl && currentType === ToggleTypes.ts) ||
-          (tsUrl && currentType === ToggleTypes.types)) && (
+        {sandboxUrl && (
           <CodeSandBoxLink
             isExpo={isExpo}
             isJS={!!(url && currentType === ToggleTypes.js && url && tsUrl)}
-            url={currentType === ToggleTypes.js ? url : tsUrl}
+            url={sandboxUrl}
           />
         )}
       </div>
 
-      <div className={styles.reserveSandbox} ref={codeAreaRef}>
+      <div
+        ref={codeAreaRef}
+        {...toolbarSpace({
+          language: Number(showJs) + Number(showTs),
+          types: Number(showTypesButton),
+          copy: withOutCopy ? 0 : 1,
+          sandbox: sandboxUrl ? 1 : 0,
+        })}
+      >
         {currentType === ToggleTypes.js && (
           <PrismSyntaxHighlight className="language-javascript">
             {rawData}

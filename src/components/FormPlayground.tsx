@@ -5,7 +5,7 @@ import type { DevToolProps } from "react-hook-form/devtools"
 import clsx from "clsx"
 import dynamic from "next/dynamic"
 import { PrismSyntaxHighlight } from "./mdx/code"
-import copyClipBoard from "./utils/copyClipBoard"
+import useCopy from "./utils/useCopy"
 import resolvers from "../data/resolvers"
 import styles from "./FormPlayground.module.css"
 
@@ -352,19 +352,13 @@ export default function FormPlayground() {
   })
   const [devTool, setDevTool] = useState(false)
   const [submitted, setSubmitted] = useState<FormValues>()
-  const [copied, setCopied] = useState(false)
+  const { copy, copyLabel } = useCopy()
   const code = withDevTool(
     validation === "resolver"
       ? buildResolverCode(mode, rules)
       : buildCode(mode, rules),
     devTool
   )
-
-  useEffect(() => {
-    if (!copied) return
-    const id = setTimeout(() => setCopied(false), 2000)
-    return () => clearTimeout(id)
-  }, [copied])
 
   return (
     <div className={styles.playground}>
@@ -461,11 +455,9 @@ export default function FormPlayground() {
             <button
               type="button"
               className={styles.copy}
-              onClick={() =>
-                void copyClipBoard(code).then(() => setCopied(true))
-              }
+              onClick={() => copy(code)}
             >
-              {copied ? "Copied" : "Copy"}
+              {copyLabel()}
             </button>
           </div>
           <PrismSyntaxHighlight

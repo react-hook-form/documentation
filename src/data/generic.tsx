@@ -3,6 +3,7 @@ import Link from "next/link"
 export default {
   copy: "Copy",
   codeCopied: "Copied",
+  copyFailed: "Copy failed",
   required: "Required",
   learnMore: {
     title: "Want to learn more?",
