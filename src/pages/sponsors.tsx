@@ -4,18 +4,17 @@ import PageHeader from "../components/PageHeader"
 import CtaCard from "../components/CtaCard"
 import cards from "../styles/cards.module.css"
 import styles from "./sponsors.module.css"
-import pastSponsorData from "../data/pastSponsors.json"
+import sponsorData from "../data/sponsors.json"
 
 interface Sponsor {
   name: string
-  imgUrl: string
+  imgUrl: string | null
   url: string
 }
 
-interface PastSponsor {
-  name: string
-  url: string
-  imgUrl: string | null
+interface RankedSponsor extends Sponsor {
+  kind: string
+  rank: number
 }
 
 const README_URL =
@@ -127,7 +126,7 @@ const parseSponsorSection = (section: string): Sponsor[] => {
 }
 
 // The README's "Past Sponsors" table is a grid of `[Name](url)` links.
-const parsePastSponsorSection = (section: string): PastSponsor[] =>
+const parsePastSponsorSection = (section: string): Sponsor[] =>
   Array.from(section.matchAll(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g)).map(
     ([, name, url]) => ({ name: name.trim(), url, imgUrl: null })
   )
@@ -140,26 +139,23 @@ const domainKey = (url: string) => {
   return /(^|\.)(opencollective\.com|github\.com)$/.test(domain) ? "" : domain
 }
 
-// Merges the README's curated list with the Open Collective and GitHub data,
-// lists each sponsor once, and leaves out current sponsors.
-const mergePastSponsors = (
-  lists: PastSponsor[][],
-  currentSponsors: Sponsor[]
-): PastSponsor[] => {
-  const current = new Set(
-    currentSponsors.flatMap(({ name, url }) => [nameKey(name), domainKey(url)])
-  )
-  const merged: PastSponsor[] = []
+const sponsorKeys = ({ name, url }: Sponsor) =>
+  [nameKey(name), domainKey(url)].filter(Boolean)
+
+const isSameSponsor = (a: Sponsor, b: Sponsor) => {
+  const keys = sponsorKeys(a)
+  return sponsorKeys(b).some((key) => keys.includes(key))
+}
+
+// Merges lists, listing each sponsor once and filling in a missing logo from
+// a later list. Sponsors matching `exclude` are left out.
+const mergeSponsors = (lists: Sponsor[][], exclude: Sponsor[] = []) => {
+  const merged: Sponsor[] = []
 
   lists.flat().forEach((sponsor) => {
-    const keys = [nameKey(sponsor.name), domainKey(sponsor.url)].filter(Boolean)
-    if (keys.some((key) => current.has(key))) return
+    if (exclude.some((other) => isSameSponsor(sponsor, other))) return
 
-    const existing = merged.find((other) =>
-      [nameKey(other.name), domainKey(other.url)].some(
-        (key) => key && keys.includes(key)
-      )
-    )
+    const existing = merged.find((other) => isSameSponsor(sponsor, other))
     if (existing) {
       existing.imgUrl ??= sponsor.imgUrl
       return
@@ -170,10 +166,33 @@ const mergePastSponsors = (
   return merged
 }
 
+const rankedSponsors: RankedSponsor[] = [
+  ...sponsorData.current,
+  ...sponsorData.past,
+]
+
+// Orders sponsors by the total they have given across Open Collective and
+// GitHub Sponsors. Sponsors with no known total keep their order, at the end.
+const byRank = (sponsors: Sponsor[]) => {
+  const rankOf = (sponsor: Sponsor) =>
+    rankedSponsors.find((ranked) => isSameSponsor(sponsor, ranked))?.rank ??
+    Infinity
+  return sponsors
+    .map((sponsor, index) => ({ sponsor, index, rank: rankOf(sponsor) }))
+    .sort((a, b) => a.rank - b.rank || a.index - b.index)
+    .map(({ sponsor }) => sponsor)
+}
+
+const toSponsor = ({ name, url, imgUrl }: Sponsor): Sponsor => ({
+  name,
+  url,
+  imgUrl,
+})
+
 export const getStaticProps = async () => {
   let majorSponsors = fallbackMajorSponsors
   let supportingSponsors = fallbackSupportingSponsors
-  let readmePastSponsors: PastSponsor[] = []
+  let readmePastSponsors: Sponsor[] = []
 
   try {
     const res = await fetch(README_URL)
@@ -197,20 +216,29 @@ export const getStaticProps = async () => {
     if (parsedSupporting.length) supportingSponsors = parsedSupporting
   } catch {}
 
-  const pastSponsors = mergePastSponsors(
-    [
-      readmePastSponsors,
-      pastSponsorData.sponsors.map(({ name, url, imgUrl }) => ({
-        name,
-        url,
-        imgUrl,
-      })),
-    ],
-    [...majorSponsors, ...supportingSponsors]
+  // The README names the major and supporting sponsors. Organizations paying
+  // through Open Collective or GitHub Sponsors now that it doesn't list yet
+  // join the supporting sponsors.
+  const currentOrganizations = sponsorData.current
+    .filter(({ kind }) => kind === "organization")
+    .map(toSponsor)
+  supportingSponsors = mergeSponsors(
+    [supportingSponsors, currentOrganizations],
+    majorSponsors
+  )
+  const currentSponsors = [...majorSponsors, ...supportingSponsors]
+
+  const pastSponsors = mergeSponsors(
+    [readmePastSponsors, sponsorData.past.map(toSponsor)],
+    [...currentSponsors, ...sponsorData.current]
   )
 
   return {
-    props: { majorSponsors, supportingSponsors, pastSponsors },
+    props: {
+      majorSponsors: byRank(majorSponsors),
+      supportingSponsors: byRank(supportingSponsors),
+      pastSponsors: byRank(pastSponsors),
+    },
     revalidate: 86400,
   }
 }
@@ -225,6 +253,16 @@ const getDomain = (url: string): string => {
 
 const OPEN_COLLECTIVE_URL = "https://opencollective.com/react-hook-form"
 
+// Some sponsors have no logo: show their initial instead.
+const SponsorLogo = ({ name, imgUrl }: Pick<Sponsor, "name" | "imgUrl">) =>
+  imgUrl ? (
+    <img src={imgUrl} alt="" loading="lazy" />
+  ) : (
+    <span className={styles.initial} aria-hidden>
+      {name.charAt(0).toUpperCase()}
+    </span>
+  )
+
 const MajorSponsorList = ({ sponsors }: { sponsors: Sponsor[] }) => (
   <ul className={styles.majorList}>
     {sponsors.map(({ name, imgUrl, url }) => (
@@ -237,7 +275,7 @@ const MajorSponsorList = ({ sponsors }: { sponsors: Sponsor[] }) => (
         </span>
         <div className={styles.majorBody}>
           <span className={styles.majorLogo}>
-            <img src={imgUrl} alt="" loading="lazy" />
+            <SponsorLogo name={name} imgUrl={imgUrl} />
           </span>
           <div className={styles.majorText}>
             <h3>{name}</h3>
@@ -268,7 +306,7 @@ const SponsorGrid = ({ sponsors }: { sponsors: Sponsor[] }) => (
           className={styles.card}
         >
           <span className={styles.logo}>
-            <img src={imgUrl} alt="" loading="lazy" />
+            <SponsorLogo name={name} imgUrl={imgUrl} />
           </span>
           <span className={styles.name}>{name}</span>
           <span className={styles.domain}>{getDomain(url)}</span>
@@ -278,7 +316,7 @@ const SponsorGrid = ({ sponsors }: { sponsors: Sponsor[] }) => (
   </ul>
 )
 
-const PastSponsorList = ({ sponsors }: { sponsors: PastSponsor[] }) => (
+const PastSponsorList = ({ sponsors }: { sponsors: Sponsor[] }) => (
   <ul className={styles.pastList}>
     {sponsors.map(({ name, imgUrl, url }) => (
       <li key={name}>
@@ -289,11 +327,7 @@ const PastSponsorList = ({ sponsors }: { sponsors: PastSponsor[] }) => (
           className={styles.pastItem}
         >
           <span className={styles.pastAvatar} aria-hidden>
-            {imgUrl ? (
-              <img src={imgUrl} alt="" loading="lazy" />
-            ) : (
-              name.charAt(0).toUpperCase()
-            )}
+            <SponsorLogo name={name} imgUrl={imgUrl} />
           </span>
           {name}
         </a>
@@ -315,7 +349,7 @@ const Sponsors = ({
 }: {
   majorSponsors: Sponsor[]
   supportingSponsors: Sponsor[]
-  pastSponsors: PastSponsor[]
+  pastSponsors: Sponsor[]
 }) => {
   return (
     <>

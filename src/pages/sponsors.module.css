@@ -313,3 +313,20 @@
   height: 100%;
   object-fit: contain;
 }
+
+.initial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: #191d3a;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.pastAvatar .initial {
+  font-size: inherit;
+}
