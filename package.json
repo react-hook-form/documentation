@@ -65,7 +65,6 @@
     "lint:fix": "eslint src --fix",
     "markdown": "node scripts/generate-markdown.mjs",
     "seo:check": "pnpm run build && node scripts/check-seo.mjs",
-    "sponsors:fetch": "node scripts/fetch-sponsors.mjs",
     "lint:ci": "contentlayer2 build && next typegen && eslint src",
     "now-build": "pnpm run build",
     "start": "next start",
