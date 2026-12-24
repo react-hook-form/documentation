@@ -21,6 +21,7 @@ Every adapter follows the same integration pattern:
 ```tsx
 import { useForm } from "react-hook-form"
 import { libraryResolver } from "@hookform/resolvers/library"
+import { schema } from "./schema"
 
 const form = useForm({
   resolver: libraryResolver(schema),

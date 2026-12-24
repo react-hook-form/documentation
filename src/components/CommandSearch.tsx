@@ -301,7 +301,7 @@ export default function CommandSearch() {
   const [remote, setRemote] = useState<Result[]>([])
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState(false)
-  const [active, setActive] = useState(0)
+  const [selected, setSelected] = useState("")
   const [isMac, setIsMac] = useState(true)
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
@@ -355,7 +355,7 @@ export default function CommandSearch() {
     if (!open) return
     setQuery("")
     setRemote([])
-    setActive(0)
+    setSelected("")
     document.body.style.overflow = "hidden"
     const previousFocus = document.activeElement
     requestAnimationFrame(() => inputRef.current?.focus())
@@ -417,7 +417,10 @@ export default function CommandSearch() {
     return groupResults(dedupe([...searchLocal(q, symptoms ?? []), ...remote]))
   }, [query, remote, symptoms])
 
-  useEffect(() => setActive(0), [results])
+  const active = Math.max(
+    results.findIndex((result) => result.href === selected),
+    0
+  )
 
   useEffect(() => {
     listRef.current
@@ -434,10 +437,10 @@ export default function CommandSearch() {
   const onInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "ArrowDown") {
       e.preventDefault()
-      setActive((i) => Math.min(i + 1, results.length - 1))
+      setSelected(results[Math.min(active + 1, results.length - 1)]?.href ?? "")
     } else if (e.key === "ArrowUp") {
       e.preventDefault()
-      setActive((i) => Math.max(i - 1, 0))
+      setSelected(results[Math.max(active - 1, 0)]?.href ?? "")
     } else if (e.key === "Enter") {
       e.preventDefault()
       go(results[active])
@@ -492,7 +495,10 @@ export default function CommandSearch() {
                   ref={inputRef}
                   className={styles.input}
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  onChange={(e) => {
+                    setQuery(e.target.value)
+                    setSelected("")
+                  }}
                   onKeyDown={onInputKeyDown}
                   placeholder="Search APIs, guides, errors…"
                   spellCheck={false}
@@ -542,7 +548,7 @@ export default function CommandSearch() {
                         styles.item,
                         index === active && styles.itemActive
                       )}
-                      onMouseMove={() => setActive(index)}
+                      onMouseMove={() => setSelected(result.href)}
                       onClick={() => go(result)}
                     >
                       <code aria-hidden className={styles.glyph}>{`</>`}</code>
