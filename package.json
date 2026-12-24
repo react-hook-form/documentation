@@ -4,7 +4,6 @@
   "version": "6.0.1",
   "author": "beier luo",
   "dependencies": {
-    "@mdx-js/loader": "^2.3.0",
     "@mdx-js/react": "^3.1.1",
     "class-variance-authority": "^0.6.1",
     "clsx": "^1.2.1",
@@ -81,7 +80,15 @@
   "pnpm": {
     "overrides": {
       "@types/react": "19.3.0",
-      "@types/react-dom": "19.3.0"
+      "@types/react-dom": "19.3.0",
+      "cross-spawn@7": "^7.1.1",
+      "micromatch@4": "^4.0.8",
+      "semver@6": "^6.3.2",
+      "semver@7": "^7.8.6",
+      "@eslint/plugin-kit@0.2": "^0.3.4",
+      "lint-staged>yaml": "^2.8.3",
+      "remark-mdx-frontmatter>toml": "^5.0.1",
+      "mdx-bundler>uuid": "^11.1.1"
     }
   }
 }
