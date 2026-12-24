@@ -3,17 +3,18 @@
  * src/data/sponsors.json, which the /sponsors page reads.
  *
  * Usage:
- *   GITHUB_TOKEN=$(gh auth token) pnpm sponsors:fetch
+ *   GITHUB_TOKEN=$(gh auth token) pnpm sponsors:fetch <github-export.csv>
+ *
+ * The CSV is the "all time" export from GitHub Sponsors (Your sponsors >
+ * Export). It holds sponsor emails, so keep it out of the repository: only the
+ * public profile fields read from the GitHub API are written. The token only
+ * reads public profiles and needs no scopes. Without the CSV, the GitHub
+ * entries already in the file are kept and ranked after the Open Collective
+ * ones.
  *
  * Each sponsor gets a `rank`: their position when everyone is sorted by the
  * total they have given, adding both platforms together. Amounts are used to
- * sort and are never written to the file. Only public profile fields are
- * stored: no emails.
- *
- * GitHub Sponsors needs a token with the `read:user` scope, from the account
- * that receives the sponsorships. Without one, the GitHub entries already in
- * the file are kept and ranked after the Open Collective ones. Only public
- * sponsorships are listed.
+ * sort and are never written to the file. Private sponsorships are skipped.
  */
 import { readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
@@ -23,7 +24,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..")
 const OUTPUT = join(ROOT, "src/data/sponsors.json")
 const OPEN_COLLECTIVE_MEMBERS =
   "https://opencollective.com/react-hook-form/members/all.json"
-const GITHUB_MAINTAINER = "bluebill1049"
+const DAY = 24 * 60 * 60 * 1000
 
 // GitHub's matching fund pays into the collective; it isn't a sponsor to list.
 const NOT_SPONSORS = new Set(["incognito", "githubsponsors"])
@@ -49,7 +50,7 @@ async function fetchOpenCollective() {
 
   // One-time donors stay "active" forever, so a backer whose last payment is
   // over 13 months old counts as past (yearly backers pay within 12).
-  const cutoff = Date.now() - 13 * 30 * 24 * 60 * 60 * 1000
+  const cutoff = Date.now() - 395 * DAY
   const isCurrent = (m) =>
     m.isActive &&
     m.lastTransactionAt &&
@@ -68,102 +69,105 @@ async function fetchOpenCollective() {
     }))
 }
 
-const SPONSORS_QUERY = `
-  query ($login: String!, $cursor: String) {
-    user(login: $login) {
-      sponsorshipsAsMaintainer(first: 100, after: $cursor, activeOnly: false) {
-        pageInfo { hasNextPage endCursor }
-        nodes {
-          isActive
-          privacyLevel
-          sponsorEntity {
-            __typename
-            ... on User { login name avatarUrl url websiteUrl }
-            ... on Organization { login name avatarUrl url websiteUrl }
-          }
-        }
-      }
-    }
+// Parses RFC 4180 CSV: quoted fields may hold commas, quotes and newlines.
+const parseCsv = (text) => {
+  const rows = [[]]
+  let field = ""
+  let quoted = false
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i]
+    if (quoted) {
+      if (char === '"' && text[i + 1] === '"') field += text[i++]
+      else if (char === '"') quoted = false
+      else field += char
+    } else if (char === '"') quoted = true
+    else if (char === ",") {
+      rows.at(-1).push(field)
+      field = ""
+    } else if (char === "\n") {
+      rows.at(-1).push(field.replace(/\r$/, ""))
+      rows.push([])
+      field = ""
+    } else field += char
   }
-`
-
-const LIFETIME_QUERY = `
-  query ($login: String!, $cursor: String) {
-    user(login: $login) {
-      lifetimeReceivedSponsorshipValues(first: 100, after: $cursor) {
-        pageInfo { hasNextPage endCursor }
-        nodes {
-          amountInCents
-          sponsor {
-            ... on User { login }
-            ... on Organization { login }
-          }
-        }
-      }
-    }
-  }
-`
-
-async function queryAllPages(token, query, field) {
-  const nodes = []
-  let cursor = null
-  do {
-    const res = await fetch("https://api.github.com/graphql", {
-      method: "POST",
-      headers: {
-        Authorization: `bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        query,
-        variables: { login: GITHUB_MAINTAINER, cursor },
-      }),
-    })
-    const body = await res.json()
-    if (body.errors) throw new Error(`GitHub: ${body.errors[0].message}`)
-
-    const page = body.data.user[field]
-    nodes.push(...page.nodes)
-    cursor = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : null
-  } while (cursor)
-  return nodes
+  if (field || rows.at(-1).length) rows.at(-1).push(field)
+  const [header, ...records] = rows.filter((row) => row.some(Boolean))
+  return records.map((row) =>
+    Object.fromEntries(header.map((name, i) => [name, row[i] ?? ""]))
+  )
 }
 
-async function fetchGitHub(token) {
-  const [sponsorships, lifetime] = await Promise.all([
-    queryAllPages(token, SPONSORS_QUERY, "sponsorshipsAsMaintainer"),
-    queryAllPages(token, LIFETIME_QUERY, "lifetimeReceivedSponsorshipValues"),
-  ])
-  const totals = new Map(
-    lifetime
-      .filter((v) => v.sponsor?.login)
-      .map((v) => [v.sponsor.login, v.amountInCents / 100])
-  )
+const dollars = (value) => Number(value.replace(/[$,]/g, "")) || 0
 
-  return sponsorships
-    .filter((s) => s.privacyLevel === "PUBLIC" && s.sponsorEntity)
-    .map(({ isActive, sponsorEntity: s }) => ({
-      name: (s.name || s.login).trim(),
-      url: s.websiteUrl || s.url,
-      imgUrl: s.avatarUrl,
-      kind: s.__typename === "Organization" ? "organization" : "individual",
+async function fetchProfile(login, token) {
+  const res = await fetch(`https://api.github.com/users/${login}`, {
+    headers: token ? { Authorization: `bearer ${token}` } : {},
+  })
+  if (res.status === 404) return null // the account was deleted
+  if (!res.ok) throw new Error(`GitHub: HTTP ${res.status} for ${login}`)
+  return res.json()
+}
+
+async function readGitHubExport(path, token) {
+  const sponsors = new Map()
+  for (const row of parseCsv(readFileSync(path, "utf8"))) {
+    const login = row["Sponsor Handle"]
+    const sponsor = sponsors.get(login) ?? {
+      login,
+      total: 0,
+      lastPaid: 0,
+      yearly: false,
+      public: true,
+    }
+    sponsor.total += dollars(row["Processed Amount"])
+    sponsor.lastPaid = Math.max(
+      sponsor.lastPaid,
+      Date.parse(row["Transaction Date"])
+    )
+    sponsor.yearly ||= row["Is Yearly?"] === "true"
+    // Anyone who ever sponsored privately stays private.
+    sponsor.public &&= row["Is Public?"] === "true"
+    sponsors.set(login, sponsor)
+  }
+
+  // Monthly sponsors pay every month, yearly ones every year: allow for late
+  // payments.
+  const isCurrent = ({ lastPaid, yearly }) =>
+    Date.now() - lastPaid < (yearly ? 395 : 45) * DAY
+
+  const result = []
+  for (const sponsor of sponsors.values()) {
+    if (!sponsor.public) continue
+    const profile = await fetchProfile(sponsor.login, token)
+    if (!profile) continue
+    const blog = profile.blog?.trim()
+    result.push({
+      name: (profile.name || profile.login).trim(),
+      url: blog
+        ? /^https?:/.test(blog)
+          ? blog
+          : `https://${blog}`
+        : profile.html_url,
+      imgUrl: profile.avatar_url,
+      kind: profile.type === "Organization" ? "organization" : "individual",
       source: "github",
-      active: isActive,
-      total: totals.get(s.login) ?? 0,
-    }))
+      active: isCurrent(sponsor),
+      total: sponsor.total,
+    })
+  }
+  return result
 }
 
 const openCollective = await fetchOpenCollective()
 
+const csvPath = process.argv[2]
 let github
-if (process.env.GITHUB_TOKEN) {
-  try {
-    github = await fetchGitHub(process.env.GITHUB_TOKEN)
-  } catch (error) {
-    console.warn(`${error.message}. Keeping the existing GitHub entries.`)
-  }
+if (csvPath) {
+  github = await readGitHubExport(csvPath, process.env.GITHUB_TOKEN)
 } else {
-  console.warn("GITHUB_TOKEN is not set. Keeping the existing GitHub entries.")
+  console.warn(
+    "No GitHub Sponsors export given. Keeping the existing GitHub entries."
+  )
 }
 // Without fresh amounts, kept entries sort after everyone with a known total.
 github ??= readExisting()
