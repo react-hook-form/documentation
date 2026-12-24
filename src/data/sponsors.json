@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T07:44:21.460Z",
+  "updatedAt": "2026-12-24T09:32:57.543Z",
   "current": [
     {
       "name": "Follower24",
@@ -11,7 +11,7 @@
     },
     {
       "name": "Hygraph",
-      "url": "https://hygraph.com",
+      "url": "https://hygraph.com/",
       "imgUrl": "https://avatars.githubusercontent.com/u/31031438?v=4",
       "kind": "organization",
       "source": "github",
@@ -27,7 +27,7 @@
     },
     {
       "name": "ElevenLabs",
-      "url": "https://elevenlabs.io",
+      "url": "https://elevenlabs.io/",
       "imgUrl": "https://avatars.githubusercontent.com/u/94471909?v=4",
       "kind": "organization",
       "source": "github",
@@ -35,7 +35,7 @@
     },
     {
       "name": "Defined Networking",
-      "url": "https://www.defined.net",
+      "url": "https://www.defined.net/",
       "imgUrl": "https://images.opencollective.com/defined-networking/47fcbed/logo.png",
       "kind": "organization",
       "source": "opencollective",
@@ -43,7 +43,7 @@
     },
     {
       "name": "PlanTrail",
-      "url": "http://www.plantrail.com",
+      "url": "http://www.plantrail.com/",
       "imgUrl": "https://images.opencollective.com/plantrail/1d9d9e4/logo.png",
       "kind": "organization",
       "source": "opencollective",
@@ -51,7 +51,7 @@
     },
     {
       "name": "Torutek",
-      "url": "https://torutek.com",
+      "url": "https://torutek.com/",
       "imgUrl": null,
       "kind": "organization",
       "source": "opencollective",
@@ -59,7 +59,7 @@
     },
     {
       "name": "Hung Nguyen",
-      "url": "https://hung.dev",
+      "url": "https://hung.dev/",
       "imgUrl": "https://images.opencollective.com/nvh95/bc27721/avatar.png",
       "kind": "individual",
       "source": "opencollective",
@@ -91,7 +91,7 @@
     },
     {
       "name": "MyGroove",
-      "url": "https://mygroove.io",
+      "url": "https://mygroove.io/",
       "imgUrl": "https://avatars.githubusercontent.com/u/93143385?v=4",
       "kind": "organization",
       "source": "github",
@@ -123,7 +123,7 @@
     },
     {
       "name": "Ryota Murakami",
-      "url": "https://laststance.io",
+      "url": "https://laststance.io/",
       "imgUrl": "https://avatars.githubusercontent.com/u/5501268?v=4",
       "kind": "individual",
       "source": "github",
@@ -139,7 +139,7 @@
     },
     {
       "name": "Syntax",
-      "url": "https://syntax.fm",
+      "url": "https://syntax.fm/",
       "imgUrl": "https://avatars.githubusercontent.com/u/130389858?v=4",
       "kind": "organization",
       "source": "github",
@@ -149,7 +149,7 @@
   "past": [
     {
       "name": "CasinoReviews",
-      "url": "https://www.casinoreviews.net",
+      "url": "https://www.casinoreviews.net/",
       "imgUrl": "https://images.opencollective.com/casinoreviews/adca197/logo.png",
       "kind": "organization",
       "source": "opencollective",
@@ -165,7 +165,7 @@
     },
     {
       "name": "Mirakl",
-      "url": "https://www.mirakl.com",
+      "url": "https://www.mirakl.com/",
       "imgUrl": "https://images.opencollective.com/mirakl/d4061c4/logo.png",
       "kind": "organization",
       "source": "opencollective",
@@ -189,7 +189,7 @@
     },
     {
       "name": "KANAME",
-      "url": "https://kanamekey.com",
+      "url": "https://kanamekey.com/",
       "imgUrl": "https://images.opencollective.com/kaname/d15fd98/logo.png",
       "kind": "organization",
       "source": "opencollective",
@@ -221,7 +221,7 @@
     },
     {
       "name": "Underbelly",
-      "url": "https://www.underbelly.is",
+      "url": "https://www.underbelly.is/",
       "imgUrl": "https://images.opencollective.com/underbelly/989a4a6/logo.png",
       "kind": "organization",
       "source": "opencollective",
@@ -285,7 +285,7 @@
     },
     {
       "name": "Christian Kirkegaard",
-      "url": "https://lowpoly.dk",
+      "url": "https://lowpoly.dk/",
       "imgUrl": "https://avatars.githubusercontent.com/u/43752?v=4",
       "kind": "individual",
       "source": "github",
@@ -293,7 +293,7 @@
     },
     {
       "name": "Vianney Carel",
-      "url": "https://vianneycarel.me",
+      "url": "https://vianneycarel.me/",
       "imgUrl": "https://avatars.githubusercontent.com/u/1541093?v=4",
       "kind": "individual",
       "source": "github",
@@ -365,7 +365,7 @@
     },
     {
       "name": "Kevin Mistry",
-      "url": "https://www.kevinmistry.com",
+      "url": "https://www.kevinmistry.com/",
       "imgUrl": "https://images.opencollective.com/kevinmistry/07dc8b9/avatar.png",
       "kind": "individual",
       "source": "opencollective",
@@ -421,7 +421,7 @@
     },
     {
       "name": "Ani Ravi",
-      "url": "https://aniravi.com",
+      "url": "https://aniravi.com/",
       "imgUrl": "https://images.opencollective.com/anirudh-ravichandran/f6363f4/avatar.png",
       "kind": "individual",
       "source": "opencollective",
@@ -437,7 +437,7 @@
     },
     {
       "name": "Alex / KATT",
-      "url": "https://katt.dev",
+      "url": "https://katt.dev/",
       "imgUrl": "https://avatars.githubusercontent.com/u/459267?v=4",
       "kind": "individual",
       "source": "github",
@@ -445,7 +445,7 @@
     },
     {
       "name": "Michael Lukaszczyk",
-      "url": "https://graphcms.com",
+      "url": "https://graphcms.com/",
       "imgUrl": "https://avatars.githubusercontent.com/u/599247?v=4",
       "kind": "individual",
       "source": "github",
@@ -453,7 +453,7 @@
     },
     {
       "name": "Jie Peng",
-      "url": "https://jiepeng.me",
+      "url": "https://jiepeng.me/",
       "imgUrl": "https://avatars.githubusercontent.com/u/10325111?v=4",
       "kind": "individual",
       "source": "github",
@@ -461,7 +461,7 @@
     },
     {
       "name": "Omar Diab",
-      "url": "https://www.omardiab.com",
+      "url": "https://www.omardiab.com/",
       "imgUrl": "https://images.opencollective.com/osdiab/ede49d5/avatar.png",
       "kind": "individual",
       "source": "opencollective",
@@ -469,7 +469,7 @@
     },
     {
       "name": "Formcarry",
-      "url": "https://formcarry.com",
+      "url": "https://formcarry.com/",
       "imgUrl": "https://images.opencollective.com/formcarry/a40a4ea/logo.png",
       "kind": "organization",
       "source": "opencollective",
@@ -493,7 +493,7 @@
     },
     {
       "name": "Aviva Solutions B.V.",
-      "url": "https://www.avivasolutions.nl",
+      "url": "https://www.avivasolutions.nl/",
       "imgUrl": "https://avatars.githubusercontent.com/u/8927455?v=4",
       "kind": "organization",
       "source": "github",
@@ -509,7 +509,7 @@
     },
     {
       "name": "Washington Soares",
-      "url": "https://thewashington.dev",
+      "url": "https://thewashington.dev/",
       "imgUrl": "https://avatars.githubusercontent.com/u/5726140?v=4",
       "kind": "individual",
       "source": "github",
@@ -517,7 +517,7 @@
     },
     {
       "name": "Ian Warner",
-      "url": "https://drykiss.com",
+      "url": "https://drykiss.com/",
       "imgUrl": "https://avatars.githubusercontent.com/u/279251?v=4",
       "kind": "individual",
       "source": "github",
@@ -525,7 +525,7 @@
     },
     {
       "name": "37108",
-      "url": "https://37108.dev",
+      "url": "https://37108.dev/",
       "imgUrl": "https://avatars.githubusercontent.com/u/36793907?v=4",
       "kind": "individual",
       "source": "github",
@@ -541,7 +541,7 @@
     },
     {
       "name": "Elliot McIntyre",
-      "url": "https://elliotmcintyre.com",
+      "url": "https://elliotmcintyre.com/",
       "imgUrl": "https://avatars.githubusercontent.com/u/35668113?v=4",
       "kind": "individual",
       "source": "github",
@@ -565,7 +565,7 @@
     },
     {
       "name": "Thinkmill",
-      "url": "https://www.thinkmill.com.au",
+      "url": "https://www.thinkmill.com.au/",
       "imgUrl": "https://images.opencollective.com/thinkmill/28910ec/logo.png",
       "kind": "organization",
       "source": "opencollective",
@@ -573,7 +573,7 @@
     },
     {
       "name": "Fiberplane",
-      "url": "https://fp.dev",
+      "url": "https://fp.dev/",
       "imgUrl": "https://avatars.githubusercontent.com/u/61152955?v=4",
       "kind": "organization",
       "source": "github",
@@ -589,7 +589,7 @@
     },
     {
       "name": "Engimono",
-      "url": "https://engimono.io",
+      "url": "https://engimono.io/",
       "imgUrl": "https://avatars.githubusercontent.com/u/44406870?v=4",
       "kind": "organization",
       "source": "github",
@@ -605,7 +605,7 @@
     },
     {
       "name": "Buffalo Exchange, LTD.",
-      "url": "https://www.buffaloexchange.com",
+      "url": "https://www.buffaloexchange.com/",
       "imgUrl": "https://avatars.githubusercontent.com/u/27028541?v=4",
       "kind": "organization",
       "source": "github",
@@ -621,7 +621,7 @@
     },
     {
       "name": "Marmelab",
-      "url": "https://marmelab.com",
+      "url": "https://marmelab.com/",
       "imgUrl": "https://images.opencollective.com/marmelab/d7fd82f/logo.png",
       "kind": "organization",
       "source": "opencollective",
@@ -637,7 +637,7 @@
     },
     {
       "name": "fabform",
-      "url": "https://fabform.io",
+      "url": "https://fabform.io/",
       "imgUrl": "https://images.opencollective.com/fabform/2834037/logo.png",
       "kind": "organization",
       "source": "opencollective",
@@ -645,7 +645,7 @@
     },
     {
       "name": "Vince Fulco--MarginLevers.com",
-      "url": "https://marginlevers.com",
+      "url": "https://marginlevers.com/",
       "imgUrl": "https://avatars.githubusercontent.com/u/47701145?v=4",
       "kind": "individual",
       "source": "github",
@@ -653,7 +653,7 @@
     },
     {
       "name": "Naresh",
-      "url": "https://ghostwriternr.me",
+      "url": "https://ghostwriternr.me/",
       "imgUrl": "https://avatars.githubusercontent.com/u/10023615?v=4",
       "kind": "individual",
       "source": "github",
@@ -661,7 +661,7 @@
     },
     {
       "name": "Gabe Ragland",
-      "url": "https://divjoy.com",
+      "url": "https://divjoy.com/",
       "imgUrl": "https://avatars.githubusercontent.com/u/1481077?v=4",
       "kind": "individual",
       "source": "github",
@@ -677,7 +677,7 @@
     },
     {
       "name": "Han Lee",
-      "url": "https://hanlee.blog",
+      "url": "https://hanlee.blog/",
       "imgUrl": "https://avatars.githubusercontent.com/u/16930958?v=4",
       "kind": "individual",
       "source": "github",
@@ -717,7 +717,7 @@
     },
     {
       "name": "WAYF",
-      "url": "https://wayfdigital.com",
+      "url": "https://wayfdigital.com/",
       "imgUrl": "https://images.opencollective.com/wayfdigital/cfa0564/logo.png",
       "kind": "organization",
       "source": "opencollective",
@@ -749,7 +749,7 @@
     },
     {
       "name": "Jody Heavener",
-      "url": "https://jodys.site",
+      "url": "https://jodys.site/",
       "imgUrl": "https://avatars.githubusercontent.com/u/6392049?v=4",
       "kind": "individual",
       "source": "github",
@@ -757,7 +757,7 @@
     },
     {
       "name": "Tymoteusz Czech",
-      "url": "http://www.tymek.cz",
+      "url": "http://www.tymek.cz/",
       "imgUrl": "https://avatars.githubusercontent.com/u/2625371?v=4",
       "kind": "individual",
       "source": "github",
@@ -765,7 +765,7 @@
     },
     {
       "name": "Sentry",
-      "url": "https://sentry.io",
+      "url": "https://sentry.io/",
       "imgUrl": "https://avatars.githubusercontent.com/u/1396951?v=4",
       "kind": "organization",
       "source": "github",
@@ -797,7 +797,7 @@
     },
     {
       "name": "Justin P",
-      "url": "https://labratrevenge.com",
+      "url": "https://labratrevenge.com/",
       "imgUrl": "https://images.opencollective.com/justin-p/b83704b/avatar.png",
       "kind": "individual",
       "source": "opencollective",
@@ -917,7 +917,7 @@
     },
     {
       "name": "Omer Aplak",
-      "url": "https://voltagent.dev",
+      "url": "https://voltagent.dev/",
       "imgUrl": "https://avatars.githubusercontent.com/u/1110414?v=4",
       "kind": "individual",
       "source": "github",
@@ -957,7 +957,7 @@
     },
     {
       "name": "Forrest Li",
-      "url": "http://xunli.xyz",
+      "url": "http://xunli.xyz/",
       "imgUrl": "https://avatars.githubusercontent.com/u/4017964?v=4",
       "kind": "individual",
       "source": "github",
@@ -1005,7 +1005,7 @@
     },
     {
       "name": "Raí Siqueira",
-      "url": "https://raisiqueira.io",
+      "url": "https://raisiqueira.io/",
       "imgUrl": "https://avatars.githubusercontent.com/u/2914170?v=4",
       "kind": "individual",
       "source": "github",
@@ -1157,7 +1157,7 @@
     },
     {
       "name": "Pete Smith",
-      "url": "http://thepetesmith.com",
+      "url": "http://thepetesmith.com/",
       "imgUrl": "https://avatars.githubusercontent.com/u/1200635?v=4",
       "kind": "individual",
       "source": "github",
@@ -1213,7 +1213,7 @@
     },
     {
       "name": "Benjamin Altpeter",
-      "url": "https://benjamin-altpeter.de",
+      "url": "https://benjamin-altpeter.de/",
       "imgUrl": "https://images.opencollective.com/baltpeter/9126be5/avatar.png",
       "kind": "individual",
       "source": "opencollective",
@@ -1325,7 +1325,7 @@
     },
     {
       "name": "Mehrdad Javidan",
-      "url": "https://www.parsdata.com",
+      "url": "https://www.parsdata.com/",
       "imgUrl": "https://avatars.githubusercontent.com/u/31864084?v=4",
       "kind": "individual",
       "source": "github",
@@ -1333,7 +1333,7 @@
     },
     {
       "name": "johannchopin",
-      "url": "https://cv-johannchopin.web.app",
+      "url": "https://cv-johannchopin.web.app/",
       "imgUrl": "https://avatars.githubusercontent.com/u/31794680?v=4",
       "kind": "individual",
       "source": "github",
@@ -1381,7 +1381,7 @@
     },
     {
       "name": "Andrew Kelley",
-      "url": "https://andrewkelley.org",
+      "url": "https://andrewkelley.org/",
       "imgUrl": "https://avatars.githubusercontent.com/u/2019893?v=4",
       "kind": "individual",
       "source": "github",
@@ -1389,7 +1389,7 @@
     },
     {
       "name": "Shivam",
-      "url": "https://learnaws.io",
+      "url": "https://learnaws.io/",
       "imgUrl": "https://avatars.githubusercontent.com/u/23727670?v=4",
       "kind": "individual",
       "source": "github",
@@ -1413,7 +1413,7 @@
     },
     {
       "name": "David Paul Graham",
-      "url": "https://vimpirate.com",
+      "url": "https://vimpirate.com/",
       "imgUrl": "https://avatars.githubusercontent.com/u/43794491?v=4",
       "kind": "individual",
       "source": "github",
@@ -1421,7 +1421,7 @@
     },
     {
       "name": "Peter Anthony Melecio Duot",
-      "url": "https://peteramd.blue",
+      "url": "https://peteramd.blue/",
       "imgUrl": "https://avatars.githubusercontent.com/u/28400709?v=4",
       "kind": "individual",
       "source": "github",
@@ -1445,7 +1445,7 @@
     },
     {
       "name": "Daniel Del Core",
-      "url": "https://www.danieldelcore.com",
+      "url": "https://www.danieldelcore.com/",
       "imgUrl": "https://images.opencollective.com/daniel-del-core/b48dfcb/avatar.png",
       "kind": "individual",
       "source": "opencollective",
@@ -1557,7 +1557,7 @@
     },
     {
       "name": "Daesang You",
-      "url": "https://blog.holali.dev",
+      "url": "https://blog.holali.dev/",
       "imgUrl": "https://avatars.githubusercontent.com/u/46208349?v=4",
       "kind": "individual",
       "source": "github",
@@ -1573,7 +1573,7 @@
     },
     {
       "name": "Miika Härmä",
-      "url": "https://mchartapp.com",
+      "url": "https://mchartapp.com/",
       "imgUrl": "https://avatars.githubusercontent.com/u/80675017?v=4",
       "kind": "individual",
       "source": "github",
@@ -1581,7 +1581,7 @@
     },
     {
       "name": "Saeb Amini",
-      "url": "https://saebamini.com",
+      "url": "https://saebamini.com/",
       "imgUrl": "https://avatars.githubusercontent.com/u/6758734?v=4",
       "kind": "individual",
       "source": "github",
@@ -1613,7 +1613,7 @@
     },
     {
       "name": "Joseph Jang",
-      "url": "https://allkindofthings.io",
+      "url": "https://allkindofthings.io/",
       "imgUrl": "https://avatars.githubusercontent.com/u/68782077?v=4",
       "kind": "individual",
       "source": "github",
@@ -1653,7 +1653,7 @@
     },
     {
       "name": "Ozy Wu-Li",
-      "url": "http://oscarwuli.com",
+      "url": "http://oscarwuli.com/",
       "imgUrl": "https://avatars.githubusercontent.com/u/5769153?v=4",
       "kind": "individual",
       "source": "github",
@@ -1661,7 +1661,7 @@
     },
     {
       "name": "Chris Tsongas",
-      "url": "https://www.mixmailer.com",
+      "url": "https://www.mixmailer.com/",
       "imgUrl": "https://avatars.githubusercontent.com/u/2079598?v=4",
       "kind": "individual",
       "source": "github",
@@ -1677,7 +1677,7 @@
     },
     {
       "name": "StackAid",
-      "url": "https://stackaid.us",
+      "url": "https://stackaid.us/",
       "imgUrl": "https://avatars.githubusercontent.com/u/84366591?v=4",
       "kind": "organization",
       "source": "github",

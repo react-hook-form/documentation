@@ -29,6 +29,17 @@ const DAY = 24 * 60 * 60 * 1000
 // GitHub's matching fund pays into the collective; it isn't a sponsor to list.
 const NOT_SPONSORS = new Set(["incognito", "githubsponsors"])
 
+// Sponsors write their own website field: keep only real web links, so a
+// value like `javascript:` can never reach the page.
+const webUrl = (value, fallback) => {
+  try {
+    const url = new URL(value)
+    return /^https?:$/.test(url.protocol) ? url.href : fallback
+  } catch {
+    return fallback
+  }
+}
+
 const key = (sponsor) => sponsor.name.toLowerCase().replace(/[^a-z0-9]/g, "")
 
 const readExisting = () => {
@@ -60,7 +71,7 @@ async function fetchOpenCollective() {
     .filter((m) => m.role === "BACKER" && m.name?.trim())
     .map((m) => ({
       name: m.name.trim(),
-      url: m.website || m.profile,
+      url: webUrl(m.website, m.profile),
       imgUrl: m.image || null,
       kind: m.type === "ORGANIZATION" ? "organization" : "individual",
       source: "opencollective",
@@ -143,11 +154,10 @@ async function readGitHubExport(path, token) {
     const blog = profile.blog?.trim()
     result.push({
       name: (profile.name || profile.login).trim(),
-      url: blog
-        ? /^https?:/.test(blog)
-          ? blog
-          : `https://${blog}`
-        : profile.html_url,
+      url: webUrl(
+        blog && !/^[a-z][a-z0-9+.-]*:/i.test(blog) ? `https://${blog}` : blog,
+        profile.html_url
+      ),
       imgUrl: profile.avatar_url,
       kind: profile.type === "Organization" ? "organization" : "individual",
       source: "github",
