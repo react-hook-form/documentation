@@ -230,7 +230,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>((props, ref) => (
 
 type Option = {
   label: ReactNode
-  value: string | number | string[]
+  value: string | number
 }
 
 type SelectProps = DetailedHTMLProps<
@@ -1303,15 +1303,18 @@ below), type the field normally in your form values and wire it up with
 
 <TabGroup buttonLabels={["Code Example", "Type"]}>
 
-```tsx copy sandbox="https://codesandbox.io/s/react-hook-form-nestedvalue-lskdv"
-import { useEffect } from "react"
-import { useForm, NestedValue } from "react-hook-form"
-import { TextField, Select, MenuItem } from "@mui/material"
-import { Autocomplete } from "@mui/material"
+```tsx copy
+import { Controller, useForm } from "react-hook-form"
+import { Autocomplete, TextField, Select, MenuItem } from "@mui/material"
 
 type Option = {
   label: string
   value: string
+}
+
+type FormValues = {
+  autocomplete: Option[]
+  select: number[]
 }
 
 const options = [
@@ -1321,53 +1324,48 @@ const options = [
 ]
 
 export default function App() {
-  const {
-    register,
-    handleSubmit,
-    watch,
-    setValue,
-    formState: { errors },
-  } = useForm<{
-    autocomplete: NestedValue<Option[]>
-    select: NestedValue<number[]>
-  }>({
-    defaultValues: { autocomplete: [], select: [] },
+  const { control, handleSubmit } = useForm<FormValues>({
+    defaultValues: {
+      autocomplete: [],
+      select: [],
+    },
   })
-  const onSubmit = handleSubmit((data) => console.log(data))
-
-  useEffect(() => {
-    register("autocomplete", {
-      validate: (value) => value.length || "This is required.",
-    })
-    register("select", {
-      validate: (value) => value.length || "This is required.",
-    })
-  }, [register])
 
   return (
-    <form onSubmit={onSubmit}>
-      <Autocomplete
-        options={options}
-        getOptionLabel={(option: Option) => option.label}
-        onChange={(e, options) => setValue("autocomplete", options)}
-        renderInput={(params) => (
-          <TextField
-            {...params}
-            error={Boolean(errors?.autocomplete)}
-            helperText={errors?.autocomplete?.message}
+    <form onSubmit={handleSubmit(console.log)}>
+      <Controller
+        name="autocomplete"
+        control={control}
+        rules={{ required: "This is required." }}
+        render={({ field: { ref, onChange, ...field }, fieldState }) => (
+          <Autocomplete
+            {...field}
+            multiple
+            options={options}
+            onChange={(_, value) => onChange(value)}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                inputRef={ref}
+                error={!!fieldState.error}
+                helperText={fieldState.error?.message}
+              />
+            )}
           />
         )}
       />
 
-      <Select
-        value=""
-        multiple
-        // cast required because NestedValue<number[]> bypasses field-level type inference
-        onChange={(e) => setValue("select", e.target.value as number[])}
-      >
-        <MenuItem value={10}>Ten</MenuItem>
-        <MenuItem value={20}>Twenty</MenuItem>
-      </Select>
+      <Controller
+        name="select"
+        control={control}
+        rules={{ required: "This is required." }}
+        render={({ field: { ref, ...field }, fieldState }) => (
+          <Select {...field} inputRef={ref} multiple error={!!fieldState.error}>
+            <MenuItem value={10}>Ten</MenuItem>
+            <MenuItem value={20}>Twenty</MenuItem>
+          </Select>
+        )}
+      />
 
       <input type="submit" />
     </form>
