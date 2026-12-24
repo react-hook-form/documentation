@@ -1,8 +1,8 @@
-import type { DetailedHTMLProps, HTMLAttributes } from "react"
+import type { DetailedHTMLProps, HTMLAttributes, ReactNode } from "react"
 import { isValidElement, useRef } from "react"
 import ClipBoard from "../ClipBoard"
 import styles from "../CodeArea.module.css"
-import copyClipBoard from "../utils/copyClipBoard"
+import { toolbarSpace } from "../utils/toolbarSpace"
 import { CodeSandBoxLink } from "../CodeSandbox"
 
 export const Pre = (
@@ -18,6 +18,13 @@ export const Pre = (
     ? props.children.props.className?.replace(/language-/gm, "") || ""
     : ""
 
+  const code = isValidElement<{ children?: ReactNode }>(props.children)
+    ? props.children.props.children
+    : ""
+  const lineCount =
+    typeof code === "string" ? code.trim().split("\n").length : 0
+  const canCopy = props.copy ?? (language === "bash" || lineCount > 3)
+
   const isJs = language === "javascript"
 
   return (
@@ -27,14 +34,10 @@ export const Pre = (
       }}
     >
       <div className={styles.buttonWrapper}>
-        {props.copy && (
+        {canCopy && (
           <ClipBoard
             className={styles.button}
-            onClick={() => {
-              if (preRef.current?.innerText) {
-                copyClipBoard(preRef.current.innerText)
-              }
-            }}
+            getText={() => preRef.current?.innerText ?? ""}
           />
         )}
         {props.sandbox && (
@@ -45,7 +48,15 @@ export const Pre = (
           />
         )}
       </div>
-      <div ref={preRef}>{props.children}</div>
+      <div
+        ref={preRef}
+        {...toolbarSpace({
+          copy: canCopy ? 1 : 0,
+          sandbox: props.sandbox ? 1 : 0,
+        })}
+      >
+        {props.children}
+      </div>
     </div>
   )
 }

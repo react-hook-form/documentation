@@ -6,6 +6,7 @@ import Seo, { SITE_URL } from "@/components/seo"
 import Footer from "@/components/Footer"
 import StarRepo from "@/components/StarRepo"
 import Menu from "@/components/Menu/Menu"
+import PageNav from "@/components/PageNav"
 import DocsToc from "@/components/DocsToc"
 import V8Notice from "@/components/V8Notice"
 import DocPageActions from "@/components/DocPageActions"
@@ -39,6 +40,18 @@ function getBreadcrumbs(doc: Doc) {
         segment,
     }
   })
+}
+
+function getAdjacentPages(doc: Doc) {
+  const pages = (doc.pages as Pages)
+    .flatMap((page) => [page, ...(page.pages ?? [])])
+    .map(({ name, pathname }) => ({ name, pathname }))
+  const index = pages.findIndex((page) => page.pathname === doc.slug)
+
+  return {
+    previous: pages[index - 1] ?? null,
+    next: index < 0 ? null : (pages[index + 1] ?? null),
+  }
 }
 
 function getBreadcrumbSchema(doc: Doc) {
@@ -137,6 +150,7 @@ export const getStaticProps = ({
         code: doc.body.code,
         pages: doc.pages as Pages,
         sidebarTitle: SIDEBAR_TITLES[doc.sidebar],
+        adjacent: getAdjacentPages(doc),
         breadcrumbs: doc.segment.length > 1 ? getBreadcrumbs(doc) : [],
         jsonLd: [getBreadcrumbSchema(doc), getArticleSchema(doc)],
       },
@@ -187,6 +201,8 @@ export default function Page({
           <div id="docs-content">
             <MDXContent components={MDXComponents} />
           </div>
+
+          <PageNav {...doc.adjacent} />
 
           <StarRepo />
 

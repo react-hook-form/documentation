@@ -16,7 +16,7 @@
   padding: 0 8px;
   border-radius: var(--radius-sm);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  background: none;
+  background: var(--color-purple);
   color: rgba(255, 255, 255, 0.65) !important;
   font-family: var(--font-sans);
   font-size: var(--text-xs);
@@ -37,7 +37,7 @@
 .button:hover,
 .button:focus-visible {
   border-color: #ec5990;
-  background: none;
+  background: var(--color-purple);
   color: #fff !important;
 }
 
@@ -80,7 +80,7 @@
 :global(.light) .button:hover,
 :global(.light) .button:focus-visible {
   border-color: #ec5990 !important;
-  background: none;
+  background: var(--color-purple);
   color: #fff !important;
 }
 
@@ -88,4 +88,14 @@
 :global(.light) .active:hover {
   border-color: rgba(236, 89, 144, 0.45) !important;
   background: rgba(236, 89, 144, 0.14);
+}
+
+@media (min-width: 768px) {
+  .toolbarInline :global(.token-line):first-child {
+    padding-right: var(--toolbar-width);
+  }
+
+  .toolbarAbove :global(.token-line):first-child {
+    padding-top: 32px;
+  }
 }

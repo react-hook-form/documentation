@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { useForm } from "react-hook-form"
 import type { DevToolProps } from "react-hook-form/devtools"
 import clsx from "clsx"
@@ -8,7 +8,7 @@ import Footer from "./Footer"
 import PageHeader from "./PageHeader"
 import { PrismSyntaxHighlight } from "./mdx/code"
 import code from "./codeExamples/devTool"
-import copyClipBoard from "./utils/copyClipBoard"
+import useCopy from "./utils/useCopy"
 import content from "../data/devtools"
 import cards from "../styles/cards.module.css"
 import styles from "./DevTools.module.css"
@@ -37,26 +37,12 @@ const FEATURE_ICONS = [
   </svg>,
 ]
 
-function useCopied() {
-  const [copied, setCopied] = useState<string | null>(null)
-  useEffect(() => {
-    if (!copied) return
-    const id = setTimeout(() => setCopied(null), 2000)
-    return () => clearTimeout(id)
-  }, [copied])
-  return [
-    copied,
-    (key: string, text: string) =>
-      void copyClipBoard(text).then(() => setCopied(key)),
-  ] as const
-}
-
 export default function DevTools() {
   const methods = useForm({
     mode: "onChange",
   })
   const [showDevTool, setShowDevTool] = useState(false)
-  const [copied, copy] = useCopied()
+  const { copy, copyLabel } = useCopy()
 
   return (
     <div className={cards.page}>
@@ -71,13 +57,14 @@ export default function DevTools() {
           <button
             type="button"
             className={styles.install}
-            onClick={() => copy("hero", content.install)}
-            aria-label="Copy install command"
+            onClick={() => copy(content.install, "hero")}
           >
-            <span className={styles.prompt}>$</span>
+            <span className={styles.prompt} aria-hidden>
+              $
+            </span>
             <code>{content.install}</code>
-            <span className={styles.copyHint}>
-              {copied === "hero" ? "Copied" : "Copy"}
+            <span className={styles.copyHint} aria-live="polite">
+              {copyLabel("hero")}
             </span>
           </button>
           <a
@@ -132,9 +119,9 @@ export default function DevTools() {
                     <button
                       type="button"
                       className={styles.copy}
-                      onClick={() => copy("install", content.install)}
+                      onClick={() => copy(content.install, "install")}
                     >
-                      {copied === "install" ? "Copied" : "Copy"}
+                      {copyLabel("install")}
                     </button>
                   </div>
                   <PrismSyntaxHighlight className="language-bash">
@@ -154,9 +141,9 @@ export default function DevTools() {
                     <button
                       type="button"
                       className={styles.copy}
-                      onClick={() => copy("code", code)}
+                      onClick={() => copy(code, "code")}
                     >
-                      {copied === "code" ? "Copied" : "Copy"}
+                      {copyLabel("code")}
                     </button>
                   </div>
                   <PrismSyntaxHighlight className="language-jsx">

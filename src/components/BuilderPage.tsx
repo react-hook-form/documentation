@@ -6,7 +6,7 @@ import SortableContainer from "./SortableContainer"
 import { useStateMachine } from "little-state-machine"
 import type { GlobalState, FormDataItem } from "little-state-machine"
 import generateCode from "./logic/generateCode"
-import copyClipBoard from "./utils/copyClipBoard"
+import useCopy from "./utils/useCopy"
 import Footer from "./Footer"
 import LearnMore from "./learnMore"
 import Form from "./Form"
@@ -53,13 +53,7 @@ function BuilderPage() {
   const demoMethods = useForm()
   const [submitData, setSubmitData] = useState<Record<string, unknown>>({})
   const [showValidation, toggleValidation] = useState(false)
-  const [copied, setCopied] = useState(false)
-
-  useEffect(() => {
-    if (!copied) return
-    const id = setTimeout(() => setCopied(false), 2000)
-    return () => clearTimeout(id)
-  }, [copied])
+  const { copy, copyLabel } = useCopy()
 
   const onSubmit: SubmitHandler<FormFieldDefinitionItem> = (data) => {
     toggleValidation(false)
@@ -111,7 +105,7 @@ function BuilderPage() {
   const showValidationFields = shouldToggleOn || showValidation
 
   return (
-    <div className={cards.page}>
+    <main className={cards.page}>
       <PageHeader
         eyebrow="Tools"
         title={builder.builder.title}
@@ -316,10 +310,10 @@ function BuilderPage() {
               type="button"
               className={styles.copy}
               onClick={() => {
-                void copyClipBoard(code).then(() => setCopied(true))
+                copy(code)
               }}
             >
-              {copied ? "Copied" : "Copy"}
+              {copyLabel()}
             </button>
           </header>
           <p className={styles.hint}>
@@ -332,7 +326,10 @@ function BuilderPage() {
               <i />
               <span>App.jsx</span>
             </div>
-            <PrismSyntaxHighlight className="language-jsx">
+            <PrismSyntaxHighlight
+              className="language-jsx"
+              scrollLabel="Generated code"
+            >
               {code}
             </PrismSyntaxHighlight>
           </div>
@@ -353,7 +350,7 @@ function BuilderPage() {
       <LearnMore />
 
       <Footer />
-    </div>
+    </main>
   )
 }
 

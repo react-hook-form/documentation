@@ -137,7 +137,7 @@ register("test[0].firstName") // ❌
         To ensure consistent behavior, keep input names stable across renders.</li>
   
   <li>Input values and references are not automatically removed on unmount.
-        Use <a href="/docs/useform/unregister"><code>unregister</code></a> to explicitly remove them when needed.</li>
+        Use [<code>unregister</code>](/docs/useform/unregister) to explicitly remove them when needed.</li>
   
   <li>
   Calling <code>register</code> again on the same name updates its validation rules. Validation rules omitted from the new options are removed; other registration settings may have their own update behavior.

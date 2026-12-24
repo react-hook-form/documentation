@@ -1,5 +1,10 @@
 import { Children, useId, useState } from "react"
 import type { ReactNode } from "react"
+import {
+  isCodeLanguage,
+  setCodeLanguage,
+  useCodeLanguage,
+} from "./utils/useCodeLanguage"
 import styles from "./TabGroup.module.css"
 
 const TabGroup = ({
@@ -9,9 +14,24 @@ const TabGroup = ({
   children: ReactNode[]
   buttonLabels: string[]
 }) => {
-  const [index, setIndex] = useState(0)
+  const [selected, setSelected] = useState<number | null>(null)
+  const language = useCodeLanguage()
+  const hasLanguages =
+    buttonLabels.includes("TS") && buttonLabels.includes("JS")
+  const index =
+    selected ?? (hasLanguages && language ? buttonLabels.indexOf(language) : 0)
   const id = useId()
   const panels = Children.toArray(children)
+
+  const selectTab = (nextIndex: number, trigger: HTMLElement) => {
+    const label = buttonLabels[nextIndex]
+    if (hasLanguages && isCodeLanguage(label)) {
+      setSelected(null)
+      setCodeLanguage(label, trigger)
+    } else {
+      setSelected(nextIndex)
+    }
+  }
 
   const selectAdjacentTab = (
     event: React.KeyboardEvent<HTMLButtonElement>,
@@ -20,7 +40,7 @@ const TabGroup = ({
     event.preventDefault()
     const nextIndex =
       (index + direction + buttonLabels.length) % buttonLabels.length
-    setIndex(nextIndex)
+    selectTab(nextIndex, event.currentTarget)
     event.currentTarget.parentElement
       ?.querySelectorAll<HTMLButtonElement>('[role="tab"]')
       [nextIndex]?.focus()
@@ -39,15 +59,15 @@ const TabGroup = ({
             aria-selected={currentIndex === index}
             aria-controls={`${id}-panel-${currentIndex}`}
             tabIndex={currentIndex === index ? 0 : -1}
-            onClick={() => {
-              setIndex(currentIndex)
+            onClick={(event) => {
+              selectTab(currentIndex, event.currentTarget)
             }}
             onKeyDown={(event) => {
               if (event.key === "ArrowLeft") selectAdjacentTab(event, -1)
               if (event.key === "ArrowRight") selectAdjacentTab(event, 1)
               if (event.key === "Home") {
                 event.preventDefault()
-                setIndex(0)
+                selectTab(0, event.currentTarget)
                 event.currentTarget.parentElement
                   ?.querySelector<HTMLButtonElement>('[role="tab"]')
                   ?.focus()
@@ -59,7 +79,7 @@ const TabGroup = ({
                     '[role="tab"]'
                   )
                 const last = buttonLabels.length - 1
-                setIndex(last)
+                selectTab(last, event.currentTarget)
                 tabs?.[last]?.focus()
               }
             }}

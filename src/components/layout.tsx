@@ -17,8 +17,9 @@ const Layout = ({ children }: { children: ReactNode }) => {
       setShow(false)
     }
   }
-  const pathname = router.asPath.split(/[?#]/)[0]
-  const editLink = getEditLink(router.asPath.split("#")[0])
+  const pathname =
+    router.pathname === "/404" ? "/404" : router.asPath.split(/[?#]/)[0]
+  const editLink = getEditLink(pathname)
   // The wrapper remounts (and replays the slide-up) whenever its key changes.
   // Pages inside one section share a key, so the animation plays only when
   // the user lands on that section, not on every navigation within it.

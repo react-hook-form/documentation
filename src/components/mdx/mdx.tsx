@@ -1,4 +1,5 @@
 import { PrismSyntaxHighlight } from "./code"
+import { MDXLink } from "./link"
 import { Pre } from "./pre"
 import TabGroup from "../TabGroup"
 import { YouTube } from "./youtube"
@@ -27,9 +28,9 @@ export const MDXComponents: Components = {
   // h3: H3,
   // h4: H4,
   // hr: Divider,
-  // a: Link,
   // img: ResponsiveImage,
   // Layout,
+  a: MDXLink,
   CodeArea,
   table(props) {
     return (

@@ -1,39 +1,23 @@
-import { useEffect, useState } from "react"
 import generic from "../data/generic"
+import useCopy from "./utils/useCopy"
 
 const ClipBoard = ({
   className,
-  onClick,
+  getText,
 }: {
-  onClick: () => void
+  getText: () => string
   className?: string
 }) => {
-  const [copiedCode, setCopiedCode] = useState<boolean>(false)
-
-  useEffect(() => {
-    if (!copiedCode) {
-      return
-    }
-
-    const timerId = setTimeout(() => {
-      setCopiedCode(false)
-    }, 3000)
-
-    return () => {
-      clearTimeout(timerId)
-    }
-  }, [copiedCode])
+  const { copy, copyLabel } = useCopy()
 
   return (
     <button
+      type="button"
       className={className}
-      onClick={() => {
-        onClick()
-        setCopiedCode(true)
-      }}
+      onClick={() => copy(getText())}
       aria-label={generic.copied}
     >
-      {copiedCode ? generic.codeCopied : generic.copy}
+      <span aria-live="polite">{copyLabel()}</span>
     </button>
   )
 }

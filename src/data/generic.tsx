@@ -3,6 +3,7 @@ import Link from "next/link"
 export default {
   copy: "Copy",
   codeCopied: "Copied",
+  copyFailed: "Copy failed",
   required: "Required",
   learnMore: {
     title: "Want to learn more?",
@@ -37,7 +38,7 @@ export default {
   deleteAll: "Delete All",
   create: "Create",
   update: "Update",
-  copied: "Copy code into your clipboard.",
+  copied: "Copy code",
   return: "Return",
   blog: "Articles/Blog",
   video: "Videos",
