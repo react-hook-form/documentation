@@ -3,6 +3,7 @@ import { createPortal } from "react-dom"
 import { useRouter } from "next/router"
 import clsx from "clsx"
 import * as sidebar from "./Menu/MenuLinks"
+import comparisons from "../data/comparisons.json"
 import type { Pages } from "../types/types"
 import styles from "./CommandSearch.module.css"
 
@@ -129,6 +130,7 @@ const LOCAL_INDEX: Result[] = [
         : link.pathname,
     }))
   ),
+  ...comparisons.map((item) => ({ ...item, group: "Compare" })),
 ]
 
 const QUICK_LINKS: Result[] = [
@@ -186,7 +188,19 @@ const symptomTerms = (text: string) =>
     .replace(/\b(?:changes?|changing|updates?|updating|updated)\b/g, "update")
     .replace(/\b(?:stuck|stays|still)\b/g, "stuck")
 
+const COMPARISON = /\b(?:vs|versus|or|compare|compared|difference|between)\b/
+const COMPARISON_FILLER =
+  /\b(?:vs|versus|or|and|compare|compared|difference|between|should|when|what|which|is|the|i|to|use|with)\b/g
+
+function matchesComparison(item: Result, query: string) {
+  if (item.group !== "Compare" || !COMPARISON.test(query)) return false
+  const terms = query.replace(COMPARISON_FILLER, " ").split(" ").filter(Boolean)
+  const text = normalize(`${item.title} ${item.keywords ?? ""}`).split(" ")
+  return terms.length > 0 && terms.every((term) => text.includes(term))
+}
+
 function rankLocal(item: Result, query: string, words: string[]) {
+  if (matchesComparison(item, query)) return 0
   const title = normalize(item.title)
   if (title === query) return 0
   if (title.startsWith(query)) return 1

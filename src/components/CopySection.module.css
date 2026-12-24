@@ -1,0 +1,51 @@
+.button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 28px;
+  margin: 0;
+  padding: 0 7px;
+  border: 0 !important;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  cursor: pointer;
+  opacity: 0;
+  transition: var(--transition-interactive);
+}
+
+.button svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:is(h2, h3, h4):hover > .button,
+.button:focus-visible {
+  opacity: 1;
+}
+
+.button:hover {
+  color: var(--color-accent-text);
+}
+
+section > :is(h3, h4) > .button {
+  top: var(--space-2);
+  right: var(--space-2);
+}
+
+@media (hover: none) {
+  .button {
+    opacity: 1;
+  }
+}

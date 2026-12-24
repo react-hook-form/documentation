@@ -180,6 +180,22 @@ Use [`Controller`](/docs/usecontroller/controller) or [`useController`](/docs/us
 
 ---
 
+## Should I use reset or setValue? {#ShouldIuseresetorsetValue}
+
+Use `reset` when the form should start again from known data. Use `setValue` when one field changes but the form is still being edited.
+
+| API                                                      | Changes                              | Default values                       | Dirty state and errors                                       |
+| -------------------------------------------------------- | ------------------------------------ | ------------------------------------ | ------------------------------------------------------------ |
+| [`reset(values)`](/docs/useform/reset)                   | The whole form                       | Replaced by `values`                 | Cleared, unless you pass a `keep*` option                    |
+| [`resetField`](/docs/useform/resetfield)                 | One field, back to its default value | Kept, unless you pass `defaultValue` | Cleared for that field                                       |
+| [`setValue`](/docs/useform/setvalue)                     | One field                            | Kept                                 | Unchanged, unless you pass `shouldDirty` or `shouldValidate` |
+| [`setValues`](/docs/useform/setvalues)                   | Several fields at once               | Kept                                 | Unchanged, unless you pass the same options                  |
+| [`resetDefaultValues`](/docs/useform/resetdefaultvalues) | No current values                    | Replaced                             | Dirty state is compared against the new defaults             |
+
+After a successful save, call `reset(savedData)` so the saved data becomes the new clean state. To load data that arrives later, prefer the [`values`](/docs/useform#values) option.
+
+---
+
 ## How do I use Zod, Yup, or another schema library? {#HowdoIuseaschemavalidator}
 
 Install `@hookform/resolvers` with your schema library and pass its resolver to `useForm`:

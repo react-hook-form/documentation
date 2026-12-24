@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react"
+import generic from "../data/generic"
 import { SITE_URL } from "./seo"
+import useCopy from "./utils/useCopy"
 import styles from "./DocPageActions.module.css"
 
 const CopyIcon = () => (
@@ -24,45 +25,31 @@ const ExternalIcon = () => (
   </svg>
 )
 
+async function readPage(path: string) {
+  const response = await fetch(path)
+  if (!response.ok) throw new Error(response.statusText)
+  return response.text()
+}
+
 // Markdown copies are generated at build time by scripts/generate-markdown.mjs.
 export default function DocPageActions({ slug }: { slug: string }) {
-  const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle")
+  const { copy, copyLabel } = useCopy()
+  const label = copyLabel()
   const markdownPath = `${slug}.md`
   const prompt = encodeURIComponent(
     `Read ${SITE_URL}${markdownPath} so I can ask questions about it.`
   )
-
-  useEffect(() => {
-    if (status === "idle") return
-    const timerId = setTimeout(() => setStatus("idle"), 2000)
-    return () => clearTimeout(timerId)
-  }, [status])
-
-  const copyPage = async () => {
-    try {
-      const res = await fetch(markdownPath)
-      if (!res.ok) throw new Error(res.statusText)
-      await navigator.clipboard.writeText(await res.text())
-      setStatus("copied")
-    } catch {
-      setStatus("failed")
-    }
-  }
 
   return (
     <div className={styles.actions}>
       <button
         type="button"
         className={styles.action}
-        onClick={() => void copyPage()}
+        onClick={() => copy(readPage(markdownPath))}
       >
         <CopyIcon />
         <span aria-live="polite">
-          {status === "copied"
-            ? "Copied"
-            : status === "failed"
-              ? "Copy failed"
-              : "Copy page"}
+          {label === generic.copy ? "Copy page" : label}
         </span>
       </button>
       <a className={styles.action} href={markdownPath}>

@@ -12,6 +12,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
+import comparisons from "../src/data/comparisons.json" with { type: "json" }
 import v8Changes from "../src/data/v8Changes.json" with { type: "json" }
 
 const SITE_URL = "https://react-hook-form.com"
@@ -41,7 +42,20 @@ const ADMONITION_LABELS = {
 const escapeHtml = (text) =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
 
-const absolute = (href) => (href.startsWith("/") ? `${SITE_URL}${href}` : href)
+const absolute = (href, slug = "") =>
+  href.startsWith("/")
+    ? `${SITE_URL}${href}`
+    : href.startsWith("#")
+      ? `${SITE_URL}${slug}${href}`
+      : href
+
+const compactTableRow = (line) =>
+  line
+    .trim()
+    .replace(/[ \t]*(?<!\\)\|[ \t]*/g, " | ")
+    .replace(/\| {2}(?=\|)/g, "| ")
+    .replace(/-{3,}/g, (dashes) => (/^[\s|:-]+$/.test(line) ? "---" : dashes))
+    .trim()
 
 // `{value: 'number', message: 'string'}` -> `{ value: number, message: string }`
 const prettyObject = (source) =>
@@ -57,45 +71,52 @@ const prettyObject = (source) =>
     .join(", ")} }`
 
 /** Rewrites the MDX-only syntax on a line that is not inside a code fence. */
-function transformInline(line) {
+function transformInline(line, slug) {
   // A literal `|` would split a table cell, so only unescape outside tables.
   const isTableRow = line.trimStart().startsWith("|")
-  return (
-    line
-      // `## \</> \`register:\`` -> `## \`register:\``
-      .replace(/\\<\/>\s*/g, "")
-      // Custom heading ids: `### Props {#props}`
-      .replace(/\s*\{#[\w-]+\}\s*$/, "")
-      .replace(/<Since version="([^"]+)"\s*\/>/g, "_(since v$1)_")
-      .replace(/<PrettyObject value=\{(\{[^}]*\})\}\s*\/>/g, (_, obj) =>
-        prettyObject(obj)
-      )
-      .replace(
-        /<CodeArea[^>]*rawData=(?:\{`([\s\S]*?)`\}|"([^"]*)")\s*\/>/g,
-        (_, template, plain) => {
-          const body = escapeHtml((template ?? plain).replace(/\\n/g, "\n"))
-            .split("\n")
-            .join("<br/>")
-          return `<pre><code>${body}</code></pre>`
-        }
-      )
-      .replace(/<CodeSandbox url="([^"]+)"\s*\/>/g, "[CodeSandbox]($1)")
-      .replace(/<Popup[^>]*message="([^"]+)"[^>]*\/>/g, "($1)")
-      .replace(
-        /(\S?)<TypeText(?: pre)?>([\s\S]*?)<\/TypeText>/g,
-        (_, before, type) => {
-          // Types often follow a name with no space, e.g. `required`<TypeText>.
-          const gap = before && before !== " " ? `${before} ` : before
-          const text = isTableRow ? type : type.replace(/\\\|/g, "|")
-          // Keep markdown links and existing code spans as they are.
-          const plain =
-            text.includes("](") || text.includes("<") || text.startsWith("`")
-          return gap + (plain ? text.trim() : `\`${text.trim()}\``)
-        }
-      )
-      // Root-relative links -> absolute so they survive copy/paste.
-      .replace(/\]\((\/[^)\s]*)\)/g, (_, href) => `](${absolute(href)})`)
-  )
+  const text = line
+    // `## \</> \`register:\`` -> `## \`register:\``
+    .replace(/\\<\/>\s*/g, "")
+    // Custom heading ids: `### Props {#props}`
+    .replace(/\s*\{#[\w-]+\}\s*$/, "")
+    .replace(/<Since version="([^"]+)"\s*\/>/g, "_(since v$1)_")
+    .replace(/<PrettyObject value=\{(\{[^}]*\})\}\s*\/>/g, (_, obj) =>
+      prettyObject(obj)
+    )
+    .replace(
+      /<CodeArea[^>]*rawData=(?:\{`([\s\S]*?)`\}|"([^"]*)")\s*\/>/g,
+      (_, template, plain) => {
+        const body = escapeHtml((template ?? plain).replace(/\\n/g, "\n"))
+          .split("\n")
+          .join("<br/>")
+        return `<pre><code>${body}</code></pre>`
+      }
+    )
+    .replace(/<CodeSandbox url="([^"]+)"\s*\/>/g, "[CodeSandbox]($1)")
+    .replace(/<Popup[^>]*message="([^"]+)"[^>]*\/>/g, "($1)")
+    .replace(
+      /(\S?)<TypeText(?: pre)?>([\s\S]*?)<\/TypeText>/g,
+      (_, before, type) => {
+        // Types often follow a name with no space, e.g. `required`<TypeText>.
+        const gap = before && before !== " " ? `${before} ` : before
+        const text = isTableRow ? type : type.replace(/\\\|/g, "|")
+        // Keep markdown links and existing code spans as they are.
+        const plain =
+          text.includes("](") || text.includes("<") || text.startsWith("`")
+        return gap + (plain ? text.trim() : `\`${text.trim()}\``)
+      }
+    )
+    // Page links -> absolute so they survive copy/paste.
+    .replace(
+      /\]\(([/#][^)\s]*)(?=[)\s])/g,
+      (_, href) => `](${absolute(href, slug)}`
+    )
+    .replace(
+      /<a href="([/#][^"]*)"/g,
+      (_, href) => `<a href="${absolute(href, slug)}"`
+    )
+
+  return isTableRow ? compactTableRow(text) : text
 }
 
 // Read static example strings without executing modules from the docs.
@@ -152,7 +173,7 @@ function renderCodeArea(source, examples) {
 }
 
 /** Converts a doc's raw MDX body into portable GitHub-flavored Markdown. */
-export function mdxToMarkdown(raw) {
+export function mdxToMarkdown(raw, slug) {
   const lines = raw.split("\n")
   const out = []
   const examples = new Map()
@@ -199,7 +220,7 @@ export function mdxToMarkdown(raw) {
     )
     if (nextStepOpen) {
       const [, href, title] = nextStepOpen
-      out.push(`${quote}- [${title}](${absolute(href)})`)
+      out.push(`${quote}- [${title}](${absolute(href, slug)})`)
       nextStep = true
       continue
     }
@@ -208,7 +229,7 @@ export function mdxToMarkdown(raw) {
       continue
     }
     if (nextStep && line.trim()) {
-      out.push(`${quote}  ${transformInline(line.trim())}`)
+      out.push(`${quote}  ${transformInline(line.trim(), slug)}`)
       continue
     }
 
@@ -218,7 +239,7 @@ export function mdxToMarkdown(raw) {
       if (!/\/>\s*$/.test(line)) continue
       const links = [
         ...jsxBlock.matchAll(/label:\s*"([^"]+)",\s*value:\s*"([^"]+)"/g),
-      ].map(([, label, href]) => `[${label}](${absolute(href)})`)
+      ].map(([, label, href]) => `[${label}](${absolute(href, slug)})`)
       if (links.length) out.push(`Related: ${links.join(" · ")}`)
       jsxBlock = null
       continue
@@ -282,7 +303,9 @@ export function mdxToMarkdown(raw) {
     }
 
     out.push(
-      (quote + transformInline(line)).replace(/^(> )+$/, (q) => q.trimEnd())
+      (quote + transformInline(line, slug)).replace(/^(> )+$/, (q) =>
+        q.trimEnd()
+      )
     )
   }
 
@@ -317,7 +340,7 @@ function renderPage(doc) {
         ]
       : []),
     "",
-    mdxToMarkdown(doc.body.raw),
+    mdxToMarkdown(doc.body.raw, doc.slug),
     "",
   ].join("\n")
 }
@@ -345,6 +368,10 @@ function renderLlmsTxt(docs) {
 - Full documentation in a single file: [llms-full.txt](${SITE_URL}/llms-full.txt)
 
 Every page below is also available as HTML by dropping the \`.md\` suffix.
+
+## Choosing between APIs
+
+${comparisons.map(({ title, href }) => `- [${title}](${SITE_URL}${href})`).join("\n")}
 
 ${sections.join("\n\n")}
 
@@ -392,10 +419,7 @@ function troubleshooting(doc) {
           "",
           `[View in docs](${SITE_URL}${href})`,
           "",
-          mdxToMarkdown(card.slice(heading[0].length)).replaceAll(
-            "](#",
-            `](${SITE_URL}${doc.slug}#`
-          ),
+          mdxToMarkdown(card.slice(heading[0].length), doc.slug),
         ].join("\n"),
       }
     }
