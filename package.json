@@ -10,7 +10,7 @@
     "clsx": "^1.2.1",
     "contentlayer2": "0.5.8",
     "little-state-machine": "^4.8.1",
-    "next": "16.4.5",
+    "next": "16.5.3",
     "next-contentlayer2": "0.5.8",
     "next-themes": "^0.2.1",
     "prism-react-renderer": "^2.4.1",
@@ -28,7 +28,7 @@
     "sortablejs": "1.15.0"
   },
   "devDependencies": {
-    "@next/bundle-analyzer": "16.4.2",
+    "@next/bundle-analyzer": "16.5.3",
     "@types/eslint-plugin-jsx-a11y": "6.10.0",
     "@types/eslint__eslintrc": "2.1.2",
     "@types/mdx": "2.0.14",
@@ -38,7 +38,7 @@
     "@types/react-helmet": "^6.1.11",
     "cross-env": "^7.0.3",
     "eslint": "9.17.0",
-    "eslint-config-next": "16.4.2",
+    "eslint-config-next": "16.5.3",
     "eslint-plugin-jsx-a11y": "6.10.2",
     "eslint-plugin-react": "7.37.2",
     "eslint-plugin-react-hooks": "5.1.0",
