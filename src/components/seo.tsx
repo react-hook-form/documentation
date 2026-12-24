@@ -62,6 +62,9 @@ function SEO({
         <link rel="canonical" href={canonical} />
       )}
 
+      {type === "article" && (
+        <link rel="alternate" type="text/markdown" href={`${canonical}.md`} />
+      )}
       <meta property="og:site_name" content={SITE_NAME} />
       <meta property="og:title" content={metaTitle} />
       <meta property="og:description" content={metaDescription} />

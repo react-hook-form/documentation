@@ -7,9 +7,12 @@
  *
  * @see https://llmstxt.org
  */
+import ts from "typescript"
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
+
+import v8Changes from "../src/data/v8Changes.json" with { type: "json" }
 
 const SITE_URL = "https://react-hook-form.com"
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..")
@@ -95,10 +98,64 @@ function transformInline(line) {
   )
 }
 
+// Read static example strings without executing modules from the docs.
+function readExample(name) {
+  const file = join(ROOT, "src/components/codeExamples", name + ".ts")
+  const source = ts.createSourceFile(
+    file,
+    readFileSync(file, "utf8"),
+    ts.ScriptTarget.Latest
+  )
+  const value = source.statements.find(ts.isExportAssignment)?.expression
+  if (!value || !ts.isStringLiteralLike(value))
+    throw new Error("Expected a static example in " + file)
+  return value.text
+}
+
+function renderCodeArea(source, examples) {
+  const file = ts.createSourceFile(
+    "example.tsx",
+    source,
+    ts.ScriptTarget.Latest
+  )
+  const node = file.statements[0]?.expression
+  if (!node || !ts.isJsxSelfClosingElement(node))
+    throw new Error("Invalid CodeArea: " + source)
+  const props = new Map()
+  for (const prop of node.attributes.properties) {
+    if (!ts.isJsxAttribute(prop) || !prop.initializer) continue
+    const value = ts.isJsxExpression(prop.initializer)
+      ? prop.initializer.expression
+      : prop.initializer
+    if (!value) continue
+    props.set(
+      prop.name.text,
+      ts.isStringLiteralLike(value)
+        ? value.text
+        : examples.get(value.getText(file))
+    )
+  }
+  const lines = []
+  for (const [key, url, lang] of [
+    ["rawData", "url", "jsx"],
+    ["tsRawData", "tsUrl", "tsx"],
+  ]) {
+    if (!props.has(key)) continue
+    const code = props.get(key)
+    if (!code) throw new Error("Unresolved example: " + source)
+    if (props.get(url))
+      lines.push("[Open in CodeSandbox](" + props.get(url) + ")", "")
+    lines.push("```" + lang, ...code.trim().split("\n"), "```", "")
+  }
+  if (!lines.length) throw new Error("Missing CodeArea example: " + source)
+  return lines
+}
+
 /** Converts a doc's raw MDX body into portable GitHub-flavored Markdown. */
 export function mdxToMarkdown(raw) {
   const lines = raw.split("\n")
   const out = []
+  const examples = new Map()
   let fence = null
   let tabLabels = null
   let tabIndex = 0
@@ -113,6 +170,25 @@ export function mdxToMarkdown(raw) {
     if (fence) {
       out.push(quote + line)
       if (line.trim() === fence) fence = null
+      continue
+    }
+
+    const example = line.match(
+      /^import (\w+) from ["']@\/components\/codeExamples\/(\w+)["'];?$/
+    )
+    if (example) {
+      examples.set(example[1], readExample(example[2]))
+      continue
+    }
+    if (line.trim() === "<LegacyAnchorRedirect />") continue
+    if (/^\s*<CodeArea\b/.test(line)) {
+      let source = line
+      while (!/\/>\s*$/.test(source) && i + 1 < lines.length)
+        source += "\n" + lines[++i]
+      if (tabLabels?.[tabIndex])
+        out.push(quote + "**" + tabLabels[tabIndex++] + "**", quote.trimEnd())
+      for (const part of renderCodeArea(source, examples))
+        out.push(part ? quote + part : quote.trimEnd())
       continue
     }
 
@@ -164,13 +240,13 @@ export function mdxToMarkdown(raw) {
       continue
     }
 
-    const tabs = line.match(/^<TabGroup buttonLabels=\{\[(.*)\]\}\s*>/)
+    const tabs = line.trim().match(/^<TabGroup buttonLabels=\{\[(.*)\]\}\s*>/)
     if (tabs) {
-      tabLabels = [...tabs[1].matchAll(/"([^"]+)"/g)].map((m) => m[1])
+      tabLabels = [...tabs[1].matchAll(/["']([^"']+)["']/g)].map((m) => m[1])
       tabIndex = 0
       continue
     }
-    if (/^<\/TabGroup>/.test(line)) {
+    if (/^<\/TabGroup>/.test(line.trim())) {
       tabLabels = null
       continue
     }
@@ -220,12 +296,26 @@ const outputPath = (slug) => join(PUBLIC_DIR, `${slug}.md`)
 
 function renderPage(doc) {
   const description = doc.metaDescription ?? doc.description
+  const change = v8Changes[doc.slug]
+  const version =
+    doc.sidebar === "migrateV7ToV8Links"
+      ? "React Hook Form v7 to v8 (beta) migration"
+      : "React Hook Form v7"
+
   return [
     `# ${doc.title}`,
     "",
     `> ${description}`,
     "",
+    `Version: ${version}`,
+    "",
     `Source: ${SITE_URL}${doc.slug}`,
+    ...(change
+      ? [
+          "",
+          `> **v8 beta:** ${change.summary} [Migration notes](${SITE_URL}/migrate-v7-to-v8#${change.anchor})`,
+        ]
+      : []),
     "",
     mdxToMarkdown(doc.body.raw),
     "",
@@ -251,6 +341,7 @@ function renderLlmsTxt(docs) {
 - Source: [github.com/react-hook-form/react-hook-form](https://github.com/react-hook-form/react-hook-form)
 - Guides and learning paths: [Guides](${SITE_URL}/guides)
 - Schema resolvers (Zod, Yup, Valibot, etc.): [@hookform/resolvers](https://github.com/react-hook-form/resolvers)
+- [Troubleshooting](${SITE_URL}/troubleshooting.md): Find symptoms, error messages, causes and fixes across the API and integrations.
 - Full documentation in a single file: [llms-full.txt](${SITE_URL}/llms-full.txt)
 
 Every page below is also available as HTML by dropping the \`.md\` suffix.
@@ -274,8 +365,64 @@ function sortDocs(docs) {
   )
 }
 
+// Each card starts with a symptom heading, followed by Why and Fix blocks.
+function troubleshooting(doc) {
+  return Array.from(
+    doc.body.raw.matchAll(/^<Troubleshoot>\s*([\s\S]*?)^<\/Troubleshoot>/gm),
+    ([, card]) => {
+      const heading = card.match(/^#### (.+?)(?: \{#([\w-]+)\})?$/m)
+      const why = card.match(/<Why>([\s\S]*?)<\/Why>/)?.[1]
+      if (!heading || !why || !card.includes("<Fix>"))
+        throw new Error("Invalid troubleshooting card in " + doc.slug)
+      const title = heading[1].replaceAll("`", "")
+      // Same default anchor as rehypeHeadingAnchors. Verify against built HTML in check-seo.
+      const id = heading[2] ?? title.replace(/[^a-zA-Z0-9]/g, "")
+      const href = doc.slug + "#" + id
+      const terms = new Set([doc.title])
+      for (const [, term] of why.matchAll(/`([\w.]+)`/g)) terms.add(term)
+      return {
+        result: {
+          title,
+          subtitle: doc.title,
+          href,
+          keywords: [...terms].join(" "),
+        },
+        markdown: [
+          `## ${doc.title} — ${heading[1]}`,
+          "",
+          `[View in docs](${SITE_URL}${href})`,
+          "",
+          mdxToMarkdown(card.slice(heading[0].length)).replaceAll(
+            "](#",
+            `](${SITE_URL}${doc.slug}#`
+          ),
+        ].join("\n"),
+      }
+    }
+  )
+}
+
+function writeTroubleshooting(docs) {
+  const cards = docs.flatMap(troubleshooting)
+  const index = cards.map((card) => card.result)
+  if (
+    !cards.length ||
+    new Set(index.map((item) => item.href)).size !== cards.length
+  )
+    throw new Error("Missing or duplicate troubleshooting anchors")
+  writeFileSync(join(PUBLIC_DIR, "troubleshooting.json"), JSON.stringify(index))
+  writeFileSync(
+    join(PUBLIC_DIR, "troubleshooting.md"),
+    [
+      "# React Hook Form v7 troubleshooting",
+      ...cards.map((card) => card.markdown),
+    ].join("\n\n") + "\n"
+  )
+}
+
 function main() {
   const docs = sortDocs(JSON.parse(readFileSync(INDEX, "utf8")))
+  writeTroubleshooting(docs)
   const pages = docs.map((doc) => {
     const markdown = renderPage(doc)
     const file = outputPath(doc.slug)
