@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url"
 import remarkGfm from "remark-gfm"
 import remarkParse from "remark-parse"
 import { unified } from "unified"
+import { contentSecurityPolicy, directives } from "../contentSecurityPolicy.mjs"
 import comparisons from "../src/data/comparisons.json" with { type: "json" }
 import {
   findHeadings,
@@ -119,6 +120,43 @@ for (const [route, html] of pages) {
     }
   }
 }
+
+const isAllowed = (directive, url) =>
+  directives[directive].some(
+    (source) =>
+      source === url.origin ||
+      source === url.protocol ||
+      (source === "'self'" && url.hostname === "local.test")
+  )
+for (const [route, html] of pages) {
+  for (const [, tag, src] of html.matchAll(
+    /<(script|img|iframe)\b[^>]*?\ssrc="([^"]+)"/g
+  )) {
+    const url = new URL(
+      src.replaceAll("&amp;", "&"),
+      `https://local.test${route}`
+    )
+    const directive = {
+      script: "script-src",
+      img: "img-src",
+      iframe: "frame-src",
+    }[tag]
+    if (!isAllowed(directive, url))
+      report(route, `${directive} in contentSecurityPolicy.mjs blocks ${src}`)
+  }
+}
+
+const { headers: headerRules } = JSON.parse(
+  readFileSync(join(ROOT, ".next/routes-manifest.json"), "utf8")
+)
+const sentPolicy = headerRules
+  .flatMap(({ headers }) => headers)
+  .find(({ key }) => key === "Content-Security-Policy-Report-Only")?.value
+if (sentPolicy !== contentSecurityPolicy)
+  report(
+    "headers",
+    "the build does not send the policy in contentSecurityPolicy.mjs"
+  )
 
 const guide = readFileSync(join(PUBLIC_DIR, "troubleshooting.md"), "utf8")
 const full = readFileSync(join(PUBLIC_DIR, "llms-full.txt"), "utf8")

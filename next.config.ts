@@ -1,5 +1,6 @@
 import type { NextConfig } from "next"
 import withBundleAnalyzer from "@next/bundle-analyzer"
+import { contentSecurityPolicy } from "./contentSecurityPolicy.mjs"
 
 const nextConfig: NextConfig = {
   typescript: {
@@ -25,6 +26,14 @@ const nextConfig: NextConfig = {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=()",
           },
+          ...(process.env.NODE_ENV === "production"
+            ? [
+                {
+                  key: "Content-Security-Policy-Report-Only",
+                  value: contentSecurityPolicy,
+                },
+              ]
+            : []),
         ],
       },
     ]
@@ -39,6 +48,11 @@ const nextConfig: NextConfig = {
       {
         source: "/:path(migrate-v5-to-v6|migrate-v6-to-v7)",
         destination: `${legacySite}/:path`,
+        permanent: true,
+      },
+      {
+        source: "/:version(v5|v6)",
+        destination: `${legacySite}/:version/api`,
         permanent: true,
       },
       {
