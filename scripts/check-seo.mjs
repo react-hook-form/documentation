@@ -5,11 +5,17 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { dirname, join, relative, sep } from "node:path"
 import { fileURLToPath } from "node:url"
+import remarkGfm from "remark-gfm"
+import remarkParse from "remark-parse"
+import { unified } from "unified"
 import comparisons from "../src/data/comparisons.json" with { type: "json" }
 import {
   findHeadings,
   getSection,
+  keepLanguage,
 } from "../src/components/utils/markdownSections.mjs"
+import { cleanErrorQuery } from "../src/components/utils/errorQuery.mjs"
+import { isPlainJavaScript } from "./code-language.mjs"
 import { isNewerThanInstalled } from "./library-version.mjs"
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..")
@@ -174,6 +180,60 @@ for (const { slug, status, pages: menu } of docs) {
     report(slug, "missing from its menu in MenuLinks.ts")
 }
 
+const wrapped = [
+  (text) => `TypeError: ${text}`,
+  (text) => `Uncaught TypeError: ${text}`,
+  (text) => `Uncaught (in promise) Error: ${text}`,
+  (text) => `Unhandled Runtime Error\n\nTypeError: ${text}`,
+  (text) => `Warning: ${text}`,
+  (text) => `TS2322: ${text}`,
+  (text) => `src/App.tsx:12:5 - error TS2322: ${text}`,
+  (text) => `./src/app/page.tsx:12:5\nType error: ${text}\n\n  10 | <A />`,
+  (text) => `src/App.tsx(12,5): error TS2345: ${text}`,
+  (text) => `${text}.ts(2322)`,
+  (text) => `TypeError: ${text} at onClick (App.tsx:12:5)`,
+  (text) =>
+    `TypeError: ${text}\n    at App (http://localhost:3000/src/App.tsx?t=1:12:5)\n    at renderWithHooks (react-dom.js:1:2)`,
+  (text) => `TypeError: ${text}\nApp@http://localhost:3000/App.tsx:12:5`,
+]
+for (const { title } of symptoms) {
+  if (cleanErrorQuery(title) !== title)
+    report("search", `changes the symptom "${title}"`)
+  for (const wrap of wrapped)
+    if (cleanErrorQuery(wrap(title)) !== title)
+      report(
+        "search",
+        `"${wrap(title)}" becomes "${cleanErrorQuery(wrap(title))}"`
+      )
+}
+
+for (const stack of [
+  "at onClick (/Users/me/app/src/App.tsx:12:5)",
+  "    at onClick (/Users/me/app/src/App.tsx:12:5)\n    at div\n    at Object.<anonymous> (C:\\app\\a.js:1:2)",
+  "at App\n    at MyForm\n    at div",
+  "    in MyForm (created by App)\n    in App",
+  "onClick@http://localhost:3000/App.tsx:12:5\nforEach@[native code]",
+  "/Users/me/app/src/App.tsx:12:5",
+]) {
+  for (const text of [stack, stack.trim().replace(/\s+/g, " ")])
+    if (cleanErrorQuery(text))
+      report("search", `sends the stack "${cleanErrorQuery(text)}"`)
+}
+for (const text of ["at least one checkbox", "in a nested field array"])
+  if (cleanErrorQuery(text) !== text)
+    report("search", `treats "${text}" as a stack`)
+
+for (const [code, expected] of [
+  ["const { reset } = useForm({ defaultValues })", true],
+  ["const { reset } = useForm<FormValues>({ defaultValues })", false],
+  ["const options = [] as Option[]", false],
+  ["const save = (data: FormValues) => send(data)", false],
+  ['import type { Control } from "react-hook-form"', false],
+  ["type FormValues = { email: string }", false],
+])
+  if (isPlainJavaScript(code) !== expected)
+    report("code language", `misreads "${code}"`)
+
 const guideCards = guide.split(/^## /m)
 for (const { href, status = "stable" } of symptoms) {
   const doc = docs.find(({ slug }) => slug === href.split("#")[0])
@@ -230,8 +290,53 @@ function checkMarkdown(name, markdown) {
   }
 }
 
+const parser = unified().use(remarkParse).use(remarkGfm)
+function checkCode(name, markdown) {
+  const visit = (node) => {
+    if (node.type === "code") {
+      const opening = markdown.slice(node.position.start.offset)
+      if (!/^`{3,}/.test(opening) || /^\s*`{3,}/m.test(node.value))
+        report(name, `malformed code block at line ${node.position.start.line}`)
+    }
+    node.children?.forEach(visit)
+  }
+  visit(parser.parse(markdown))
+}
+
 checkMarkdown("/llms-full.txt", full)
+checkCode("/troubleshooting.md", guide)
 checkMarkdown("/troubleshooting.md", guide)
+
+const FULL_INDEX = "/troubleshooting-full.json"
+const { entries } = JSON.parse(
+  readFileSync(join(PUBLIC_DIR, FULL_INDEX), "utf8")
+)
+if (!index.includes(`${FULL_INDEX})`))
+  report("/llms.txt", "missing troubleshooting index")
+if (entries.length !== symptoms.length)
+  report(
+    FULL_INDEX,
+    `has ${entries.length} entries but expected ${symptoms.length}`
+  )
+entries.forEach((entry, position) => {
+  const { symptom, status, statusNote, cause, fix, url, markdownUrl } = entry
+  const { title, href, status: expected = "stable" } = symptoms[position] ?? {}
+  if (symptom !== title || new URL(url).pathname + new URL(url).hash !== href)
+    report(FULL_INDEX, `"${symptom}" does not match ${href}`)
+  if (status !== expected || (status !== "stable" && !statusNote))
+    report(FULL_INDEX, `"${symptom}" should be ${expected}`)
+  if (!hasPublicTarget(new URL(markdownUrl).pathname))
+    report(FULL_INDEX, `"${symptom}" has no Markdown page`)
+  for (const [name, text] of Object.entries({ cause, fix })) {
+    const label = `${FULL_INDEX} "${symptom}" ${name}`
+    if (!text || !guide.includes(text))
+      report(label, "is empty or differs from /troubleshooting.md")
+    checkMarkdown(label, text)
+    checkCode(label, text)
+    if (/<\/?(?:Why|Fix|Troubleshoot|CodeArea|TabGroup|TypeText)\b/.test(text))
+      report(label, "contains unresolved markup")
+  }
+})
 
 for (const [route, html] of pages) {
   const file = join(PUBLIC_DIR, `${route}.md`)
@@ -241,6 +346,7 @@ for (const [route, html] of pages) {
     ...html.matchAll(/<h[2-4][^>]* id="([^"]+)" data-toc="([^"]*)"/g),
   ]
   const headings = findHeadings(markdown)
+  checkCode(`${route}.md`, markdown)
   if (labels.length !== headings.length) {
     report(
       route,
@@ -254,6 +360,27 @@ for (const [route, html] of pages) {
     const section = getSection(markdown, position, `#${id}`)
     const title = markdown.match(/^# (.+)$/m)[1]
     const api = apis.find(({ url }) => new URL(url).pathname === route)
+    for (const [language, other] of [
+      ["TS", "JS"],
+      ["JS", "TS"],
+    ]) {
+      const kept = keepLanguage(section, language)
+      if (
+        kept === section &&
+        /\*\*TS\*\*\n[^]*?\n[> ]*```\n[>\s]*\*\*JS\*\*/.test(section)
+      )
+        report(route, `section "${id}" cannot be split by language`)
+      if (kept !== section && !kept.includes(`**${language}**`))
+        report(route, `section "${id}" loses its ${language} example`)
+      if (
+        language === "JS" &&
+        kept !== section &&
+        /^[>\s]*`{3,}(?:tsx?|typescript)$/m.test(kept)
+      )
+        report(route, `section "${id}" keeps TypeScript in its JS copy`)
+      if (keepLanguage(kept, other) !== kept)
+        report(route, `section "${id}" keeps both languages`)
+    }
     if (section.trimEnd().endsWith(`Source: #${id}`))
       report(route, `section "${id}" is empty`)
     if (!plainText(section.split("\n")[0]).startsWith(plainText(title)))

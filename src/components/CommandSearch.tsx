@@ -5,6 +5,7 @@ import clsx from "clsx"
 import * as sidebar from "./Menu/MenuLinks"
 import comparisons from "../data/comparisons.json"
 import type { Pages } from "../types/types"
+import { cleanErrorQuery } from "./utils/errorQuery.mjs"
 import styles from "./CommandSearch.module.css"
 
 const OPEN_EVENT = "rhf:open-search"
@@ -302,6 +303,7 @@ export default function CommandSearch() {
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState(false)
   const [selected, setSelected] = useState("")
+  const [isStackOnly, setIsStackOnly] = useState(false)
   const [isMac, setIsMac] = useState(true)
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
@@ -354,6 +356,7 @@ export default function CommandSearch() {
   useEffect(() => {
     if (!open) return
     setQuery("")
+    setIsStackOnly(false)
     setRemote([])
     setSelected("")
     document.body.style.overflow = "hidden"
@@ -384,7 +387,7 @@ export default function CommandSearch() {
   }, [router.events])
 
   useEffect(() => {
-    const q = query.trim()
+    const q = cleanErrorQuery(query)
     setFailed(false)
     setRemote([])
     if (!q) {
@@ -412,7 +415,7 @@ export default function CommandSearch() {
   }, [query])
 
   const results = useMemo(() => {
-    const q = query.trim()
+    const q = cleanErrorQuery(query)
     if (!q) return QUICK_LINKS
     return groupResults(dedupe([...searchLocal(q, symptoms ?? []), ...remote]))
   }, [query, remote, symptoms])
@@ -432,6 +435,22 @@ export default function CommandSearch() {
     if (!result) return
     setOpen(false)
     router.push(result.href)
+  }
+
+  const onInputPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    const text = e.clipboardData.getData("text")
+    const message = cleanErrorQuery(text)
+    if (message && !/[\r\n]/.test(text.trim())) return
+    e.preventDefault()
+    setIsStackOnly(!message)
+    if (!message) return
+    const { value, selectionStart, selectionEnd } = e.currentTarget
+    setQuery(
+      value.slice(0, selectionStart ?? value.length) +
+        message +
+        value.slice(selectionEnd ?? value.length)
+    )
+    setSelected("")
   }
 
   const onInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -497,8 +516,10 @@ export default function CommandSearch() {
                   value={query}
                   onChange={(e) => {
                     setQuery(e.target.value)
+                    setIsStackOnly(false)
                     setSelected("")
                   }}
+                  onPaste={onInputPaste}
                   onKeyDown={onInputKeyDown}
                   placeholder="Search APIs, guides, errors…"
                   spellCheck={false}
@@ -513,8 +534,10 @@ export default function CommandSearch() {
               </div>
 
               <p className={styles.notice} role="status">
-                {failed &&
-                  "Full search is unavailable right now. Showing local matches only."}
+                {isStackOnly || (query.trim() && !cleanErrorQuery(query))
+                  ? "Add the error message to search. A stack trace alone can’t be matched."
+                  : failed &&
+                    "Full search is unavailable right now. Showing local matches only."}
               </p>
 
               <ul

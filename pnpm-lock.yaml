@@ -135,12 +135,18 @@ importers:
       prettier:
         specifier: ^3.9.10
         version: 3.9.10
+      remark-parse:
+        specifier: 11.0.0
+        version: 11.0.0
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
       typescript-eslint:
         specifier: 8.72.0
         version: 8.72.0(eslint@9.17.0)(typescript@5.9.3)
+      unified:
+        specifier: 11.0.5
+        version: 11.0.5
 
 packages:
 

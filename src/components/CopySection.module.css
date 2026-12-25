@@ -1,7 +1,11 @@
-.button {
+.actions {
   position: absolute;
   top: 0;
   right: 0;
+  display: flex;
+}
+
+.button {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -30,8 +34,8 @@
   stroke-linejoin: round;
 }
 
-:is(h2, h3, h4):hover > .button,
-.button:focus-visible {
+:is(h2, h3, h4):hover > .actions > .button,
+.actions:focus-within > .button {
   opacity: 1;
 }
 
@@ -39,7 +43,7 @@
   color: var(--color-accent-text);
 }
 
-section > :is(h3, h4) > .button {
+section > :is(h3, h4) > .actions {
   top: var(--space-2);
   right: var(--space-2);
 }

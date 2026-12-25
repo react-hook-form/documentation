@@ -152,5 +152,5 @@
 }
 
 .main :global(#docs-content) :is(h2, h3, h4)[id] {
-  padding-right: 36px;
+  padding-right: 64px;
 }

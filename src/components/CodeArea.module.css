@@ -8,7 +8,7 @@
 }
 
 .button {
-  display: none;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
   height: 26px;
@@ -25,12 +25,6 @@
   text-decoration: none !important;
   cursor: pointer;
   transition: var(--transition-interactive);
-}
-
-@media (min-width: 768px) {
-  .button {
-    display: inline-flex;
-  }
 }
 
 /* Code blocks stay dark in both themes, so these colors are fixed. */
@@ -88,6 +82,24 @@
 :global(.light) .active:hover {
   border-color: rgba(236, 89, 144, 0.45) !important;
   background: rgba(236, 89, 144, 0.14);
+}
+
+@media (max-width: 767px) {
+  .button {
+    height: 32px;
+  }
+
+  .buttonWrapper .sandboxName {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  :is(.toolbarInline, .toolbarAbove) :global(.token-line):first-child {
+    padding-top: 36px;
+  }
 }
 
 @media (min-width: 768px) {

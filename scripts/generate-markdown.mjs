@@ -12,6 +12,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
+import { isPlainJavaScript } from "./code-language.mjs"
 import comparisons from "../src/data/comparisons.json" with { type: "json" }
 import v8Changes from "../src/data/v8Changes.json" with { type: "json" }
 
@@ -75,6 +76,7 @@ function transformInline(line, slug) {
   // A literal `|` would split a table cell, so only unescape outside tables.
   const isTableRow = line.trimStart().startsWith("|")
   const text = line
+    .replace(/^ {4,}(?=<\/?\w)/, "  ")
     // `## \</> \`register:\`` -> `## \`register:\``
     .replace(/\\<\/>\s*/g, "")
     // Custom heading ids: `### Props {#props}`
@@ -157,11 +159,13 @@ function renderCodeArea(source, examples) {
     )
   }
   const lines = []
-  for (const [key, url, lang] of [
-    ["rawData", "url", "jsx"],
-    ["tsRawData", "tsUrl", "tsx"],
+  const hasBoth = props.has("rawData") && props.has("tsRawData")
+  for (const [key, url, lang, label] of [
+    ["rawData", "url", "jsx", "JS"],
+    ["tsRawData", "tsUrl", "tsx", "TS"],
   ]) {
     if (!props.has(key)) continue
+    if (hasBoth) lines.push(`**${label}**`, "")
     const code = props.get(key)
     if (!code) throw new Error("Unresolved example: " + source)
     if (props.get(url))
@@ -178,6 +182,7 @@ export function mdxToMarkdown(raw, slug) {
   const out = []
   const examples = new Map()
   let fence = null
+  let fenceIndent = 0
   let tabLabels = null
   let tabIndex = 0
   let quoteDepth = 0
@@ -189,7 +194,7 @@ export function mdxToMarkdown(raw, slug) {
     const quote = "> ".repeat(quoteDepth)
 
     if (fence) {
-      out.push(quote + line)
+      out.push(quote + line.slice(Math.min(fenceIndent, line.search(/\S|$/))))
       if (line.trim() === fence) fence = null
       continue
     }
@@ -248,15 +253,28 @@ export function mdxToMarkdown(raw, slug) {
     const fenceOpen = line.match(/^(\s*)(`{3,})(\w*)(.*)$/)
     if (fenceOpen) {
       const [, indent, ticks, lang, meta] = fenceOpen
-      if (tabLabels?.[tabIndex]) {
-        out.push(`${quote}**${tabLabels[tabIndex++]}**`, quote.trimEnd())
+      const label = tabLabels?.[tabIndex]
+      if (label) {
+        out.push(`${quote}**${label}**`, quote.trimEnd())
+        tabIndex++
       }
+      const close = lines.findIndex(
+        (text, position) =>
+          position > i && text.trim() === `${indent.trim()}${ticks}`
+      )
+      const language =
+        label !== "TS" &&
+        /^(?:tsx?|typescript)$/.test(lang) &&
+        isPlainJavaScript(lines.slice(i + 1, close).join("\n"))
+          ? "jsx"
+          : lang
       const sandbox = meta.match(/sandbox="([^"]+)"/)?.[1]
       if (sandbox) {
         const name = sandbox.includes("expo") ? "Expo Snack" : "CodeSandbox"
         out.push(`${quote}[Open in ${name}](${sandbox})`, quote.trimEnd())
       }
-      out.push(`${quote}${indent}${ticks}${lang}`)
+      fenceIndent = indent.length > 3 ? indent.length : 0
+      out.push(`${quote}${indent.slice(fenceIndent)}${ticks}${language}`)
       fence = `${indent.trim()}${ticks}`
       continue
     }
@@ -412,6 +430,7 @@ function renderLlmsTxt(docs) {
 - Guides and learning paths: [Guides](${SITE_URL}/guides)
 - Schema resolvers (Zod, Yup, Valibot, etc.): [@hookform/resolvers](https://github.com/react-hook-form/resolvers)
 - [Troubleshooting](${SITE_URL}/troubleshooting.md): Find symptoms, error messages, causes and fixes across the API and integrations.
+- [Troubleshooting index](${SITE_URL}/troubleshooting-full.json): The same symptoms as JSON, each with its cause, full fix, API status and page URL.
 - [API index](${SITE_URL}/api-index.json): Every API as JSON, with its type, status, minimum version, replacement, v8 changes and page URLs.
 - Full documentation in a single file: [llms-full.txt](${SITE_URL}/llms-full.txt)
 
@@ -508,7 +527,8 @@ function troubleshooting(doc, docs) {
     ([, card]) => {
       const heading = card.match(/^#### (.+?)(?: \{#([\w-]+)\})?$/m)
       const why = card.match(/<Why>([\s\S]*?)<\/Why>/)?.[1]
-      if (!heading || !why || !card.includes("<Fix>"))
+      const fix = card.match(/<Fix>([\s\S]*?)<\/Fix>/)?.[1]
+      if (!heading || !why || !fix)
         throw new Error("Invalid troubleshooting card in " + doc.slug)
       const title = heading[1].replaceAll("`", "")
       // Same default anchor as rehypeHeadingAnchors. Verify against built HTML in check-seo.
@@ -523,6 +543,17 @@ function troubleshooting(doc, docs) {
           status: isStable ? undefined : doc.status,
           href,
           keywords: [...terms].join(" "),
+        },
+        entry: {
+          symptom: title,
+          page: doc.title,
+          status: doc.status,
+          statusNote: isStable ? undefined : describeStatus(doc, docs),
+          terms: [...terms],
+          cause: mdxToMarkdown(why, doc.slug),
+          fix: mdxToMarkdown(fix, doc.slug),
+          url: `${SITE_URL}${href}`,
+          markdownUrl: `${SITE_URL}${doc.slug}.md`,
         },
         markdown: [
           `## ${doc.title} — ${heading[1]}`,
@@ -546,6 +577,20 @@ function writeTroubleshooting(docs) {
   )
     throw new Error("Missing or duplicate troubleshooting anchors")
   writeFileSync(join(PUBLIC_DIR, "troubleshooting.json"), JSON.stringify(index))
+  writeFileSync(
+    join(PUBLIC_DIR, "troubleshooting-full.json"),
+    JSON.stringify(
+      {
+        library: "react-hook-form",
+        major: 7,
+        usage:
+          "Remove prefixes such as TypeError: or TS2322: from the error, then match it against symptom and terms. Check that cause fits the code before applying fix. cause and fix are Markdown. Cite url.",
+        entries: cards.map((card) => card.entry),
+      },
+      null,
+      2
+    ) + "\n"
+  )
   writeFileSync(
     join(PUBLIC_DIR, "troubleshooting.md"),
     [

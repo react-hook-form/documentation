@@ -11,6 +11,7 @@ import DocsToc from "@/components/DocsToc"
 import StatusNotice from "@/components/StatusNotice"
 import V8Notice from "@/components/V8Notice"
 import DocPageActions from "@/components/DocPageActions"
+import SectionMenu from "@/components/SectionMenu"
 import { SelectNav } from "@/components/selectNav"
 import Link from "next/link"
 import styles from "@/components/DocsPage.module.css"
@@ -206,6 +207,8 @@ export default function Page({
           <div id="docs-content">
             <MDXContent components={MDXComponents} />
           </div>
+
+          <SectionMenu key={doc.slug} slug={doc.slug} />
 
           <PageNav {...doc.adjacent} />
 
