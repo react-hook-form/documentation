@@ -2,18 +2,17 @@ import { readdirSync, readFileSync } from "node:fs"
 import { basename, dirname, join, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import ts from "typescript"
+import { KNOWN_TYPE_GAPS, UNINSTALLED_MODULES } from "./example-exceptions.mjs"
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..")
 const CONTENT_DIR = join(ROOT, "src/content")
 const CODE_DIR = join(ROOT, "src/components/codeExamples")
 const VIRTUAL_DIR = join(ROOT, "src/__examples__")
-const GLOBALS = join(VIRTUAL_DIR, "globals.d.ts")
+const AMBIENT = join(VIRTUAL_DIR, "ambient.d.ts")
+const LIBRARY = join(VIRTUAL_DIR, "library.ts")
 const SCRIPT_LANGUAGES = /^(?:js|jsx|ts|tsx|javascript|typescript)$/
 const UNRESOLVED_MODULE = new Set([2307, 7016])
-const IMPORT_ERRORS = new Set([2304, 2305, 2552, 2614, 2686, 2724])
-
-const UNUSED_EXPECT_ERROR = 2578
-const UNTYPED_PACKAGE = /from "little-state-machine"/
+const UNTYPED_JS_ERRORS = new Set([2322, 2339])
 
 const installed = JSON.parse(
   readFileSync(join(ROOT, "node_modules/react-hook-form/package.json"), "utf8")
@@ -110,9 +109,19 @@ const examples = [
 ].filter(({ code }) => /^import /m.test(code))
 
 const virtualFiles = new Map([
+  [LIBRARY, 'import "react-hook-form"'],
   [
-    GLOBALS,
-    "declare const jest: any, test: any, it: any, describe: any, expect: any",
+    AMBIENT,
+    `declare const jest: any, test: any, it: any, describe: any, expect: any
+declare module "little-state-machine" {
+  export interface GlobalState { [key: string]: any }
+  export type Action = (state: GlobalState, payload: any) => GlobalState
+  export function createStore(state: GlobalState, options?: object): void
+  export function useStateMachine<T extends Record<string, Action>>(options?: { actions?: T }): {
+    state: GlobalState
+    actions: { [K in keyof T]: (payload?: Parameters<T[K]>[1], options?: { skipRender?: boolean }) => void }
+  }
+}`,
   ],
 ])
 for (const [index, example] of examples.entries()) {
@@ -151,7 +160,7 @@ function createProgram(group, isJs) {
     return libraryFiles.get(name)
   }
   return ts.createProgram(
-    [GLOBALS, ...group.map(({ path }) => path)],
+    [AMBIENT, LIBRARY, ...group.map(({ path }) => path)],
     options,
     host
   )
@@ -165,7 +174,11 @@ for (const example of examples) {
   groups.set(key, [...(groups.get(key) ?? []), example])
 }
 
+const getModuleName = (source, { start, length }) =>
+  source.text.slice(start, start + length).replace(/["']/g, "")
+
 const failures = []
+const usedExceptions = new Set()
 for (const group of groups.values()) {
   const program = createProgram(group, group[0].isJs)
   for (const { path, file, line, isJs, unreleased } of group) {
@@ -173,28 +186,41 @@ for (const group of groups.values()) {
     const syntax = program.getSyntacticDiagnostics(source)
     const semantic =
       syntax.length || unreleased ? [] : program.getSemanticDiagnostics(source)
-    const hasMissingModule = semantic.some(({ code }) =>
-      UNRESOLVED_MODULE.has(code)
-    )
-    const isPartlyTyped =
-      isJs ||
-      UNTYPED_PACKAGE.test(source.text) ||
-      semantic.some(
-        ({ code, start }) =>
-          UNRESOLVED_MODULE.has(code) && source.text[start + 1] !== "."
+    const missing = semantic
+      .filter(({ code }) => UNRESOLVED_MODULE.has(code))
+      .map((diagnostic) => getModuleName(source, diagnostic))
+    const types = semantic.filter((diagnostic) => {
+      const { code, messageText } = diagnostic
+      if (UNRESOLVED_MODULE.has(code)) {
+        const name = getModuleName(source, diagnostic)
+        usedExceptions.add(name)
+        return !name.startsWith(".") && !UNINSTALLED_MODULES.includes(name)
+      }
+      if (isJs && UNTYPED_JS_ERRORS.has(code)) return false
+      const message = ts.flattenDiagnosticMessageText(messageText, " ")
+      const gap = KNOWN_TYPE_GAPS.find(
+        (item) =>
+          item.file === file &&
+          item.code === code &&
+          missing.includes(item.module) &&
+          message.includes(item.message)
       )
-    const types = semantic.filter(
-      ({ code }) =>
-        !UNRESOLVED_MODULE.has(code) &&
-        !(hasMissingModule && code === UNUSED_EXPECT_ERROR) &&
-        (!isPartlyTyped || IMPORT_ERRORS.has(code))
-    )
+      if (gap) usedExceptions.add(gap)
+      return !gap
+    })
     for (const { start, code, messageText } of [...syntax, ...types]) {
       const position = source.getLineAndCharacterOfPosition(start).line
       const message = ts.flattenDiagnosticMessageText(messageText, " ")
       failures.push(`${file}:${line + position + 1} TS${code} ${message}`)
     }
   }
+}
+
+for (const exception of [...UNINSTALLED_MODULES, ...KNOWN_TYPE_GAPS]) {
+  if (!usedExceptions.has(exception))
+    failures.push(
+      `scripts/example-exceptions.mjs has an unused exception: ${JSON.stringify(exception)}`
+    )
 }
 
 const waiting = examples.filter(({ unreleased }) => unreleased)

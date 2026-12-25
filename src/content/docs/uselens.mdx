@@ -881,13 +881,13 @@ export {}
 Create a `MyLensCore.ts` file with the actual runtime implementation:
 
 ```typescript
-import { useWatch, type FieldValues } from "react-hook-form"
+import { useWatch, type FieldValues, type Path } from "react-hook-form"
 import { LensCore } from "@hookform/lenses"
 
 export class MyLensCore<T extends FieldValues> extends LensCore<T> {
   // Calls a hook, so only call it during render
   public useValue() {
-    return useWatch({ control: this.control, name: this.path })
+    return useWatch({ control: this.control, name: this.path as Path<T> })
   }
 }
 ```

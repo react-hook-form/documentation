@@ -579,9 +579,15 @@ const App = () => {
 ```tsx copy sandbox="https://codesandbox.io/s/react-hook-form-ajvresolver-vr3imc"
 import { useForm } from "react-hook-form"
 import { ajvResolver } from "@hookform/resolvers/ajv"
+import type { JSONSchemaType } from "ajv"
+
+type FormValues = {
+  username: string
+  password: string
+}
 
 // must use `minLength: 1` to implement required field
-const schema = {
+const schema: JSONSchemaType<FormValues> = {
   type: "object",
   properties: {
     username: {
@@ -604,7 +610,7 @@ const App = () => {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm({
+  } = useForm<FormValues>({
     resolver: ajvResolver(schema),
   })
 
