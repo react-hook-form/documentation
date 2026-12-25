@@ -30,6 +30,11 @@ export const Doc = defineDocumentType(() => ({
       ],
       required: true,
     },
+    status: {
+      type: "enum",
+      options: ["stable", "beta", "deprecated", "unreleased"],
+      default: "stable",
+    },
   },
   computedFields: {
     slug: {

@@ -158,23 +158,39 @@ for (const { name, url, markdownUrl, typeUrls, v8 } of apis) {
   }
 }
 
-const menu = readFileSync(
-  join(ROOT, "src/components/Menu/MenuLinks.ts"),
-  "utf8"
+const docs = JSON.parse(
+  readFileSync(join(ROOT, ".contentlayer/generated/Doc/_index.json"), "utf8")
 )
-const linked = new Set(
-  [...menu.matchAll(/pathname:\s*"([^"#]+)/g)].map(([, pathname]) => pathname)
-)
-const unreleased = new Set(
-  apis
-    .filter(({ since }) => since && isNewerThanInstalled(since))
-    .map(({ url }) => new URL(url).pathname)
-)
-for (const route of pages.keys()) {
-  const isNestedDoc =
-    route.lastIndexOf("/") > 0 && existsSync(join(PUBLIC_DIR, `${route}.md`))
-  if (isNestedDoc && !linked.has(route) && !unreleased.has(route))
-    report(route, "missing from the menu in MenuLinks.ts")
+const isListed = (slug, items) =>
+  items.some(
+    ({ pathname, pages = [] }) => pathname === slug || isListed(slug, pages)
+  )
+for (const { slug, status, pages: menu } of docs) {
+  if (
+    slug.lastIndexOf("/") > 0 &&
+    status !== "unreleased" &&
+    !isListed(slug, menu)
+  )
+    report(slug, "missing from its menu in MenuLinks.ts")
+}
+
+for (const { url, status, since, deprecated, replacement } of apis) {
+  const { pathname } = new URL(url)
+  const isNewer = Boolean(since && isNewerThanInstalled(since))
+  if (status === "unreleased" && !isNewer)
+    report(pathname, "is marked unreleased but the installed version has it")
+  if (status !== "unreleased" && isNewer)
+    report(
+      pathname,
+      `needs v${since}: mark it unreleased or upgrade react-hook-form`
+    )
+  if (replacement?.since && !deprecated.includes(`v${replacement.since}`))
+    report(pathname, `deprecation notice omits v${replacement.since}`)
+  const { raw } = docs.find(({ slug }) => slug === pathname).body
+  if (status !== "beta" && /\*\*BETA\*\*/.test(raw))
+    report(pathname, "says it is in beta but its status does not")
+  if (status !== "deprecated" && /title="Deprecated"/.test(raw))
+    report(pathname, "has a deprecation notice but its status does not")
 }
 
 function checkMarkdown(name, markdown) {
@@ -225,8 +241,17 @@ for (const [route, html] of pages) {
       report(route, `copied section "${id}" omits its minimum version`)
     if (api?.v8 && !section.includes(api.v8.summary))
       report(route, `copied section "${id}" omits its v8 change`)
-    if (api?.deprecated && !/deprecated/i.test(section))
-      report(route, `copied section "${id}" omits its deprecation`)
+    if (
+      api &&
+      api.status !== "stable" &&
+      !section.toLowerCase().includes(`status: ${api.status}`)
+    )
+      report(route, `copied section "${id}" omits its ${api.status} status`)
+    if (
+      api?.replacement?.since &&
+      !section.includes(`v${api.replacement.since}`)
+    )
+      report(route, `copied section "${id}" omits its replacement version`)
   })
 }
 

@@ -104,7 +104,7 @@ function NestedInput() {
   }
   ```
 
-- `useFormContext` couples a component to one form shape. For an input that you reuse in many forms, take `name` (and optionally `control`) as props and use [`useController`](/docs/usecontroller), or pass it a selection from [`useForm.select`](/docs/useform/select).
+- `useFormContext` couples a component to one form shape. For an input that you reuse in many forms, take `name` (and optionally `control`) as props and use [`useController`](/docs/usecontroller), or pass it a selection from [`useForm.select`](/docs/useform/select) (v7.95.0 or later).
 - Use the context only for the methods you need. For example, `const { register } = useFormContext()` in a leaf input. Read state with [`useFormState`](/docs/useformstate) and values with [`useWatch`](/docs/usewatch).
 
 ### Troubleshooting

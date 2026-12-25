@@ -58,6 +58,7 @@ export function getSection(markdown, index, url) {
     .toLowerCase()
     .startsWith(title.replace(/[^\w ]/g, "").toLowerCase())
   const version = markdown.match(/^Version: (.+)$/m)?.[1]
+  const status = markdown.match(/^Status: .+$/m)?.[0]
   const deprecated = markdown.match(
     /^> \*\*Warning: Deprecated\*\*\n(?:>\n)*> (.+)$/m
   )?.[1]
@@ -71,6 +72,7 @@ export function getSection(markdown, index, url) {
   return [
     isNamed ? start.text : `${marks}${title} — ${label}`,
     version && `Version: ${version}`,
+    status,
     since && `Available since: ${since}`,
     `Source: ${url}`,
     deprecated &&

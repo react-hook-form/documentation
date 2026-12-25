@@ -317,7 +317,51 @@ export function mdxToMarkdown(raw, slug) {
 
 const outputPath = (slug) => join(PUBLIC_DIR, `${slug}.md`)
 
-function renderPage(doc) {
+function getSince(doc) {
+  return doc.body.raw.match(/^## .*<Since version="([^"]+)"/m)?.[1]
+}
+
+function getDeprecation(doc, docs) {
+  if (doc.status !== "deprecated") return {}
+  const notice = doc.body.raw.match(
+    /<Admonition type="warning" title="Deprecated">\s*(.+)/
+  )?.[1]
+  if (!notice) throw new Error("Missing deprecation notice in " + doc.slug)
+  const [, name, slug] = notice.match(/\[`([^`]+)`\]\((\/docs\/[^)#]+)/) ?? []
+  const target = docs.find((item) => item.slug === slug)
+  if (slug && !target) throw new Error("Unknown replacement in " + doc.slug)
+  return {
+    deprecated: toPlainText(notice),
+    replacement: target && {
+      name,
+      status: target.status,
+      since: getSince(target),
+      url: `${SITE_URL}${slug}`,
+    },
+  }
+}
+
+function describeStatus(doc, docs) {
+  const since = getSince(doc)
+  const { replacement } = getDeprecation(doc, docs)
+  const requirement = (version) =>
+    version ? `requires v${version} or later` : ""
+  const details = replacement
+    ? [
+        `use ${replacement.name}`,
+        requirement(replacement.since),
+        replacement.status !== "stable" && `currently ${replacement.status}`,
+      ]
+    : [doc.status === "unreleased" && requirement(since)]
+  return [
+    `${doc.status[0].toUpperCase()}${doc.status.slice(1)}`,
+    details.filter(Boolean).join(", "),
+  ]
+    .filter(Boolean)
+    .join(" — ")
+}
+
+function renderPage(doc, docs) {
   const description = doc.metaDescription ?? doc.description
   const change = v8Changes[doc.slug]
   const version =
@@ -332,6 +376,9 @@ function renderPage(doc) {
     "",
     `Version: ${version}`,
     "",
+    ...(doc.status === "stable"
+      ? []
+      : [`Status: ${describeStatus(doc, docs)}`, ""]),
     `Source: ${SITE_URL}${doc.slug}`,
     ...(change
       ? [
@@ -351,7 +398,7 @@ function renderLlmsTxt(docs) {
       .filter((doc) => doc.sidebar === sidebar)
       .map(
         (doc) =>
-          `- [${doc.title}](${SITE_URL}${doc.slug}.md): ${doc.metaDescription ?? doc.description}`
+          `- [${doc.title}](${SITE_URL}${doc.slug}.md)${doc.status === "stable" ? "" : ` (${doc.status})`}: ${doc.metaDescription ?? doc.description}`
       )
     return items.length ? `## ${heading}\n\n${items.join("\n")}` : ""
   }).filter(Boolean)
@@ -365,7 +412,7 @@ function renderLlmsTxt(docs) {
 - Guides and learning paths: [Guides](${SITE_URL}/guides)
 - Schema resolvers (Zod, Yup, Valibot, etc.): [@hookform/resolvers](https://github.com/react-hook-form/resolvers)
 - [Troubleshooting](${SITE_URL}/troubleshooting.md): Find symptoms, error messages, causes and fixes across the API and integrations.
-- [API index](${SITE_URL}/api-index.json): Every API as JSON, with its type, minimum version, deprecation, v8 changes and page URLs.
+- [API index](${SITE_URL}/api-index.json): Every API as JSON, with its type, status, minimum version, replacement, v8 changes and page URLs.
 - Full documentation in a single file: [llms-full.txt](${SITE_URL}/llms-full.txt)
 
 Every page below is also available as HTML by dropping the \`.md\` suffix.
@@ -397,7 +444,7 @@ function getApiKind(name, parent) {
   return ["control", "formState"].includes(name) ? "property" : "method"
 }
 
-function apiEntry(doc) {
+function apiEntry(doc, docs) {
   const { raw } = doc.body
   const heading = raw.match(/^## .+$/m)?.[0]
   const name = heading?.match(/`(\w+):?`/)?.[1]
@@ -409,9 +456,6 @@ function apiEntry(doc) {
   const parent = doc.slug.match(/^\/docs\/useform\/(?!form$)/)
     ? "useForm"
     : undefined
-  const deprecated = raw.match(
-    /<Admonition type="warning" title="Deprecated">\s*(.+)/
-  )?.[1]
   const change = v8Changes[doc.slug]
 
   return {
@@ -423,8 +467,9 @@ function apiEntry(doc) {
     description: doc.metaDescription ?? doc.description,
     type: type && toPlainText(type),
     typeUrls,
-    since: heading.match(/<Since version="([^"]+)"/)?.[1],
-    deprecated: deprecated && toPlainText(deprecated),
+    status: doc.status,
+    since: getSince(doc),
+    ...getDeprecation(doc, docs),
     v8: change && {
       summary: change.summary,
       url: `${SITE_URL}/migrate-v7-to-v8#${change.anchor}`,
@@ -435,7 +480,9 @@ function apiEntry(doc) {
 }
 
 function writeApiIndex(docs) {
-  const apis = docs.filter((doc) => doc.sidebar === "apiLinks").map(apiEntry)
+  const apis = docs
+    .filter((doc) => doc.sidebar === "apiLinks")
+    .map((doc) => apiEntry(doc, docs))
   if (!apis.length) throw new Error("Missing API pages")
   writeFileSync(
     join(PUBLIC_DIR, "api-index.json"),
@@ -510,7 +557,7 @@ function main() {
   writeTroubleshooting(docs)
   writeApiIndex(docs)
   const pages = docs.map((doc) => {
-    const markdown = renderPage(doc)
+    const markdown = renderPage(doc, docs)
     const file = outputPath(doc.slug)
     mkdirSync(dirname(file), { recursive: true })
     writeFileSync(file, markdown)
