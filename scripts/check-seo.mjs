@@ -5,11 +5,16 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { dirname, join, relative, sep } from "node:path"
 import { fileURLToPath } from "node:url"
+import remarkGfm from "remark-gfm"
+import remarkParse from "remark-parse"
+import { unified } from "unified"
 import comparisons from "../src/data/comparisons.json" with { type: "json" }
 import {
   findHeadings,
   getSection,
+  keepLanguage,
 } from "../src/components/utils/markdownSections.mjs"
+import { cleanErrorQuery } from "../src/components/utils/errorQuery.mjs"
 import { isNewerThanInstalled } from "./library-version.mjs"
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..")
@@ -174,6 +179,33 @@ for (const { slug, status, pages: menu } of docs) {
     report(slug, "missing from its menu in MenuLinks.ts")
 }
 
+const wrapped = [
+  (text) => `TypeError: ${text}`,
+  (text) => `Uncaught TypeError: ${text}`,
+  (text) => `Uncaught (in promise) Error: ${text}`,
+  (text) => `Unhandled Runtime Error\n\nTypeError: ${text}`,
+  (text) => `Warning: ${text}`,
+  (text) => `TS2322: ${text}`,
+  (text) => `src/App.tsx:12:5 - error TS2322: ${text}`,
+  (text) => `./src/app/page.tsx:12:5\nType error: ${text}\n\n  10 | <A />`,
+  (text) => `src/App.tsx(12,5): error TS2345: ${text}`,
+  (text) => `${text}.ts(2322)`,
+  (text) => `TypeError: ${text} at onClick (App.tsx:12:5)`,
+  (text) =>
+    `TypeError: ${text}\n    at App (http://localhost:3000/src/App.tsx?t=1:12:5)\n    at renderWithHooks (react-dom.js:1:2)`,
+  (text) => `TypeError: ${text}\nApp@http://localhost:3000/App.tsx:12:5`,
+]
+for (const { title } of symptoms) {
+  if (cleanErrorQuery(title) !== title)
+    report("search", `changes the symptom "${title}"`)
+  for (const wrap of wrapped)
+    if (cleanErrorQuery(wrap(title)) !== title)
+      report(
+        "search",
+        `"${wrap(title)}" becomes "${cleanErrorQuery(wrap(title))}"`
+      )
+}
+
 const guideCards = guide.split(/^## /m)
 for (const { href, status = "stable" } of symptoms) {
   const doc = docs.find(({ slug }) => slug === href.split("#")[0])
@@ -230,7 +262,21 @@ function checkMarkdown(name, markdown) {
   }
 }
 
+const parser = unified().use(remarkParse).use(remarkGfm)
+function checkCode(name, markdown) {
+  const visit = (node) => {
+    if (node.type === "code") {
+      const opening = markdown.slice(node.position.start.offset)
+      if (!/^`{3,}/.test(opening) || /^\s*`{3,}/m.test(node.value))
+        report(name, `malformed code block at line ${node.position.start.line}`)
+    }
+    node.children?.forEach(visit)
+  }
+  visit(parser.parse(markdown))
+}
+
 checkMarkdown("/llms-full.txt", full)
+checkCode("/troubleshooting.md", guide)
 checkMarkdown("/troubleshooting.md", guide)
 
 for (const [route, html] of pages) {
@@ -241,6 +287,7 @@ for (const [route, html] of pages) {
     ...html.matchAll(/<h[2-4][^>]* id="([^"]+)" data-toc="([^"]*)"/g),
   ]
   const headings = findHeadings(markdown)
+  checkCode(`${route}.md`, markdown)
   if (labels.length !== headings.length) {
     report(
       route,
@@ -254,6 +301,21 @@ for (const [route, html] of pages) {
     const section = getSection(markdown, position, `#${id}`)
     const title = markdown.match(/^# (.+)$/m)[1]
     const api = apis.find(({ url }) => new URL(url).pathname === route)
+    for (const [language, other] of [
+      ["TS", "JS"],
+      ["JS", "TS"],
+    ]) {
+      const kept = keepLanguage(section, language)
+      if (
+        kept === section &&
+        /\*\*TS\*\*\n[^]*?\n[> ]*```\n[>\s]*\*\*JS\*\*/.test(section)
+      )
+        report(route, `section "${id}" cannot be split by language`)
+      if (kept !== section && !kept.includes(`**${language}**`))
+        report(route, `section "${id}" loses its ${language} example`)
+      if (keepLanguage(kept, other) !== kept)
+        report(route, `section "${id}" keeps both languages`)
+    }
     if (section.trimEnd().endsWith(`Source: #${id}`))
       report(route, `section "${id}" is empty`)
     if (!plainText(section.split("\n")[0]).startsWith(plainText(title)))

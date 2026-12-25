@@ -25,7 +25,7 @@ export const CodeSandBoxLink = ({
         </g>
       </svg>
     )}{" "}
-    {isExpo ? "Expo" : "CodeSandbox"}{" "}
+    {isExpo ? "Expo" : <span className={styles.sandboxName}>CodeSandbox</span>}{" "}
     {typeof isJS === "boolean" && (
       <sup
         style={{

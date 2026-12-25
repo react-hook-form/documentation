@@ -75,6 +75,7 @@ function transformInline(line, slug) {
   // A literal `|` would split a table cell, so only unescape outside tables.
   const isTableRow = line.trimStart().startsWith("|")
   const text = line
+    .replace(/^ {4,}(?=<\/?\w)/, "  ")
     // `## \</> \`register:\`` -> `## \`register:\``
     .replace(/\\<\/>\s*/g, "")
     // Custom heading ids: `### Props {#props}`
@@ -157,11 +158,13 @@ function renderCodeArea(source, examples) {
     )
   }
   const lines = []
-  for (const [key, url, lang] of [
-    ["rawData", "url", "jsx"],
-    ["tsRawData", "tsUrl", "tsx"],
+  const hasBoth = props.has("rawData") && props.has("tsRawData")
+  for (const [key, url, lang, label] of [
+    ["rawData", "url", "jsx", "JS"],
+    ["tsRawData", "tsUrl", "tsx", "TS"],
   ]) {
     if (!props.has(key)) continue
+    if (hasBoth) lines.push(`**${label}**`, "")
     const code = props.get(key)
     if (!code) throw new Error("Unresolved example: " + source)
     if (props.get(url))
@@ -178,6 +181,7 @@ export function mdxToMarkdown(raw, slug) {
   const out = []
   const examples = new Map()
   let fence = null
+  let fenceIndent = 0
   let tabLabels = null
   let tabIndex = 0
   let quoteDepth = 0
@@ -189,7 +193,7 @@ export function mdxToMarkdown(raw, slug) {
     const quote = "> ".repeat(quoteDepth)
 
     if (fence) {
-      out.push(quote + line)
+      out.push(quote + line.slice(Math.min(fenceIndent, line.search(/\S|$/))))
       if (line.trim() === fence) fence = null
       continue
     }
@@ -256,7 +260,8 @@ export function mdxToMarkdown(raw, slug) {
         const name = sandbox.includes("expo") ? "Expo Snack" : "CodeSandbox"
         out.push(`${quote}[Open in ${name}](${sandbox})`, quote.trimEnd())
       }
-      out.push(`${quote}${indent}${ticks}${lang}`)
+      fenceIndent = indent.length > 3 ? indent.length : 0
+      out.push(`${quote}${indent.slice(fenceIndent)}${ticks}${lang}`)
       fence = `${indent.trim()}${ticks}`
       continue
     }

@@ -5,6 +5,7 @@ import clsx from "clsx"
 import * as sidebar from "./Menu/MenuLinks"
 import comparisons from "../data/comparisons.json"
 import type { Pages } from "../types/types"
+import { cleanErrorQuery } from "./utils/errorQuery.mjs"
 import styles from "./CommandSearch.module.css"
 
 const OPEN_EVENT = "rhf:open-search"
@@ -384,7 +385,7 @@ export default function CommandSearch() {
   }, [router.events])
 
   useEffect(() => {
-    const q = query.trim()
+    const q = cleanErrorQuery(query)
     setFailed(false)
     setRemote([])
     if (!q) {
@@ -412,7 +413,7 @@ export default function CommandSearch() {
   }, [query])
 
   const results = useMemo(() => {
-    const q = query.trim()
+    const q = cleanErrorQuery(query)
     if (!q) return QUICK_LINKS
     return groupResults(dedupe([...searchLocal(q, symptoms ?? []), ...remote]))
   }, [query, remote, symptoms])
@@ -432,6 +433,19 @@ export default function CommandSearch() {
     if (!result) return
     setOpen(false)
     router.push(result.href)
+  }
+
+  const onInputPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    const text = e.clipboardData.getData("text")
+    if (!/[\r\n]/.test(text.trim())) return
+    e.preventDefault()
+    const { value, selectionStart, selectionEnd } = e.currentTarget
+    setQuery(
+      value.slice(0, selectionStart ?? value.length) +
+        cleanErrorQuery(text) +
+        value.slice(selectionEnd ?? value.length)
+    )
+    setSelected("")
   }
 
   const onInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -499,6 +513,7 @@ export default function CommandSearch() {
                     setQuery(e.target.value)
                     setSelected("")
                   }}
+                  onPaste={onInputPaste}
                   onKeyDown={onInputKeyDown}
                   placeholder="Search APIs, guides, errors…"
                   spellCheck={false}
