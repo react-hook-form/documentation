@@ -238,6 +238,19 @@ for (const secret of [
   "example-token-1234567890",
   "Bearer abc123def456",
   'password: "hunter two"',
+  "password=exampleonly",
+  "password: exampleonly",
+  "Bearer exampleonly",
+  "token: exampleonly",
+  "access_token=exampleonly",
+  "accessToken: exampleonly",
+  "DB_PASSWORD=exampleonly",
+  "x-api-key: exampleonly",
+  "client_secret='example only'",
+  '"password":"exampleonly"',
+  "Authorization: Basic exampleonly",
+  "Authorization: Bearer exampleonly",
+  "Basic dXNlcjpwYXNz=",
   "4242 4242 4242 4242",
   "192.168.10.24",
   "3f2504e0-4f89-41d3-9a0c-0305e82c3301",
@@ -246,6 +259,18 @@ for (const secret of [
   if (query !== "setValue failed for in form")
     report("search", `sends private data in "${query}"`)
 }
+if (removePrivateData("failed Cookie: a=one; b=two") !== "failed")
+  report("search", "sends cookies")
+for (const text of [
+  "basic validation",
+  "password: string",
+  "confirm password must match",
+  "Unexpected token < in JSON",
+  "Property 'password' does not exist on type 'FormValues'",
+  "Type '{ password: string; }' is not assignable to type 'FieldValues'",
+])
+  if (removePrivateData(text) !== text)
+    report("search", `"${text}" becomes "${removePrivateData(text)}"`)
 for (const api of apis)
   if (removePrivateData(api.name) !== api.name)
     report("search", `removes the API name ${api.name} as private data`)
