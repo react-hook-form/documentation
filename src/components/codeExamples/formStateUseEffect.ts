@@ -1,4 +1,5 @@
-export default `import { useForm } from "react-hook-form";
+export default `import { useEffect } from "react";
+import { useForm } from "react-hook-form";
 
 export default function App () {
   const {
@@ -9,7 +10,7 @@ export default function App () {
 
   const onSubmit = (data) => console.log(data);
 
-  React.useEffect(() => {
+  useEffect(() => {
     console.log("touchedFields", formState.touchedFields);
   },[formState]); // use entire formState object as optional array arg in useEffect, not individual properties of it
 

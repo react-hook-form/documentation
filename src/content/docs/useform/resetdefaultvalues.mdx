@@ -37,6 +37,7 @@ Update `defaultValues` and recompute `dirtyFields`/`isDirty` against the new bas
 
 ```tsx copy
 import { useForm } from "react-hook-form"
+import { saveToServer } from "./api"
 
 interface FormValues {
   firstName: string
@@ -74,6 +75,7 @@ export default function App() {
 
 ```javascript copy
 import { useForm } from "react-hook-form"
+import { saveToServer } from "./api"
 
 export default function App() {
   const {

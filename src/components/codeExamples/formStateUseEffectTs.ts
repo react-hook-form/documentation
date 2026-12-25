@@ -1,4 +1,5 @@
-export default `import { useForm } from "react-hook-form";
+export default `import { useEffect } from "react";
+import { useForm } from "react-hook-form";
 type FormInputs = {
   test: string
 }
@@ -10,7 +11,7 @@ export default function App() {
   } = useForm<FormInputs>();
   const onSubmit = (data: FormInputs) => console.log(data);
   
-  React.useEffect(() => {
+  useEffect(() => {
     console.log("touchedFields", formState.touchedFields);
   }, [formState]);
   

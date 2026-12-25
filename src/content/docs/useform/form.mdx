@@ -203,7 +203,7 @@ type FormValues = {
   email: string
 }
 
-function App() {
+function App({ token }: { token: string }) {
   const {
     control,
     register,
@@ -323,7 +323,9 @@ function App() {
 **React Native**
 
 ```javascript copy
+import { Button, Text, View } from "react-native"
 import { useForm, Form } from "react-hook-form"
+
 function App() {
   const {
     control,
@@ -339,7 +341,7 @@ function App() {
           {isSubmitSuccessful && <Text>Form submit successful.</Text>}
 
           {errors?.root?.server && <Text>Form submit failed.</Text>}
-          <Button onPress={() => submit()} />
+          <Button title="Submit" onPress={() => submit()} />
         </View>
       )}
     />
@@ -431,6 +433,7 @@ For file uploads, leave `Content-Type` unset (and leave `encType` unset or use `
 If the field should be left out instead, turn `null` into `undefined` in your resolver:
 
 ```tsx
+import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
 

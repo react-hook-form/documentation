@@ -271,7 +271,10 @@ Maps over array fields with `useFieldArray` integration. This method requires th
 
 ```tsx copy
 import { Controller } from "react-hook-form"
+import type { Lens } from "@hookform/lenses"
 import { useFieldArray } from "@hookform/lenses/rhf"
+
+type Contact = { name: string; email: string }
 
 function ContactsList({ lens }: { lens: Lens<Contact[]> }) {
   const { fields, append, remove } = useFieldArray(lens.interop())
@@ -364,6 +367,7 @@ The `interop` method's return value can be passed directly to the `useController
 
 ```tsx
 import { useController } from "react-hook-form"
+import type { Lens } from "@hookform/lenses"
 
 function ControlledInput({ lens }: { lens: Lens<string> }) {
   const { field, fieldState } = useController(lens.interop())
@@ -585,6 +589,7 @@ Import the enhanced `useFieldArray` from `@hookform/lenses/rhf` for seamless arr
 
 ```tsx copy
 import { Controller } from "react-hook-form"
+import type { Lens } from "@hookform/lenses"
 import { useFieldArray } from "@hookform/lenses/rhf"
 
 function DynamicForm({
@@ -876,13 +881,13 @@ export {}
 Create a `MyLensCore.ts` file with the actual runtime implementation:
 
 ```typescript
-import { useWatch, type FieldValues } from "react-hook-form"
+import { useWatch, type FieldValues, type Path } from "react-hook-form"
 import { LensCore } from "@hookform/lenses"
 
 export class MyLensCore<T extends FieldValues> extends LensCore<T> {
   // Calls a hook, so only call it during render
   public useValue() {
-    return useWatch({ control: this.control, name: this.path })
+    return useWatch({ control: this.control, name: this.path as Path<T> })
   }
 }
 ```
@@ -978,10 +983,25 @@ The standard React Hook Form hook expects `{ control, name }`, while the lenses 
 Import the enhanced hook from `@hookform/lenses/rhf`:
 
 ```tsx
+import { useController } from "react-hook-form"
+import type { Lens } from "@hookform/lenses"
 import { useFieldArray } from "@hookform/lenses/rhf"
 
-const itemsLens = lens.focus("items")
-const fieldArray = useFieldArray(itemsLens.interop())
+type Item = { name: string }
+
+function Items({ lens }: { lens: Lens<{ items: Item[] }> }) {
+  const itemsLens = lens.focus("items")
+  const { fields } = useFieldArray(itemsLens.interop())
+
+  return itemsLens.map(fields, (field, itemLens) => (
+    <ItemInput key={field.id} lens={itemLens} />
+  ))
+}
+
+function ItemInput({ lens }: { lens: Lens<Item> }) {
+  const { field } = useController(lens.focus("name").interop())
+  return <input {...field} />
+}
 ```
 
 Render its `fields` with `itemsLens.map`, and keep the generated field identifier as the React key.

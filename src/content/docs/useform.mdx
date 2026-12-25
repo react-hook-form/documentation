@@ -296,6 +296,7 @@ By default, an input value will be retained when an input is removed. However, y
 
     ```javascript
     import { useState } from "react"
+    import { useForm, useWatch } from "react-hook-form"
 
     const NotWork = ({ register }) => {
       const [show, setShow] = useState(false)
@@ -578,9 +579,15 @@ const App = () => {
 ```tsx copy sandbox="https://codesandbox.io/s/react-hook-form-ajvresolver-vr3imc"
 import { useForm } from "react-hook-form"
 import { ajvResolver } from "@hookform/resolvers/ajv"
+import type { JSONSchemaType } from "ajv"
+
+type FormValues = {
+  username: string
+  password: string
+}
 
 // must use `minLength: 1` to implement required field
-const schema = {
+const schema: JSONSchemaType<FormValues> = {
   type: "object",
   properties: {
     username: {
@@ -603,7 +610,7 @@ const App = () => {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm({
+  } = useForm<FormValues>({
     resolver: ajvResolver(schema),
   })
 

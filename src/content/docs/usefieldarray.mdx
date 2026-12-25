@@ -383,7 +383,7 @@ const Edit = ({ update, index, value, control }) => {
 ```
 
 ```javascript sandbox="https://codesandbox.io/s/usefieldarray-conditional-2wi6f"
-import { useForm, useWatch, useFieldArray, Control } from "react-hook-form"
+import { useForm, useWatch, useFieldArray } from "react-hook-form"
 
 const ConditionField = ({ control, index, register }) => {
   const output = useWatch({
@@ -395,10 +395,10 @@ const ConditionField = ({ control, index, register }) => {
   return (
     <>
       {output[index]?.name === "bill" && (
-        <input {...register(`data[${index}].conditional`)} />
+        <input {...register(`data.${index}.conditional`)} />
       )}
       <input
-        {...register(`data[${index}].easyConditional`)}
+        {...register(`data.${index}.easyConditional`)}
         style={{ display: output[index]?.name === "bill" ? "block" : "none" }}
       />
     </>
@@ -423,7 +423,7 @@ const UseFieldArrayUnregister = () => {
     <form onSubmit={handleSubmit(onSubmit)}>
       {fields.map((data, index) => (
         <>
-          <input {...register(`data[${index}].name`)} />
+          <input {...register(`data.${index}.name`)} />
           <ConditionField control={control} register={register} index={index} />
         </>
       ))}

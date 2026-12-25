@@ -341,18 +341,27 @@ const App = () => {
 **Server Error**
 
 ```javascript copy
-import { useForm } from "react-hook-form";
+import { useForm } from "react-hook-form"
 
 const App = () => {
-  const { register, handleSubmit, setError, formState: { errors } } = useForm({
-    criteriaMode: 'all',
-  });
-  const onSubmit = async () => {
-    const response = await fetch(...)
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm({
+    criteriaMode: "all",
+  })
+  const onSubmit = async (data) => {
+    const response = await fetch("/api/profile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    })
     if (response.status >= 400) {
-        setError('root.serverError', {
-          type: String(response.status),
-        })
+      setError("root.serverError", {
+        type: String(response.status),
+      })
     }
   }
 
@@ -361,12 +370,14 @@ const App = () => {
       <label>Last Name</label>
       <input {...register("lastName")} />
 
-      {errors.root?.serverError?.type === "400" && <p>server response message</p>}
+      {errors.root?.serverError?.type === "400" && (
+        <p>server response message</p>
+      )}
 
       <button>submit</button>
     </form>
-  );
-};
+  )
+}
 ```
 
 ### Video

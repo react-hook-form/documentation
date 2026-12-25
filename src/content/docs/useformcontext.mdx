@@ -93,6 +93,7 @@ function NestedInput() {
 
   ```tsx
   import { render } from "@testing-library/react"
+  import { FormProvider, useForm } from "react-hook-form"
 
   function renderWithForm(ui: React.ReactElement, defaultValues = {}) {
     function Wrapper({ children }: { children: React.ReactNode }) {

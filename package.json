@@ -58,6 +58,7 @@
     "dev": "contentlayer2 build && pnpm run markdown && pnpm run --parallel \"/^dev:/\"",
     "dev:content": "contentlayer2 dev",
     "dev:next": "next dev",
+    "examples:check": "node scripts/check-examples.mjs",
     "format": "prettier . --check",
     "format:fix": "prettier . --write",
     "lint": "eslint src",
