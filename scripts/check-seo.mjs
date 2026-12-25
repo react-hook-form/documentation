@@ -8,13 +8,19 @@ import { fileURLToPath } from "node:url"
 import remarkGfm from "remark-gfm"
 import remarkParse from "remark-parse"
 import { unified } from "unified"
-import { contentSecurityPolicy, directives } from "../contentSecurityPolicy.mjs"
+import {
+  contentSecurityPolicy,
+  directives,
+  reportingEndpoints,
+  reportPath,
+} from "../contentSecurityPolicy.mjs"
 import comparisons from "../src/data/comparisons.json" with { type: "json" }
 import {
   findHeadings,
   getSection,
   keepLanguage,
 } from "../src/components/utils/markdownSections.mjs"
+import { readCspReports } from "../src/components/utils/cspReports.mjs"
 import { cleanErrorQuery } from "../src/components/utils/errorQuery.mjs"
 import {
   getSitePath,
@@ -146,17 +152,81 @@ for (const [route, html] of pages) {
   }
 }
 
-const { headers: headerRules } = JSON.parse(
+const { headers: headerRules, rewrites } = JSON.parse(
   readFileSync(join(ROOT, ".next/routes-manifest.json"), "utf8")
 )
-const sentPolicy = headerRules
-  .flatMap(({ headers }) => headers)
-  .find(({ key }) => key === "Content-Security-Policy-Report-Only")?.value
-if (sentPolicy !== contentSecurityPolicy)
-  report(
-    "headers",
-    "the build does not send the policy in contentSecurityPolicy.mjs"
-  )
+const sentHeaders = headerRules.flatMap(({ headers }) => headers)
+for (const [name, expected] of [
+  ["Content-Security-Policy-Report-Only", contentSecurityPolicy],
+  ["Reporting-Endpoints", reportingEndpoints],
+]) {
+  if (sentHeaders.find(({ key }) => key === name)?.value !== expected)
+    report("headers", `${name} does not match contentSecurityPolicy.mjs`)
+}
+const reportRoute = Object.values(rewrites)
+  .flat()
+  .find(({ source }) => source === reportPath)?.destination
+const pagesManifest = JSON.parse(
+  readFileSync(join(ROOT, ".next/server/pages-manifest.json"), "utf8")
+)
+if (!pagesManifest[reportRoute])
+  report("headers", `${reportPath} does not reach an API route`)
+
+const violation = {
+  page: "/docs/useform",
+  directive: "script-src-elem",
+  blocked: "https://evil.example",
+  source: "/docs/useform",
+  line: 3,
+}
+const reportsApi = (body) =>
+  JSON.stringify([
+    {
+      type: "csp-violation",
+      body: {
+        documentURL: "https://site.test/docs/useform?q=private#section",
+        effectiveDirective: "script-src-elem",
+        blockedURL: "https://evil.example/x.js?token=private",
+        sourceFile: "https://site.test/docs/useform?q=private",
+        lineNumber: 3,
+        ...body,
+      },
+    },
+  ])
+const reportUri = JSON.stringify({
+  "csp-report": {
+    "document-uri": "https://site.test/docs/useform?q=private",
+    "effective-directive": "script-src-elem",
+    "blocked-uri": "https://evil.example/x.js?token=private",
+    "source-file": "https://site.test/docs/useform",
+    "line-number": 3,
+  },
+})
+for (const [name, body, expected] of [
+  ["Reporting API", reportsApi({}), [violation]],
+  ["report-uri", reportUri, [violation]],
+  [
+    "inline",
+    reportsApi({ blockedURL: "inline" }),
+    [{ ...violation, blocked: "inline" }],
+  ],
+  ["other site", reportsApi({ documentURL: "https://other.test/" }), []],
+  ["extension", reportsApi({ sourceFile: "chrome-extension://abc/x.js" }), []],
+  ["malformed", "{", []],
+  ["empty", "null", []],
+  ["wrong types", '[null,{"type":"csp-violation","body":1}]', []],
+]) {
+  const actual = readCspReports(body, "site.test")
+  if (JSON.stringify(actual) !== JSON.stringify(expected))
+    report("csp reports", `${name} gives ${JSON.stringify(actual)}`)
+}
+if (
+  readCspReports(
+    JSON.stringify(Array(50).fill(JSON.parse(reportsApi({}))[0])),
+    "site.test"
+  ).length !== 10
+)
+  report("csp reports", "a request can log more than 10 violations")
 
 const guide = readFileSync(join(PUBLIC_DIR, "troubleshooting.md"), "utf8")
 const full = readFileSync(join(PUBLIC_DIR, "llms-full.txt"), "utf8")
