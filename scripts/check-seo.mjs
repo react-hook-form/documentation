@@ -210,6 +210,8 @@ for (const { title } of symptoms) {
 for (const stack of [
   "at onClick (/Users/me/app/src/App.tsx:12:5)",
   "    at onClick (/Users/me/app/src/App.tsx:12:5)\n    at div\n    at Object.<anonymous> (C:\\app\\a.js:1:2)",
+  "at App\n    at MyForm\n    at div",
+  "    in MyForm (created by App)\n    in App",
   "onClick@http://localhost:3000/App.tsx:12:5\nforEach@[native code]",
   "/Users/me/app/src/App.tsx:12:5",
 ]) {
@@ -217,8 +219,9 @@ for (const stack of [
     if (cleanErrorQuery(text))
       report("search", `sends the stack "${cleanErrorQuery(text)}"`)
 }
-if (!cleanErrorQuery("at least one checkbox"))
-  report("search", "treats plain text as a stack")
+for (const text of ["at least one checkbox", "in a nested field array"])
+  if (cleanErrorQuery(text) !== text)
+    report("search", `treats "${text}" as a stack`)
 
 for (const [code, expected] of [
   ["const { reset } = useForm({ defaultValues })", true],

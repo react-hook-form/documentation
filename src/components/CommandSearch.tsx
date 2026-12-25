@@ -303,6 +303,7 @@ export default function CommandSearch() {
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState(false)
   const [selected, setSelected] = useState("")
+  const [isStackOnly, setIsStackOnly] = useState(false)
   const [isMac, setIsMac] = useState(true)
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
@@ -355,6 +356,7 @@ export default function CommandSearch() {
   useEffect(() => {
     if (!open) return
     setQuery("")
+    setIsStackOnly(false)
     setRemote([])
     setSelected("")
     document.body.style.overflow = "hidden"
@@ -437,12 +439,15 @@ export default function CommandSearch() {
 
   const onInputPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
     const text = e.clipboardData.getData("text")
-    if (!/[\r\n]/.test(text.trim())) return
+    const message = cleanErrorQuery(text)
+    if (message && !/[\r\n]/.test(text.trim())) return
     e.preventDefault()
+    setIsStackOnly(!message)
+    if (!message) return
     const { value, selectionStart, selectionEnd } = e.currentTarget
     setQuery(
       value.slice(0, selectionStart ?? value.length) +
-        (cleanErrorQuery(text) || text.trim().replace(/\s+/g, " ")) +
+        message +
         value.slice(selectionEnd ?? value.length)
     )
     setSelected("")
@@ -511,6 +516,7 @@ export default function CommandSearch() {
                   value={query}
                   onChange={(e) => {
                     setQuery(e.target.value)
+                    setIsStackOnly(false)
                     setSelected("")
                   }}
                   onPaste={onInputPaste}
@@ -528,7 +534,7 @@ export default function CommandSearch() {
               </div>
 
               <p className={styles.notice} role="status">
-                {query.trim() && !cleanErrorQuery(query)
+                {isStackOnly || (query.trim() && !cleanErrorQuery(query))
                   ? "Add the error message to search. A stack trace alone can’t be matched."
                   : failed &&
                     "Full search is unavailable right now. Showing local matches only."}

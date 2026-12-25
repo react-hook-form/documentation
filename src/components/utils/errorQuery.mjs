@@ -16,7 +16,9 @@ const SUFFIXES = [
 ]
 const STACK_LINE =
   /^(?:at\s.*(?::\d+\b|<anonymous>|\(native\)).*|\S*@(?:\S+:\d+:\d+|\[native code\])(?:\s.*)?)$/
-const COMPONENT_LINE = /^at\s+\S/
+const COMPONENT_LINE = /^(?:at\s+\S|in\s+\S+(?:\s+\(.*\))?$)/
+const JOINED_COMPONENTS =
+  /^(?:at\s+\S+(?:\s+\([^)]*\))?(?:\s+at\s+\S+(?:\s+\([^)]*\))?)+|in\s+\S+(?:\s+\([^)]*\))?(?:\s+in\s+\S+(?:\s+\([^)]*\))?)+)$/
 const ERROR_LINE = /(?:\b\w*Error(?: \[\w+\])?:|\bTS\d{4,5}\b|^Warning:)/i
 
 /**
@@ -46,6 +48,7 @@ export function cleanErrorQuery(query) {
       (line, _, { length }) =>
         line &&
         !STACK_LINE.test(line) &&
+        !JOINED_COMPONENTS.test(line) &&
         !(length > 1 && COMPONENT_LINE.test(line))
     )
     .map((line) => ({ isError: ERROR_LINE.test(line), text: cleanLine(line) }))
