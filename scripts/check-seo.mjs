@@ -10,6 +10,7 @@ import {
   findHeadings,
   getSection,
 } from "../src/components/utils/markdownSections.mjs"
+import { isNewerThanInstalled } from "./library-version.mjs"
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..")
 const PAGES_DIR = join(ROOT, ".next/server/pages")
@@ -143,6 +144,39 @@ const plainText = (text) =>
     .replace(/[^\p{L}\p{N}]/gu, "")
     .toLowerCase()
 
+const { apis } = JSON.parse(
+  readFileSync(join(PUBLIC_DIR, "api-index.json"), "utf8")
+)
+for (const { name, url, markdownUrl, typeUrls, v8 } of apis) {
+  if (!hasPublicTarget(new URL(markdownUrl).pathname))
+    report("/api-index.json", `${name} has no Markdown page`)
+  for (const link of [url, ...typeUrls, v8?.url].filter(Boolean)) {
+    const { pathname, hash } = new URL(link)
+    const html = pages.get(pathname)
+    if (!html || (hash && !html.includes(`id="${hash.slice(1)}"`)))
+      report("/api-index.json", `${name} has a broken link ${link}`)
+  }
+}
+
+const menu = readFileSync(
+  join(ROOT, "src/components/Menu/MenuLinks.ts"),
+  "utf8"
+)
+const linked = new Set(
+  [...menu.matchAll(/pathname:\s*"([^"#]+)/g)].map(([, pathname]) => pathname)
+)
+const unreleased = new Set(
+  apis
+    .filter(({ since }) => since && isNewerThanInstalled(since))
+    .map(({ url }) => new URL(url).pathname)
+)
+for (const route of pages.keys()) {
+  const isNestedDoc =
+    route.lastIndexOf("/") > 0 && existsSync(join(PUBLIC_DIR, `${route}.md`))
+  if (isNestedDoc && !linked.has(route) && !unreleased.has(route))
+    report(route, "missing from the menu in MenuLinks.ts")
+}
+
 function checkMarkdown(name, markdown) {
   let fence = ""
   for (const line of markdown.split("\n")) {
@@ -180,11 +214,19 @@ for (const [route, html] of pages) {
   labels.forEach(([, id, label], position) => {
     if (!plainText(headings[position].text).includes(plainText(label)))
       report(route, `section "${id}" does not match its Markdown heading`)
-    if (
-      getSection(markdown, position, "").length <
-      headings[position].text.length + 20
-    )
+    const section = getSection(markdown, position, `#${id}`)
+    const title = markdown.match(/^# (.+)$/m)[1]
+    const api = apis.find(({ url }) => new URL(url).pathname === route)
+    if (section.trimEnd().endsWith(`Source: #${id}`))
       report(route, `section "${id}" is empty`)
+    if (!plainText(section.split("\n")[0]).startsWith(plainText(title)))
+      report(route, `copied section "${id}" does not name its page`)
+    if (api?.since && !section.includes("Available since: v"))
+      report(route, `copied section "${id}" omits its minimum version`)
+    if (api?.v8 && !section.includes(api.v8.summary))
+      report(route, `copied section "${id}" omits its v8 change`)
+    if (api?.deprecated && !/deprecated/i.test(section))
+      report(route, `copied section "${id}" omits its deprecation`)
   })
 }
 

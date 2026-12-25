@@ -365,6 +365,7 @@ function renderLlmsTxt(docs) {
 - Guides and learning paths: [Guides](${SITE_URL}/guides)
 - Schema resolvers (Zod, Yup, Valibot, etc.): [@hookform/resolvers](https://github.com/react-hook-form/resolvers)
 - [Troubleshooting](${SITE_URL}/troubleshooting.md): Find symptoms, error messages, causes and fixes across the API and integrations.
+- [API index](${SITE_URL}/api-index.json): Every API as JSON, with its type, minimum version, deprecation, v8 changes and page URLs.
 - Full documentation in a single file: [llms-full.txt](${SITE_URL}/llms-full.txt)
 
 Every page below is also available as HTML by dropping the \`.md\` suffix.
@@ -381,6 +382,66 @@ ${sections.join("\n\n")}
 - [Form Builder](${SITE_URL}/form-builder): Generate form code with validation.
 - [Community Integrations](${SITE_URL}/resources/3rd-party-bindings): Community bindings for UI libraries.
 `
+}
+
+const toPlainText = (source) =>
+  source
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/[`\\]/g, "")
+    .trim()
+
+function getApiKind(name, parent) {
+  if (/^use[A-Z]/.test(name)) return "hook"
+  if (/^[A-Z]/.test(name)) return "component"
+  if (!parent) return "function"
+  return ["control", "formState"].includes(name) ? "property" : "method"
+}
+
+function apiEntry(doc) {
+  const { raw } = doc.body
+  const heading = raw.match(/^## .+$/m)?.[0]
+  const name = heading?.match(/`(\w+):?`/)?.[1]
+  if (!name) throw new Error("Missing API heading in " + doc.slug)
+  const type = heading.match(/<TypeText>(.*?)<\/TypeText>/)?.[1]
+  const typeUrls = [...(type ?? "").matchAll(/\]\((\/ts#\w+)\)/g)].map(
+    ([, href]) => absolute(href)
+  )
+  const parent = doc.slug.match(/^\/docs\/useform\/(?!form$)/)
+    ? "useForm"
+    : undefined
+  const deprecated = raw.match(
+    /<Admonition type="warning" title="Deprecated">\s*(.+)/
+  )?.[1]
+  const change = v8Changes[doc.slug]
+
+  return {
+    name,
+    kind: getApiKind(name, parent),
+    parent,
+    package:
+      doc.slug === "/docs/uselens" ? "@hookform/lenses" : "react-hook-form",
+    description: doc.metaDescription ?? doc.description,
+    type: type && toPlainText(type),
+    typeUrls,
+    since: heading.match(/<Since version="([^"]+)"/)?.[1],
+    deprecated: deprecated && toPlainText(deprecated),
+    v8: change && {
+      summary: change.summary,
+      url: `${SITE_URL}/migrate-v7-to-v8#${change.anchor}`,
+    },
+    url: `${SITE_URL}${doc.slug}`,
+    markdownUrl: `${SITE_URL}${doc.slug}.md`,
+  }
+}
+
+function writeApiIndex(docs) {
+  const apis = docs.filter((doc) => doc.sidebar === "apiLinks").map(apiEntry)
+  if (!apis.length) throw new Error("Missing API pages")
+  writeFileSync(
+    join(PUBLIC_DIR, "api-index.json"),
+    JSON.stringify({ library: "react-hook-form", major: 7, apis }, null, 2) +
+      "\n"
+  )
 }
 
 function sortDocs(docs) {
@@ -447,6 +508,7 @@ function writeTroubleshooting(docs) {
 function main() {
   const docs = sortDocs(JSON.parse(readFileSync(INDEX, "utf8")))
   writeTroubleshooting(docs)
+  writeApiIndex(docs)
   const pages = docs.map((doc) => {
     const markdown = renderPage(doc)
     const file = outputPath(doc.slug)
