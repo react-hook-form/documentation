@@ -15,6 +15,7 @@ import {
   keepLanguage,
 } from "../src/components/utils/markdownSections.mjs"
 import { cleanErrorQuery } from "../src/components/utils/errorQuery.mjs"
+import { isPlainJavaScript } from "./code-language.mjs"
 import { isNewerThanInstalled } from "./library-version.mjs"
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..")
@@ -206,6 +207,30 @@ for (const { title } of symptoms) {
       )
 }
 
+for (const stack of [
+  "at onClick (/Users/me/app/src/App.tsx:12:5)",
+  "    at onClick (/Users/me/app/src/App.tsx:12:5)\n    at div\n    at Object.<anonymous> (C:\\app\\a.js:1:2)",
+  "onClick@http://localhost:3000/App.tsx:12:5\nforEach@[native code]",
+  "/Users/me/app/src/App.tsx:12:5",
+]) {
+  for (const text of [stack, stack.trim().replace(/\s+/g, " ")])
+    if (cleanErrorQuery(text))
+      report("search", `sends the stack "${cleanErrorQuery(text)}"`)
+}
+if (!cleanErrorQuery("at least one checkbox"))
+  report("search", "treats plain text as a stack")
+
+for (const [code, expected] of [
+  ["const { reset } = useForm({ defaultValues })", true],
+  ["const { reset } = useForm<FormValues>({ defaultValues })", false],
+  ["const options = [] as Option[]", false],
+  ["const save = (data: FormValues) => send(data)", false],
+  ['import type { Control } from "react-hook-form"', false],
+  ["type FormValues = { email: string }", false],
+])
+  if (isPlainJavaScript(code) !== expected)
+    report("code language", `misreads "${code}"`)
+
 const guideCards = guide.split(/^## /m)
 for (const { href, status = "stable" } of symptoms) {
   const doc = docs.find(({ slug }) => slug === href.split("#")[0])
@@ -344,6 +369,12 @@ for (const [route, html] of pages) {
         report(route, `section "${id}" cannot be split by language`)
       if (kept !== section && !kept.includes(`**${language}**`))
         report(route, `section "${id}" loses its ${language} example`)
+      if (
+        language === "JS" &&
+        kept !== section &&
+        /^[>\s]*`{3,}(?:tsx?|typescript)$/m.test(kept)
+      )
+        report(route, `section "${id}" keeps TypeScript in its JS copy`)
       if (keepLanguage(kept, other) !== kept)
         report(route, `section "${id}" keeps both languages`)
     }

@@ -12,6 +12,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
+import { isPlainJavaScript } from "./code-language.mjs"
 import comparisons from "../src/data/comparisons.json" with { type: "json" }
 import v8Changes from "../src/data/v8Changes.json" with { type: "json" }
 
@@ -252,16 +253,28 @@ export function mdxToMarkdown(raw, slug) {
     const fenceOpen = line.match(/^(\s*)(`{3,})(\w*)(.*)$/)
     if (fenceOpen) {
       const [, indent, ticks, lang, meta] = fenceOpen
-      if (tabLabels?.[tabIndex]) {
-        out.push(`${quote}**${tabLabels[tabIndex++]}**`, quote.trimEnd())
+      const label = tabLabels?.[tabIndex]
+      if (label) {
+        out.push(`${quote}**${label}**`, quote.trimEnd())
+        tabIndex++
       }
+      const close = lines.findIndex(
+        (text, position) =>
+          position > i && text.trim() === `${indent.trim()}${ticks}`
+      )
+      const language =
+        label !== "TS" &&
+        /^(?:tsx?|typescript)$/.test(lang) &&
+        isPlainJavaScript(lines.slice(i + 1, close).join("\n"))
+          ? "jsx"
+          : lang
       const sandbox = meta.match(/sandbox="([^"]+)"/)?.[1]
       if (sandbox) {
         const name = sandbox.includes("expo") ? "Expo Snack" : "CodeSandbox"
         out.push(`${quote}[Open in ${name}](${sandbox})`, quote.trimEnd())
       }
       fenceIndent = indent.length > 3 ? indent.length : 0
-      out.push(`${quote}${indent.slice(fenceIndent)}${ticks}${lang}`)
+      out.push(`${quote}${indent.slice(fenceIndent)}${ticks}${language}`)
       fence = `${indent.trim()}${ticks}`
       continue
     }

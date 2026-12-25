@@ -442,7 +442,7 @@ export default function CommandSearch() {
     const { value, selectionStart, selectionEnd } = e.currentTarget
     setQuery(
       value.slice(0, selectionStart ?? value.length) +
-        cleanErrorQuery(text) +
+        (cleanErrorQuery(text) || text.trim().replace(/\s+/g, " ")) +
         value.slice(selectionEnd ?? value.length)
     )
     setSelected("")
@@ -528,8 +528,10 @@ export default function CommandSearch() {
               </div>
 
               <p className={styles.notice} role="status">
-                {failed &&
-                  "Full search is unavailable right now. Showing local matches only."}
+                {query.trim() && !cleanErrorQuery(query)
+                  ? "Add the error message to search. A stack trace alone can’t be matched."
+                  : failed &&
+                    "Full search is unavailable right now. Showing local matches only."}
               </p>
 
               <ul

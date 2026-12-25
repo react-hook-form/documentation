@@ -14,6 +14,7 @@ import styles from "./SectionMenu.module.css"
 
 const OPEN_EVENT = "rhf:open-section-menu"
 const EDGE = 12
+const GAP = 6
 const LANGUAGES = ["TS", "JS"] as const
 
 type Target = { id: string; trigger: HTMLElement }
@@ -28,13 +29,12 @@ function place(menu: HTMLElement, trigger: HTMLElement) {
   const { offsetWidth: width, offsetHeight: height } = menu
   const viewport = document.documentElement.clientWidth
   const left = Math.min(anchor.right - width, viewport - width - EDGE)
-  const fitsBelow = anchor.bottom + height + EDGE <= window.innerHeight
+  const lowest = window.innerHeight - height - EDGE
+  const above = anchor.top - height - GAP
   const top =
-    fitsBelow || anchor.top < height + EDGE
-      ? anchor.bottom + 6
-      : anchor.top - height - 6
+    anchor.bottom + GAP > lowest && above >= EDGE ? above : anchor.bottom + GAP
   menu.style.left = `${Math.max(left, EDGE) + window.scrollX}px`
-  menu.style.top = `${top + window.scrollY}px`
+  menu.style.top = `${Math.max(Math.min(top, lowest), EDGE) + window.scrollY}px`
 }
 
 export default function SectionMenu({ slug }: { slug: string }) {
@@ -46,7 +46,7 @@ export default function SectionMenu({ slug }: { slug: string }) {
 
   useEffect(() => {
     let request = 0
-    let openTrigger: Element | null = null
+    let openTrigger: HTMLElement | null = null
     let dismissedBy: Element | null = null
 
     const onPointerDown = ({ target }: PointerEvent) => {
@@ -90,11 +90,19 @@ export default function SectionMenu({ slug }: { slug: string }) {
       )
     }
 
+    const onResize = () => {
+      const menu = menuRef.current
+      if (openTrigger && menu?.matches(":popover-open"))
+        place(menu, openTrigger)
+    }
+
     document.addEventListener("pointerdown", onPointerDown, true)
+    window.addEventListener("resize", onResize)
     window.addEventListener(OPEN_EVENT, onOpen)
     return () => {
       request = -1
       document.removeEventListener("pointerdown", onPointerDown, true)
+      window.removeEventListener("resize", onResize)
       window.removeEventListener(OPEN_EVENT, onOpen)
     }
   }, [slug])

@@ -2,8 +2,12 @@
   position: absolute;
   inset: auto;
   width: min(360px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
   margin: 0;
   padding: var(--space-3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--color-border-muted);
   border-radius: var(--radius-lg);
   background: var(--color-surface);

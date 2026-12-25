@@ -86,6 +86,7 @@ export function getSection(markdown, index, url) {
 }
 
 const CODE_LABEL = /^(?:> ?)*\s*\*\*(.+)\*\*$/
+const TYPESCRIPT_OMITTED = "_TypeScript-only example omitted._"
 const BLANK = /^[>\s]*$/
 const SANDBOX = /^(?:> ?)*\s*\[Open in [^\]]+\]\([^)]+\)$/
 
@@ -161,10 +162,43 @@ export function keepLanguage(markdown, language) {
     }
   }
 
-  return lines
-    .filter((_, line) => !removed.has(line))
-    .join("\n")
-    .trimEnd()
+  if (!removed.size) return markdown
+
+  const kept = lines.filter((_, line) => !removed.has(line))
+  return (language === "JS" ? omitTypeScript(kept) : kept).join("\n").trimEnd()
+}
+
+/**
+ * @param {string[]} lines
+ * @returns {string[]}
+ */
+function omitTypeScript(lines) {
+  const kept = []
+  let fence = ""
+  let isOmitted = false
+
+  for (const line of lines) {
+    const ticks = line.match(FENCE)
+    if (fence) {
+      if (!isOmitted) kept.push(line)
+      if (ticks && ticks[1].length >= fence.length && !ticks[2].trim())
+        fence = ""
+      continue
+    }
+    if (ticks) {
+      fence = ticks[1]
+      isOmitted = /^(?:tsx?|typescript)$/.test(ticks[2].trim())
+      if (isOmitted) {
+        const last = kept.findLastIndex((text) => !isBlank(text))
+        if (last >= 0 && SANDBOX.test(kept[last])) kept.splice(last)
+        kept.push(line.replace(/`{3}.*$/, TYPESCRIPT_OMITTED))
+        continue
+      }
+    }
+    kept.push(line)
+  }
+
+  return kept
 }
 
 /** @param {string} line */

@@ -14,7 +14,9 @@ const SUFFIXES = [
   /\s*\(?(?:at\s+)?(?:https?|file|webpack(?:-internal)?):\/\/\S+:\d+(?::\d+)?\)?$/,
   /\s*\(?(?:at\s+)?[\w@./\\-]+\.[cm]?[jt]sx?:\d+(?::\d+)?\)?$/,
 ]
-const STACK_LINE = /^(?:at\s+\S.*|\S*@\S+:\d+:\d+)$/
+const STACK_LINE =
+  /^(?:at\s.*(?::\d+\b|<anonymous>|\(native\)).*|\S*@(?:\S+:\d+:\d+|\[native code\])(?:\s.*)?)$/
+const COMPONENT_LINE = /^at\s+\S/
 const ERROR_LINE = /(?:\b\w*Error(?: \[\w+\])?:|\bTS\d{4,5}\b|^Warning:)/i
 
 /**
@@ -40,9 +42,14 @@ export function cleanErrorQuery(query) {
   const lines = query
     .split(/\r?\n/)
     .map((line) => line.trim())
-    .filter((line) => line && !STACK_LINE.test(line))
+    .filter(
+      (line, _, { length }) =>
+        line &&
+        !STACK_LINE.test(line) &&
+        !(length > 1 && COMPONENT_LINE.test(line))
+    )
     .map((line) => ({ isError: ERROR_LINE.test(line), text: cleanLine(line) }))
     .filter(({ text }) => text)
   const match = lines.find(({ isError }) => isError) ?? lines[0]
-  return match?.text ?? query.trim()
+  return match?.text ?? ""
 }
