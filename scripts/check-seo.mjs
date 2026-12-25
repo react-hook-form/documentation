@@ -15,6 +15,10 @@ import {
   keepLanguage,
 } from "../src/components/utils/markdownSections.mjs"
 import { cleanErrorQuery } from "../src/components/utils/errorQuery.mjs"
+import {
+  getSitePath,
+  removePrivateData,
+} from "../src/components/utils/remoteSearch.mjs"
 import { isPlainJavaScript } from "./code-language.mjs"
 import { isNewerThanInstalled } from "./library-version.mjs"
 
@@ -197,6 +201,8 @@ const wrapped = [
   (text) => `TypeError: ${text}\nApp@http://localhost:3000/App.tsx:12:5`,
 ]
 for (const { title } of symptoms) {
+  if (removePrivateData(title) !== title)
+    report("search", `removes part of the symptom "${title}" as private data`)
   if (cleanErrorQuery(title) !== title)
     report("search", `changes the symptom "${title}"`)
   for (const wrap of wrapped)
@@ -222,6 +228,57 @@ for (const stack of [
 for (const text of ["at least one checkbox", "in a nested field array"])
   if (cleanErrorQuery(text) !== text)
     report("search", `treats "${text}" as a stack`)
+
+for (const secret of [
+  "jane.doe@example.com",
+  "https://internal.example.com/users?id=4",
+  "/Users/jane/app/src/App.tsx",
+  "C:\\Users\\jane\\app.ts",
+  "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2ln",
+  "example-token-1234567890",
+  "Bearer abc123def456",
+  'password: "hunter two"',
+  "4242 4242 4242 4242",
+  "192.168.10.24",
+  "3f2504e0-4f89-41d3-9a0c-0305e82c3301",
+]) {
+  const query = removePrivateData(`setValue failed for ${secret} in form`)
+  if (query !== "setValue failed for in form")
+    report("search", `sends private data in "${query}"`)
+}
+for (const api of apis)
+  if (removePrivateData(api.name) !== api.name)
+    report("search", `removes the API name ${api.name} as private data`)
+
+for (const [url, expected] of [
+  ["https://react-hook-form.com/docs/useform#Props", "/docs/useform#Props"],
+  ["https://evil.example/docs", null],
+  ["https://react-hook-form.com//evil.example", null],
+  ["https://react-hook-form.com@evil.example/docs", null],
+  ["http://react-hook-form.com/docs", null],
+  ["javascript:alert(1)", null],
+  ["/docs/useform", null],
+  [undefined, null],
+])
+  if (getSitePath(url) !== expected)
+    report("search", `opens the result URL ${url}`)
+
+for (const [name, text] of Object.entries({
+  spaces: `x${" ".repeat(200_000)}y`,
+  frames: "at a (".repeat(40_000),
+  components: `${"at App ".repeat(40_000)}!`,
+  prefixes: "Error: ".repeat(40_000),
+  letters: "a".repeat(200_000),
+  paths: "a.".repeat(100_000),
+  digits: "1 ".repeat(100_000),
+  lines: "at a\n".repeat(50_000),
+})) {
+  const start = performance.now()
+  const query = removePrivateData(cleanErrorQuery(text))
+  const duration = performance.now() - start
+  if (duration > 1000 || query.length > 300)
+    report("search", `takes ${Math.round(duration)}ms for a long ${name} paste`)
+}
 
 for (const [code, expected] of [
   ["const { reset } = useForm({ defaultValues })", true],

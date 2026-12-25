@@ -1,3 +1,7 @@
+const MAX_INPUT_LENGTH = 10_000
+const MAX_LINE_LENGTH = 1_000
+const MAX_QUERY_LENGTH = 300
+
 const PREFIXES = [
   /^(?:⨯|×|✖|❌|>)\s*/u,
   /^(?:\d{1,2}:\d{2}:\d{2}(?:\.\d+)?|VM\d+(?::\d+)*)\s+/,
@@ -42,8 +46,9 @@ function cleanLine(line) {
  */
 export function cleanErrorQuery(query) {
   const lines = query
+    .slice(0, MAX_INPUT_LENGTH)
     .split(/\r?\n/)
-    .map((line) => line.trim())
+    .map((line) => line.replace(/\s+/g, " ").trim().slice(0, MAX_LINE_LENGTH))
     .filter(
       (line, _, { length }) =>
         line &&
@@ -54,5 +59,5 @@ export function cleanErrorQuery(query) {
     .map((line) => ({ isError: ERROR_LINE.test(line), text: cleanLine(line) }))
     .filter(({ text }) => text)
   const match = lines.find(({ isError }) => isError) ?? lines[0]
-  return match?.text ?? ""
+  return match?.text.slice(0, MAX_QUERY_LENGTH).trim() ?? ""
 }

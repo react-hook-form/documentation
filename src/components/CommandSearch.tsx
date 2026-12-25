@@ -6,6 +6,7 @@ import * as sidebar from "./Menu/MenuLinks"
 import comparisons from "../data/comparisons.json"
 import type { Pages } from "../types/types"
 import { cleanErrorQuery } from "./utils/errorQuery.mjs"
+import { getSitePath, removePrivateData } from "./utils/remoteSearch.mjs"
 import styles from "./CommandSearch.module.css"
 
 const OPEN_EVENT = "rhf:open-search"
@@ -163,15 +164,6 @@ const decode = (value: string) =>
     .replace(/^<\/>\s*/, "")
     .trim()
 
-function toRelative(url: string) {
-  try {
-    const { pathname, hash } = new URL(url)
-    return `${pathname}${hash}`
-  } catch {
-    return url
-  }
-}
-
 const normalize = (value: string) =>
   value
     .toLowerCase()
@@ -269,7 +261,9 @@ async function searchAlgolia(
   if (!res.ok) throw new Error(res.statusText)
   const { hits = [] } = (await res.json()) as { hits: AlgoliaHit[] }
 
-  return hits.map((hit) => {
+  return hits.flatMap((hit) => {
+    const href = getSitePath(hit.url)
+    if (!href) return []
     const levels = ["lvl1", "lvl2", "lvl3", "lvl4"]
       .map((lvl) => hit.hierarchy[lvl])
       .filter((v): v is string => !!v)
@@ -280,7 +274,7 @@ async function searchAlgolia(
       group: decode(hit.hierarchy.lvl0 ?? "Docs"),
       title: levels[levels.length - 1] ?? decode(hit.hierarchy.lvl0 ?? ""),
       subtitle: snippet ? decode(snippet) : levels.slice(0, -1).join(" › "),
-      href: toRelative(hit.url),
+      href,
     }
   })
 }
@@ -387,7 +381,7 @@ export default function CommandSearch() {
   }, [router.events])
 
   useEffect(() => {
-    const q = cleanErrorQuery(query)
+    const q = removePrivateData(cleanErrorQuery(query))
     setFailed(false)
     setRemote([])
     if (!q) {
