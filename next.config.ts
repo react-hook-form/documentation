@@ -1,10 +1,6 @@
 import type { NextConfig } from "next"
 import withBundleAnalyzer from "@next/bundle-analyzer"
-import {
-  contentSecurityPolicy,
-  reportingEndpoints,
-  reportPath,
-} from "./contentSecurityPolicy.mjs"
+import { contentSecurityPolicy } from "./contentSecurityPolicy.mjs"
 
 const nextConfig: NextConfig = {
   typescript: {
@@ -36,15 +32,11 @@ const nextConfig: NextConfig = {
                   key: "Content-Security-Policy-Report-Only",
                   value: contentSecurityPolicy,
                 },
-                { key: "Reporting-Endpoints", value: reportingEndpoints },
               ]
             : []),
         ],
       },
     ]
-  },
-  async rewrites() {
-    return [{ source: reportPath, destination: "/api/csp-report" }]
   },
   async redirects() {
     const legacySite =

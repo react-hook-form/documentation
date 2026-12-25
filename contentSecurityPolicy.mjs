@@ -1,7 +1,3 @@
-export const reportPath = "/csp-report"
-
-const reportGroup = "csp"
-
 export const directives = {
   "default-src": ["'self'"],
   "script-src": [
@@ -25,12 +21,8 @@ export const directives = {
   "base-uri": ["'self'"],
   "form-action": ["'self'"],
   "frame-ancestors": ["'self'"],
-  "report-uri": [reportPath],
-  "report-to": [reportGroup],
 }
 
 export const contentSecurityPolicy = Object.entries(directives)
   .map(([name, sources]) => `${name} ${sources.join(" ")}`)
   .join("; ")
-
-export const reportingEndpoints = `${reportGroup}="${reportPath}"`
