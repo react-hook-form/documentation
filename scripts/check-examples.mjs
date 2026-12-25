@@ -3,6 +3,7 @@ import { basename, dirname, join, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import ts from "typescript"
 import { KNOWN_TYPE_GAPS, UNINSTALLED_MODULES } from "./example-exceptions.mjs"
+import { installedVersion, isNewerThanInstalled } from "./library-version.mjs"
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..")
 const CONTENT_DIR = join(ROOT, "src/content")
@@ -14,23 +15,11 @@ const SCRIPT_LANGUAGES = /^(?:js|jsx|ts|tsx|javascript|typescript)$/
 const UNRESOLVED_MODULE = new Set([2307, 7016])
 const UNTYPED_JS_ERRORS = new Set([2322, 2339])
 
-const installed = JSON.parse(
-  readFileSync(join(ROOT, "node_modules/react-hook-form/package.json"), "utf8")
-).version
-
-const isNewer = (version) => {
-  const [a, b] = [version, installed].map((value) =>
-    value.split("-")[0].split(".").map(Number)
-  )
-  const index = a.findIndex((part, position) => part !== b[position])
-  return index !== -1 && a[index] > b[index]
-}
-
 function readExamples(file) {
   const source = readFileSync(file, "utf8")
   const lines = source.split("\n")
   const since = source.match(/^## .*<Since version="([^"]+)"/m)?.[1]
-  const unreleased = since && isNewer(since) ? since : ""
+  const unreleased = since && isNewerThanInstalled(since) ? since : ""
   const examples = []
   let open
 
@@ -226,7 +215,7 @@ for (const exception of [...UNINSTALLED_MODULES, ...KNOWN_TYPE_GAPS]) {
 const waiting = examples.filter(({ unreleased }) => unreleased)
 if (waiting.length)
   console.log(
-    `${waiting.length} examples need a newer React Hook Form than ${installed}, so only their syntax was checked: ${[...new Set(waiting.map(({ file, unreleased }) => `${file} (${unreleased})`))].join(", ")}`
+    `${waiting.length} examples need a newer React Hook Form than ${installedVersion}, so only their syntax was checked: ${[...new Set(waiting.map(({ file, unreleased }) => `${file} (${unreleased})`))].join(", ")}`
   )
 
 if (failures.length) {
@@ -235,6 +224,6 @@ if (failures.length) {
   process.exitCode = 1
 } else {
   console.log(
-    `Example check passed for ${examples.length} examples against React Hook Form ${installed}.`
+    `Example check passed for ${examples.length} examples against React Hook Form ${installedVersion}.`
   )
 }

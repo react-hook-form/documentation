@@ -317,7 +317,51 @@ export function mdxToMarkdown(raw, slug) {
 
 const outputPath = (slug) => join(PUBLIC_DIR, `${slug}.md`)
 
-function renderPage(doc) {
+function getSince(doc) {
+  return doc.body.raw.match(/^## .*<Since version="([^"]+)"/m)?.[1]
+}
+
+function getDeprecation(doc, docs) {
+  if (doc.status !== "deprecated") return {}
+  const notice = doc.body.raw.match(
+    /<Admonition type="warning" title="Deprecated">\s*(.+)/
+  )?.[1]
+  if (!notice) throw new Error("Missing deprecation notice in " + doc.slug)
+  const [, name, slug] = notice.match(/\[`([^`]+)`\]\((\/docs\/[^)#]+)/) ?? []
+  const target = docs.find((item) => item.slug === slug)
+  if (slug && !target) throw new Error("Unknown replacement in " + doc.slug)
+  return {
+    deprecated: toPlainText(notice),
+    replacement: target && {
+      name,
+      status: target.status,
+      since: getSince(target),
+      url: `${SITE_URL}${slug}`,
+    },
+  }
+}
+
+function describeStatus(doc, docs) {
+  const since = getSince(doc)
+  const { replacement } = getDeprecation(doc, docs)
+  const requirement = (version) =>
+    version ? `requires v${version} or later` : ""
+  const details = replacement
+    ? [
+        `use ${replacement.name}`,
+        requirement(replacement.since),
+        replacement.status !== "stable" && `currently ${replacement.status}`,
+      ]
+    : [doc.status === "unreleased" && requirement(since)]
+  return [
+    `${doc.status[0].toUpperCase()}${doc.status.slice(1)}`,
+    details.filter(Boolean).join(", "),
+  ]
+    .filter(Boolean)
+    .join(" — ")
+}
+
+function renderPage(doc, docs) {
   const description = doc.metaDescription ?? doc.description
   const change = v8Changes[doc.slug]
   const version =
@@ -332,6 +376,9 @@ function renderPage(doc) {
     "",
     `Version: ${version}`,
     "",
+    ...(doc.status === "stable"
+      ? []
+      : [`Status: ${describeStatus(doc, docs)}`, ""]),
     `Source: ${SITE_URL}${doc.slug}`,
     ...(change
       ? [
@@ -351,7 +398,7 @@ function renderLlmsTxt(docs) {
       .filter((doc) => doc.sidebar === sidebar)
       .map(
         (doc) =>
-          `- [${doc.title}](${SITE_URL}${doc.slug}.md): ${doc.metaDescription ?? doc.description}`
+          `- [${doc.title}](${SITE_URL}${doc.slug}.md)${doc.status === "stable" ? "" : ` (${doc.status})`}: ${doc.metaDescription ?? doc.description}`
       )
     return items.length ? `## ${heading}\n\n${items.join("\n")}` : ""
   }).filter(Boolean)
@@ -365,6 +412,7 @@ function renderLlmsTxt(docs) {
 - Guides and learning paths: [Guides](${SITE_URL}/guides)
 - Schema resolvers (Zod, Yup, Valibot, etc.): [@hookform/resolvers](https://github.com/react-hook-form/resolvers)
 - [Troubleshooting](${SITE_URL}/troubleshooting.md): Find symptoms, error messages, causes and fixes across the API and integrations.
+- [API index](${SITE_URL}/api-index.json): Every API as JSON, with its type, status, minimum version, replacement, v8 changes and page URLs.
 - Full documentation in a single file: [llms-full.txt](${SITE_URL}/llms-full.txt)
 
 Every page below is also available as HTML by dropping the \`.md\` suffix.
@@ -383,6 +431,66 @@ ${sections.join("\n\n")}
 `
 }
 
+const toPlainText = (source) =>
+  source
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/[`\\]/g, "")
+    .trim()
+
+function getApiKind(name, parent) {
+  if (/^use[A-Z]/.test(name)) return "hook"
+  if (/^[A-Z]/.test(name)) return "component"
+  if (!parent) return "function"
+  return ["control", "formState"].includes(name) ? "property" : "method"
+}
+
+function apiEntry(doc, docs) {
+  const { raw } = doc.body
+  const heading = raw.match(/^## .+$/m)?.[0]
+  const name = heading?.match(/`(\w+):?`/)?.[1]
+  if (!name) throw new Error("Missing API heading in " + doc.slug)
+  const type = heading.match(/<TypeText>(.*?)<\/TypeText>/)?.[1]
+  const typeUrls = [...(type ?? "").matchAll(/\]\((\/ts#\w+)\)/g)].map(
+    ([, href]) => absolute(href)
+  )
+  const parent = doc.slug.match(/^\/docs\/useform\/(?!form$)/)
+    ? "useForm"
+    : undefined
+  const change = v8Changes[doc.slug]
+
+  return {
+    name,
+    kind: getApiKind(name, parent),
+    parent,
+    package:
+      doc.slug === "/docs/uselens" ? "@hookform/lenses" : "react-hook-form",
+    description: doc.metaDescription ?? doc.description,
+    type: type && toPlainText(type),
+    typeUrls,
+    status: doc.status,
+    since: getSince(doc),
+    ...getDeprecation(doc, docs),
+    v8: change && {
+      summary: change.summary,
+      url: `${SITE_URL}/migrate-v7-to-v8#${change.anchor}`,
+    },
+    url: `${SITE_URL}${doc.slug}`,
+    markdownUrl: `${SITE_URL}${doc.slug}.md`,
+  }
+}
+
+function writeApiIndex(docs) {
+  const apis = docs
+    .filter((doc) => doc.sidebar === "apiLinks")
+    .map((doc) => apiEntry(doc, docs))
+  if (!apis.length) throw new Error("Missing API pages")
+  writeFileSync(
+    join(PUBLIC_DIR, "api-index.json"),
+    JSON.stringify({ library: "react-hook-form", major: 7, apis }, null, 2) +
+      "\n"
+  )
+}
+
 function sortDocs(docs) {
   const order = SECTIONS.map(([sidebar]) => sidebar)
   return [...docs].sort(
@@ -393,7 +501,8 @@ function sortDocs(docs) {
 }
 
 // Each card starts with a symptom heading, followed by Why and Fix blocks.
-function troubleshooting(doc) {
+function troubleshooting(doc, docs) {
+  const isStable = doc.status === "stable"
   return Array.from(
     doc.body.raw.matchAll(/^<Troubleshoot>\s*([\s\S]*?)^<\/Troubleshoot>/gm),
     ([, card]) => {
@@ -410,7 +519,8 @@ function troubleshooting(doc) {
       return {
         result: {
           title,
-          subtitle: doc.title,
+          subtitle: isStable ? doc.title : `${doc.title} (${doc.status})`,
+          status: isStable ? undefined : doc.status,
           href,
           keywords: [...terms].join(" "),
         },
@@ -419,6 +529,7 @@ function troubleshooting(doc) {
           "",
           `[View in docs](${SITE_URL}${href})`,
           "",
+          ...(isStable ? [] : [`Status: ${describeStatus(doc, docs)}`, ""]),
           mdxToMarkdown(card.slice(heading[0].length), doc.slug),
         ].join("\n"),
       }
@@ -427,7 +538,7 @@ function troubleshooting(doc) {
 }
 
 function writeTroubleshooting(docs) {
-  const cards = docs.flatMap(troubleshooting)
+  const cards = docs.flatMap((doc) => troubleshooting(doc, docs))
   const index = cards.map((card) => card.result)
   if (
     !cards.length ||
@@ -447,8 +558,9 @@ function writeTroubleshooting(docs) {
 function main() {
   const docs = sortDocs(JSON.parse(readFileSync(INDEX, "utf8")))
   writeTroubleshooting(docs)
+  writeApiIndex(docs)
   const pages = docs.map((doc) => {
-    const markdown = renderPage(doc)
+    const markdown = renderPage(doc, docs)
     const file = outputPath(doc.slug)
     mkdirSync(dirname(file), { recursive: true })
     writeFileSync(file, markdown)

@@ -41,7 +41,27 @@ export function getSection(markdown, index, url) {
   const end = headings.find(
     (heading, position) => position > index && heading.level <= start.level
   )
+  let parentLevel = start.level
+  const parents = headings.slice(0, index).reduceRight((found, heading) => {
+    if (heading.level >= parentLevel) return found
+    parentLevel = heading.level
+    return [...found, heading]
+  }, /** @type {typeof headings} */ ([]))
+  const since = [start, ...parents]
+    .map(({ text }) => text.match(/_\(since (v[\d.]+)\)_/)?.[1])
+    .find(Boolean)
+  const title = markdown.match(/^# (.+)$/m)?.[1] ?? ""
+  const [, marks = "", label = ""] =
+    start.text.match(/^((?:> ?)*\s*#+ )(.+)$/) ?? []
+  const isNamed = label
+    .replace(/[^\w ]/g, "")
+    .toLowerCase()
+    .startsWith(title.replace(/[^\w ]/g, "").toLowerCase())
   const version = markdown.match(/^Version: (.+)$/m)?.[1]
+  const status = markdown.match(/^Status: .+$/m)?.[0]
+  const deprecated = markdown.match(
+    /^> \*\*Warning: Deprecated\*\*\n(?:>\n)*> (.+)$/m
+  )?.[1]
   const body = markdown
     .split("\n")
     .slice(start.line + 1, end?.line)
@@ -50,8 +70,17 @@ export function getSection(markdown, index, url) {
     .replace(/(?:\n+---)+$/, "")
 
   return [
-    start.text,
-    `Source: ${url}${version ? ` (${version})` : ""}`,
+    isNamed ? start.text : `${marks}${title} — ${label}`,
+    version && `Version: ${version}`,
+    status,
+    since && `Available since: ${since}`,
+    `Source: ${url}`,
+    deprecated &&
+      !body.includes(deprecated) &&
+      `> **Deprecated:** ${deprecated}`,
+    markdown.match(/^> \*\*v8 beta:\*\* .+$/m)?.[0],
     body,
-  ].join("\n\n")
+  ]
+    .filter(Boolean)
+    .join("\n\n")
 }

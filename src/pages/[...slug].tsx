@@ -8,6 +8,7 @@ import StarRepo from "@/components/StarRepo"
 import Menu from "@/components/Menu/Menu"
 import PageNav from "@/components/PageNav"
 import DocsToc from "@/components/DocsToc"
+import StatusNotice from "@/components/StatusNotice"
 import V8Notice from "@/components/V8Notice"
 import DocPageActions from "@/components/DocPageActions"
 import { SelectNav } from "@/components/selectNav"
@@ -147,6 +148,9 @@ export const getStaticProps = ({
         description: doc.description,
         metaDescription: doc.metaDescription ?? doc.description,
         slug: doc.slug,
+        status: doc.status,
+        since:
+          doc.body.raw.match(/^## .*<Since version="([^"]+)"/m)?.[1] ?? null,
         code: doc.body.code,
         pages: doc.pages as Pages,
         sidebarTitle: SIDEBAR_TITLES[doc.sidebar],
@@ -196,6 +200,7 @@ export default function Page({
             <SelectNav pages={doc.pages} basePath={doc.slug} />
           </header>
 
+          <StatusNotice status={doc.status} since={doc.since} />
           <V8Notice slug={doc.slug} />
 
           <div id="docs-content">
