@@ -279,6 +279,37 @@ checkMarkdown("/llms-full.txt", full)
 checkCode("/troubleshooting.md", guide)
 checkMarkdown("/troubleshooting.md", guide)
 
+const FULL_INDEX = "/troubleshooting-full.json"
+const { entries } = JSON.parse(
+  readFileSync(join(PUBLIC_DIR, FULL_INDEX), "utf8")
+)
+if (!index.includes(`${FULL_INDEX})`))
+  report("/llms.txt", "missing troubleshooting index")
+if (entries.length !== symptoms.length)
+  report(
+    FULL_INDEX,
+    `has ${entries.length} entries but expected ${symptoms.length}`
+  )
+entries.forEach((entry, position) => {
+  const { symptom, status, statusNote, cause, fix, url, markdownUrl } = entry
+  const { title, href, status: expected = "stable" } = symptoms[position] ?? {}
+  if (symptom !== title || new URL(url).pathname + new URL(url).hash !== href)
+    report(FULL_INDEX, `"${symptom}" does not match ${href}`)
+  if (status !== expected || (status !== "stable" && !statusNote))
+    report(FULL_INDEX, `"${symptom}" should be ${expected}`)
+  if (!hasPublicTarget(new URL(markdownUrl).pathname))
+    report(FULL_INDEX, `"${symptom}" has no Markdown page`)
+  for (const [name, text] of Object.entries({ cause, fix })) {
+    const label = `${FULL_INDEX} "${symptom}" ${name}`
+    if (!text || !guide.includes(text))
+      report(label, "is empty or differs from /troubleshooting.md")
+    checkMarkdown(label, text)
+    checkCode(label, text)
+    if (/<\/?(?:Why|Fix|Troubleshoot|CodeArea|TabGroup|TypeText)\b/.test(text))
+      report(label, "contains unresolved markup")
+  }
+})
+
 for (const [route, html] of pages) {
   const file = join(PUBLIC_DIR, `${route}.md`)
   if (route === "/" || !existsSync(file)) continue

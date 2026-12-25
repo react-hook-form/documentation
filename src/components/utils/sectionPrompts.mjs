@@ -14,8 +14,7 @@ export const SECTION_TASKS = [
   },
   {
     label: "Help me debug this API",
-    prompt:
-      "Help me debug code that uses this React Hook Form API. First ask me for my code and the error or behavior I see.",
+    prompt: `Help me debug code that uses this React Hook Form API. First ask me for my code and the error or behavior I see. Known symptoms and fixes are in ${SITE_URL}/troubleshooting-full.json.`,
   },
   {
     label: "Generate a TypeScript example",

@@ -417,6 +417,7 @@ function renderLlmsTxt(docs) {
 - Guides and learning paths: [Guides](${SITE_URL}/guides)
 - Schema resolvers (Zod, Yup, Valibot, etc.): [@hookform/resolvers](https://github.com/react-hook-form/resolvers)
 - [Troubleshooting](${SITE_URL}/troubleshooting.md): Find symptoms, error messages, causes and fixes across the API and integrations.
+- [Troubleshooting index](${SITE_URL}/troubleshooting-full.json): The same symptoms as JSON, each with its cause, full fix, API status and page URL.
 - [API index](${SITE_URL}/api-index.json): Every API as JSON, with its type, status, minimum version, replacement, v8 changes and page URLs.
 - Full documentation in a single file: [llms-full.txt](${SITE_URL}/llms-full.txt)
 
@@ -513,7 +514,8 @@ function troubleshooting(doc, docs) {
     ([, card]) => {
       const heading = card.match(/^#### (.+?)(?: \{#([\w-]+)\})?$/m)
       const why = card.match(/<Why>([\s\S]*?)<\/Why>/)?.[1]
-      if (!heading || !why || !card.includes("<Fix>"))
+      const fix = card.match(/<Fix>([\s\S]*?)<\/Fix>/)?.[1]
+      if (!heading || !why || !fix)
         throw new Error("Invalid troubleshooting card in " + doc.slug)
       const title = heading[1].replaceAll("`", "")
       // Same default anchor as rehypeHeadingAnchors. Verify against built HTML in check-seo.
@@ -528,6 +530,17 @@ function troubleshooting(doc, docs) {
           status: isStable ? undefined : doc.status,
           href,
           keywords: [...terms].join(" "),
+        },
+        entry: {
+          symptom: title,
+          page: doc.title,
+          status: doc.status,
+          statusNote: isStable ? undefined : describeStatus(doc, docs),
+          terms: [...terms],
+          cause: mdxToMarkdown(why, doc.slug),
+          fix: mdxToMarkdown(fix, doc.slug),
+          url: `${SITE_URL}${href}`,
+          markdownUrl: `${SITE_URL}${doc.slug}.md`,
         },
         markdown: [
           `## ${doc.title} — ${heading[1]}`,
@@ -551,6 +564,20 @@ function writeTroubleshooting(docs) {
   )
     throw new Error("Missing or duplicate troubleshooting anchors")
   writeFileSync(join(PUBLIC_DIR, "troubleshooting.json"), JSON.stringify(index))
+  writeFileSync(
+    join(PUBLIC_DIR, "troubleshooting-full.json"),
+    JSON.stringify(
+      {
+        library: "react-hook-form",
+        major: 7,
+        usage:
+          "Remove prefixes such as TypeError: or TS2322: from the error, then match it against symptom and terms. Check that cause fits the code before applying fix. cause and fix are Markdown. Cite url.",
+        entries: cards.map((card) => card.entry),
+      },
+      null,
+      2
+    ) + "\n"
+  )
   writeFileSync(
     join(PUBLIC_DIR, "troubleshooting.md"),
     [
