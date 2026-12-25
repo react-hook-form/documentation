@@ -501,7 +501,8 @@ function sortDocs(docs) {
 }
 
 // Each card starts with a symptom heading, followed by Why and Fix blocks.
-function troubleshooting(doc) {
+function troubleshooting(doc, docs) {
+  const isStable = doc.status === "stable"
   return Array.from(
     doc.body.raw.matchAll(/^<Troubleshoot>\s*([\s\S]*?)^<\/Troubleshoot>/gm),
     ([, card]) => {
@@ -518,7 +519,8 @@ function troubleshooting(doc) {
       return {
         result: {
           title,
-          subtitle: doc.title,
+          subtitle: isStable ? doc.title : `${doc.title} (${doc.status})`,
+          status: isStable ? undefined : doc.status,
           href,
           keywords: [...terms].join(" "),
         },
@@ -527,6 +529,7 @@ function troubleshooting(doc) {
           "",
           `[View in docs](${SITE_URL}${href})`,
           "",
+          ...(isStable ? [] : [`Status: ${describeStatus(doc, docs)}`, ""]),
           mdxToMarkdown(card.slice(heading[0].length), doc.slug),
         ].join("\n"),
       }
@@ -535,7 +538,7 @@ function troubleshooting(doc) {
 }
 
 function writeTroubleshooting(docs) {
-  const cards = docs.flatMap(troubleshooting)
+  const cards = docs.flatMap((doc) => troubleshooting(doc, docs))
   const index = cards.map((card) => card.result)
   if (
     !cards.length ||

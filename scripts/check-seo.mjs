@@ -174,6 +174,19 @@ for (const { slug, status, pages: menu } of docs) {
     report(slug, "missing from its menu in MenuLinks.ts")
 }
 
+const guideCards = guide.split(/^## /m)
+for (const { href, status = "stable" } of symptoms) {
+  const doc = docs.find(({ slug }) => slug === href.split("#")[0])
+  if (status !== doc.status)
+    report("/troubleshooting.json", `${href} should be ${doc.status}`)
+  const card = guideCards.find((text) => text.includes(`${href})`))
+  if (
+    doc.status !== "stable" &&
+    !card?.toLowerCase().includes(`status: ${doc.status}`)
+  )
+    report("/troubleshooting.md", `${href} omits its ${doc.status} status`)
+}
+
 for (const { url, status, since, deprecated, replacement } of apis) {
   const { pathname } = new URL(url)
   const isNewer = Boolean(since && isNewerThanInstalled(since))
@@ -184,6 +197,14 @@ for (const { url, status, since, deprecated, replacement } of apis) {
       pathname,
       `needs v${since}: mark it unreleased or upgrade react-hook-form`
     )
+  const html = pages.get(pathname) ?? ""
+  if (
+    ["beta", "unreleased"].includes(status) &&
+    !html.includes(`aria-label="Status: ${status}"`)
+  )
+    report(pathname, `does not show its ${status} status`)
+  if (status === "unreleased" && !html.includes(`React Hook Form v${since} or`))
+    report(pathname, `does not say it requires v${since}`)
   if (replacement?.since && !deprecated.includes(`v${replacement.since}`))
     report(pathname, `deprecation notice omits v${replacement.since}`)
   const { raw } = docs.find(({ slug }) => slug === pathname).body
