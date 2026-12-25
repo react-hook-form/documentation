@@ -6,7 +6,7 @@ import * as sidebar from "./Menu/MenuLinks"
 import comparisons from "../data/comparisons.json"
 import type { Pages } from "../types/types"
 import { cleanErrorQuery } from "./utils/errorQuery.mjs"
-import { getSitePath, removePrivateData } from "./utils/remoteSearch.mjs"
+import { getSitePath } from "./utils/remoteSearch.mjs"
 import styles from "./CommandSearch.module.css"
 
 const OPEN_EVENT = "rhf:open-search"
@@ -18,6 +18,7 @@ export const openCommandSearch = () =>
 const ALGOLIA_APP_ID = "Z2CKVVT2QA"
 const ALGOLIA_SEARCH_KEY = "c56a3f265ffbf85c2c654f865cb09164"
 const ALGOLIA_INDEX = "react-hook-form"
+const MAX_REMOTE_QUERY_LENGTH = 100
 
 type Result = {
   group: string
@@ -298,6 +299,7 @@ export default function CommandSearch() {
   const [failed, setFailed] = useState(false)
   const [selected, setSelected] = useState("")
   const [isStackOnly, setIsStackOnly] = useState(false)
+  const [isMultilinePaste, setIsMultilinePaste] = useState(false)
   const [isMac, setIsMac] = useState(true)
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
@@ -351,6 +353,7 @@ export default function CommandSearch() {
     if (!open) return
     setQuery("")
     setIsStackOnly(false)
+    setIsMultilinePaste(false)
     setRemote([])
     setSelected("")
     document.body.style.overflow = "hidden"
@@ -380,8 +383,11 @@ export default function CommandSearch() {
     return () => router.events.off("routeChangeStart", close)
   }, [router.events])
 
+  const isLocalOnly =
+    isMultilinePaste || query.trim().length > MAX_REMOTE_QUERY_LENGTH
+
   useEffect(() => {
-    const q = removePrivateData(cleanErrorQuery(query))
+    const q = isLocalOnly ? "" : cleanErrorQuery(query)
     setFailed(false)
     setRemote([])
     if (!q) {
@@ -406,7 +412,7 @@ export default function CommandSearch() {
       clearTimeout(timer)
       controller.abort()
     }
-  }, [query])
+  }, [query, isLocalOnly])
 
   const results = useMemo(() => {
     const q = cleanErrorQuery(query)
@@ -438,6 +444,7 @@ export default function CommandSearch() {
     e.preventDefault()
     setIsStackOnly(!message)
     if (!message) return
+    setIsMultilinePaste(true)
     const { value, selectionStart, selectionEnd } = e.currentTarget
     setQuery(
       value.slice(0, selectionStart ?? value.length) +
@@ -511,6 +518,7 @@ export default function CommandSearch() {
                   onChange={(e) => {
                     setQuery(e.target.value)
                     setIsStackOnly(false)
+                    if (e.target.value.length <= 1) setIsMultilinePaste(false)
                     setSelected("")
                   }}
                   onPaste={onInputPaste}
@@ -530,8 +538,10 @@ export default function CommandSearch() {
               <p className={styles.notice} role="status">
                 {isStackOnly || (query.trim() && !cleanErrorQuery(query))
                   ? "Add the error message to search. A stack trace alone can’t be matched."
-                  : failed &&
-                    "Full search is unavailable right now. Showing local matches only."}
+                  : isLocalOnly
+                    ? "Long pastes are only matched against known errors and APIs. Search a shorter phrase for all docs."
+                    : failed &&
+                      "Full search is unavailable right now. Showing local matches only."}
               </p>
 
               <ul

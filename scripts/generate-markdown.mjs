@@ -339,29 +339,25 @@ function getSince(doc) {
   return doc.body.raw.match(/^## .*<Since version="([^"]+)"/m)?.[1]
 }
 
-function getDeprecation(doc, docs) {
-  if (doc.status !== "deprecated") return {}
+function getReplacement(doc, docs) {
+  if (doc.status !== "deprecated") return
   const notice = doc.body.raw.match(
     /<Admonition type="warning" title="Deprecated">\s*(.+)/
   )?.[1]
   if (!notice) throw new Error("Missing deprecation notice in " + doc.slug)
   const [, name, slug] = notice.match(/\[`([^`]+)`\]\((\/docs\/[^)#]+)/) ?? []
+  if (!slug) return
   const target = docs.find((item) => item.slug === slug)
-  if (slug && !target) throw new Error("Unknown replacement in " + doc.slug)
-  return {
-    deprecated: toPlainText(notice),
-    replacement: target && {
-      name,
-      status: target.status,
-      since: getSince(target),
-      url: `${SITE_URL}${slug}`,
-    },
-  }
+  if (!target) throw new Error("Unknown replacement in " + doc.slug)
+  const since = getSince(target)
+  if (since && !notice.includes(`v${since}`))
+    throw new Error(`Deprecation notice omits v${since} in ${doc.slug}`)
+  return { name, status: target.status, since }
 }
 
 function describeStatus(doc, docs) {
   const since = getSince(doc)
-  const { replacement } = getDeprecation(doc, docs)
+  const replacement = getReplacement(doc, docs)
   const requirement = (version) =>
     version ? `requires v${version} or later` : ""
   const details = replacement
@@ -430,8 +426,6 @@ function renderLlmsTxt(docs) {
 - Guides and learning paths: [Guides](${SITE_URL}/guides)
 - Schema resolvers (Zod, Yup, Valibot, etc.): [@hookform/resolvers](https://github.com/react-hook-form/resolvers)
 - [Troubleshooting](${SITE_URL}/troubleshooting.md): Find symptoms, error messages, causes and fixes across the API and integrations.
-- [Troubleshooting index](${SITE_URL}/troubleshooting-full.json): The same symptoms as JSON, each with its cause, full fix, API status and page URL.
-- [API index](${SITE_URL}/api-index.json): Every API as JSON, with its type, status, minimum version, replacement, v8 changes and page URLs.
 - Full documentation in a single file: [llms-full.txt](${SITE_URL}/llms-full.txt)
 
 Every page below is also available as HTML by dropping the \`.md\` suffix.
@@ -448,66 +442,6 @@ ${sections.join("\n\n")}
 - [Form Builder](${SITE_URL}/form-builder): Generate form code with validation.
 - [Community Integrations](${SITE_URL}/resources/3rd-party-bindings): Community bindings for UI libraries.
 `
-}
-
-const toPlainText = (source) =>
-  source
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-    .replace(/[`\\]/g, "")
-    .trim()
-
-function getApiKind(name, parent) {
-  if (/^use[A-Z]/.test(name)) return "hook"
-  if (/^[A-Z]/.test(name)) return "component"
-  if (!parent) return "function"
-  return ["control", "formState"].includes(name) ? "property" : "method"
-}
-
-function apiEntry(doc, docs) {
-  const { raw } = doc.body
-  const heading = raw.match(/^## .+$/m)?.[0]
-  const name = heading?.match(/`(\w+):?`/)?.[1]
-  if (!name) throw new Error("Missing API heading in " + doc.slug)
-  const type = heading.match(/<TypeText>(.*?)<\/TypeText>/)?.[1]
-  const typeUrls = [...(type ?? "").matchAll(/\]\((\/ts#\w+)\)/g)].map(
-    ([, href]) => absolute(href)
-  )
-  const parent = doc.slug.match(/^\/docs\/useform\/(?!form$)/)
-    ? "useForm"
-    : undefined
-  const change = v8Changes[doc.slug]
-
-  return {
-    name,
-    kind: getApiKind(name, parent),
-    parent,
-    package:
-      doc.slug === "/docs/uselens" ? "@hookform/lenses" : "react-hook-form",
-    description: doc.metaDescription ?? doc.description,
-    type: type && toPlainText(type),
-    typeUrls,
-    status: doc.status,
-    since: getSince(doc),
-    ...getDeprecation(doc, docs),
-    v8: change && {
-      summary: change.summary,
-      url: `${SITE_URL}/migrate-v7-to-v8#${change.anchor}`,
-    },
-    url: `${SITE_URL}${doc.slug}`,
-    markdownUrl: `${SITE_URL}${doc.slug}.md`,
-  }
-}
-
-function writeApiIndex(docs) {
-  const apis = docs
-    .filter((doc) => doc.sidebar === "apiLinks")
-    .map((doc) => apiEntry(doc, docs))
-  if (!apis.length) throw new Error("Missing API pages")
-  writeFileSync(
-    join(PUBLIC_DIR, "api-index.json"),
-    JSON.stringify({ library: "react-hook-form", major: 7, apis }, null, 2) +
-      "\n"
-  )
 }
 
 function sortDocs(docs) {
@@ -544,17 +478,6 @@ function troubleshooting(doc, docs) {
           href,
           keywords: [...terms].join(" "),
         },
-        entry: {
-          symptom: title,
-          page: doc.title,
-          status: doc.status,
-          statusNote: isStable ? undefined : describeStatus(doc, docs),
-          terms: [...terms],
-          cause: mdxToMarkdown(why, doc.slug),
-          fix: mdxToMarkdown(fix, doc.slug),
-          url: `${SITE_URL}${href}`,
-          markdownUrl: `${SITE_URL}${doc.slug}.md`,
-        },
         markdown: [
           `## ${doc.title} — ${heading[1]}`,
           "",
@@ -578,20 +501,6 @@ function writeTroubleshooting(docs) {
     throw new Error("Missing or duplicate troubleshooting anchors")
   writeFileSync(join(PUBLIC_DIR, "troubleshooting.json"), JSON.stringify(index))
   writeFileSync(
-    join(PUBLIC_DIR, "troubleshooting-full.json"),
-    JSON.stringify(
-      {
-        library: "react-hook-form",
-        major: 7,
-        usage:
-          "Remove prefixes such as TypeError: or TS2322: from the error, then match it against symptom and terms. Check that cause fits the code before applying fix. cause and fix are Markdown. Cite url.",
-        entries: cards.map((card) => card.entry),
-      },
-      null,
-      2
-    ) + "\n"
-  )
-  writeFileSync(
     join(PUBLIC_DIR, "troubleshooting.md"),
     [
       "# React Hook Form v7 troubleshooting",
@@ -603,7 +512,6 @@ function writeTroubleshooting(docs) {
 function main() {
   const docs = sortDocs(JSON.parse(readFileSync(INDEX, "utf8")))
   writeTroubleshooting(docs)
-  writeApiIndex(docs)
   const pages = docs.map((doc) => {
     const markdown = renderPage(doc, docs)
     const file = outputPath(doc.slug)

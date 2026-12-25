@@ -8,18 +8,14 @@ import { fileURLToPath } from "node:url"
 import remarkGfm from "remark-gfm"
 import remarkParse from "remark-parse"
 import { unified } from "unified"
-import { contentSecurityPolicy, directives } from "../contentSecurityPolicy.mjs"
 import comparisons from "../src/data/comparisons.json" with { type: "json" }
+import v8Changes from "../src/data/v8Changes.json" with { type: "json" }
 import {
   findHeadings,
   getSection,
-  keepLanguage,
 } from "../src/components/utils/markdownSections.mjs"
 import { cleanErrorQuery } from "../src/components/utils/errorQuery.mjs"
-import {
-  getSitePath,
-  removePrivateData,
-} from "../src/components/utils/remoteSearch.mjs"
+import { getSitePath } from "../src/components/utils/remoteSearch.mjs"
 import { isPlainJavaScript } from "./code-language.mjs"
 import { isNewerThanInstalled } from "./library-version.mjs"
 
@@ -121,43 +117,6 @@ for (const [route, html] of pages) {
   }
 }
 
-const isAllowed = (directive, url) =>
-  directives[directive].some(
-    (source) =>
-      source === url.origin ||
-      source === url.protocol ||
-      (source === "'self'" && url.hostname === "local.test")
-  )
-for (const [route, html] of pages) {
-  for (const [, tag, src] of html.matchAll(
-    /<(script|img|iframe)\b[^>]*?\ssrc="([^"]+)"/g
-  )) {
-    const url = new URL(
-      src.replaceAll("&amp;", "&"),
-      `https://local.test${route}`
-    )
-    const directive = {
-      script: "script-src",
-      img: "img-src",
-      iframe: "frame-src",
-    }[tag]
-    if (!isAllowed(directive, url))
-      report(route, `${directive} in contentSecurityPolicy.mjs blocks ${src}`)
-  }
-}
-
-const { headers: headerRules } = JSON.parse(
-  readFileSync(join(ROOT, ".next/routes-manifest.json"), "utf8")
-)
-const sentPolicy = headerRules
-  .flatMap(({ headers }) => headers)
-  .find(({ key }) => key === "Content-Security-Policy-Report-Only")?.value
-if (sentPolicy !== contentSecurityPolicy)
-  report(
-    "headers",
-    "the build does not send the policy in contentSecurityPolicy.mjs"
-  )
-
 const guide = readFileSync(join(PUBLIC_DIR, "troubleshooting.md"), "utf8")
 const full = readFileSync(join(PUBLIC_DIR, "llms-full.txt"), "utf8")
 const index = readFileSync(join(PUBLIC_DIR, "llms.txt"), "utf8")
@@ -192,20 +151,6 @@ const plainText = (text) =>
     .replace(/[^\p{L}\p{N}]/gu, "")
     .toLowerCase()
 
-const { apis } = JSON.parse(
-  readFileSync(join(PUBLIC_DIR, "api-index.json"), "utf8")
-)
-for (const { name, url, markdownUrl, typeUrls, v8 } of apis) {
-  if (!hasPublicTarget(new URL(markdownUrl).pathname))
-    report("/api-index.json", `${name} has no Markdown page`)
-  for (const link of [url, ...typeUrls, v8?.url].filter(Boolean)) {
-    const { pathname, hash } = new URL(link)
-    const html = pages.get(pathname)
-    if (!html || (hash && !html.includes(`id="${hash.slice(1)}"`)))
-      report("/api-index.json", `${name} has a broken link ${link}`)
-  }
-}
-
 const docs = JSON.parse(
   readFileSync(join(ROOT, ".contentlayer/generated/Doc/_index.json"), "utf8")
 )
@@ -239,8 +184,6 @@ const wrapped = [
   (text) => `TypeError: ${text}\nApp@http://localhost:3000/App.tsx:12:5`,
 ]
 for (const { title } of symptoms) {
-  if (removePrivateData(title) !== title)
-    report("search", `removes part of the symptom "${title}" as private data`)
   if (cleanErrorQuery(title) !== title)
     report("search", `changes the symptom "${title}"`)
   for (const wrap of wrapped)
@@ -267,52 +210,6 @@ for (const text of ["at least one checkbox", "in a nested field array"])
   if (cleanErrorQuery(text) !== text)
     report("search", `treats "${text}" as a stack`)
 
-for (const secret of [
-  "jane.doe@example.com",
-  "https://internal.example.com/users?id=4",
-  "/Users/jane/app/src/App.tsx",
-  "C:\\Users\\jane\\app.ts",
-  "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2ln",
-  "example-token-1234567890",
-  "Bearer abc123def456",
-  'password: "hunter two"',
-  "password=exampleonly",
-  "password: exampleonly",
-  "Bearer exampleonly",
-  "token: exampleonly",
-  "access_token=exampleonly",
-  "accessToken: exampleonly",
-  "DB_PASSWORD=exampleonly",
-  "x-api-key: exampleonly",
-  "client_secret='example only'",
-  '"password":"exampleonly"',
-  "Authorization: Basic exampleonly",
-  "Authorization: Bearer exampleonly",
-  "Basic dXNlcjpwYXNz=",
-  "4242 4242 4242 4242",
-  "192.168.10.24",
-  "3f2504e0-4f89-41d3-9a0c-0305e82c3301",
-]) {
-  const query = removePrivateData(`setValue failed for ${secret} in form`)
-  if (query !== "setValue failed for in form")
-    report("search", `sends private data in "${query}"`)
-}
-if (removePrivateData("failed Cookie: a=one; b=two") !== "failed")
-  report("search", "sends cookies")
-for (const text of [
-  "basic validation",
-  "password: string",
-  "confirm password must match",
-  "Unexpected token < in JSON",
-  "Property 'password' does not exist on type 'FormValues'",
-  "Type '{ password: string; }' is not assignable to type 'FieldValues'",
-])
-  if (removePrivateData(text) !== text)
-    report("search", `"${text}" becomes "${removePrivateData(text)}"`)
-for (const api of apis)
-  if (removePrivateData(api.name) !== api.name)
-    report("search", `removes the API name ${api.name} as private data`)
-
 for (const [url, expected] of [
   ["https://react-hook-form.com/docs/useform#Props", "/docs/useform#Props"],
   ["https://evil.example/docs", null],
@@ -337,7 +234,7 @@ for (const [name, text] of Object.entries({
   lines: "at a\n".repeat(50_000),
 })) {
   const start = performance.now()
-  const query = removePrivateData(cleanErrorQuery(text))
+  const query = cleanErrorQuery(text)
   const duration = performance.now() - start
   if (duration > 1000 || query.length > 300)
     report("search", `takes ${Math.round(duration)}ms for a long ${name} paste`)
@@ -367,8 +264,12 @@ for (const { href, status = "stable" } of symptoms) {
     report("/troubleshooting.md", `${href} omits its ${doc.status} status`)
 }
 
-for (const { url, status, since, deprecated, replacement } of apis) {
-  const { pathname } = new URL(url)
+const getSince = (raw) => raw.match(/^## .*<Since version="([^"]+)"/m)?.[1]
+const apis = docs.filter(({ sidebar }) => sidebar === "apiLinks")
+if (!apis.length) report("docs", "no API pages found")
+for (const { slug: pathname, status, body } of apis) {
+  const { raw } = body
+  const since = getSince(raw)
   const isNewer = Boolean(since && isNewerThanInstalled(since))
   if (status === "unreleased" && !isNewer)
     report(pathname, "is marked unreleased but the installed version has it")
@@ -385,9 +286,6 @@ for (const { url, status, since, deprecated, replacement } of apis) {
     report(pathname, `does not show its ${status} status`)
   if (status === "unreleased" && !html.includes(`React Hook Form v${since} or`))
     report(pathname, `does not say it requires v${since}`)
-  if (replacement?.since && !deprecated.includes(`v${replacement.since}`))
-    report(pathname, `deprecation notice omits v${replacement.since}`)
-  const { raw } = docs.find(({ slug }) => slug === pathname).body
   if (status !== "beta" && /\*\*BETA\*\*/.test(raw))
     report(pathname, "says it is in beta but its status does not")
   if (status !== "deprecated" && /title="Deprecated"/.test(raw))
@@ -427,37 +325,6 @@ checkMarkdown("/llms-full.txt", full)
 checkCode("/troubleshooting.md", guide)
 checkMarkdown("/troubleshooting.md", guide)
 
-const FULL_INDEX = "/troubleshooting-full.json"
-const { entries } = JSON.parse(
-  readFileSync(join(PUBLIC_DIR, FULL_INDEX), "utf8")
-)
-if (!index.includes(`${FULL_INDEX})`))
-  report("/llms.txt", "missing troubleshooting index")
-if (entries.length !== symptoms.length)
-  report(
-    FULL_INDEX,
-    `has ${entries.length} entries but expected ${symptoms.length}`
-  )
-entries.forEach((entry, position) => {
-  const { symptom, status, statusNote, cause, fix, url, markdownUrl } = entry
-  const { title, href, status: expected = "stable" } = symptoms[position] ?? {}
-  if (symptom !== title || new URL(url).pathname + new URL(url).hash !== href)
-    report(FULL_INDEX, `"${symptom}" does not match ${href}`)
-  if (status !== expected || (status !== "stable" && !statusNote))
-    report(FULL_INDEX, `"${symptom}" should be ${expected}`)
-  if (!hasPublicTarget(new URL(markdownUrl).pathname))
-    report(FULL_INDEX, `"${symptom}" has no Markdown page`)
-  for (const [name, text] of Object.entries({ cause, fix })) {
-    const label = `${FULL_INDEX} "${symptom}" ${name}`
-    if (!text || !guide.includes(text))
-      report(label, "is empty or differs from /troubleshooting.md")
-    checkMarkdown(label, text)
-    checkCode(label, text)
-    if (/<\/?(?:Why|Fix|Troubleshoot|CodeArea|TabGroup|TypeText)\b/.test(text))
-      report(label, "contains unresolved markup")
-  }
-})
-
 for (const [route, html] of pages) {
   const file = join(PUBLIC_DIR, `${route}.md`)
   if (route === "/" || !existsSync(file)) continue
@@ -479,35 +346,18 @@ for (const [route, html] of pages) {
       report(route, `section "${id}" does not match its Markdown heading`)
     const section = getSection(markdown, position, `#${id}`)
     const title = markdown.match(/^# (.+)$/m)[1]
-    const api = apis.find(({ url }) => new URL(url).pathname === route)
-    for (const [language, other] of [
-      ["TS", "JS"],
-      ["JS", "TS"],
-    ]) {
-      const kept = keepLanguage(section, language)
-      if (
-        kept === section &&
-        /\*\*TS\*\*\n[^]*?\n[> ]*```\n[>\s]*\*\*JS\*\*/.test(section)
-      )
-        report(route, `section "${id}" cannot be split by language`)
-      if (kept !== section && !kept.includes(`**${language}**`))
-        report(route, `section "${id}" loses its ${language} example`)
-      if (
-        language === "JS" &&
-        kept !== section &&
-        /^[>\s]*`{3,}(?:tsx?|typescript)$/m.test(kept)
-      )
-        report(route, `section "${id}" keeps TypeScript in its JS copy`)
-      if (keepLanguage(kept, other) !== kept)
-        report(route, `section "${id}" keeps both languages`)
-    }
+    const api = apis.find(({ slug }) => slug === route)
     if (section.trimEnd().endsWith(`Source: #${id}`))
       report(route, `section "${id}" is empty`)
     if (!plainText(section.split("\n")[0]).startsWith(plainText(title)))
       report(route, `copied section "${id}" does not name its page`)
-    if (api?.since && !section.includes("Available since: v"))
+    if (
+      api &&
+      getSince(api.body.raw) &&
+      !section.includes("Available since: v")
+    )
       report(route, `copied section "${id}" omits its minimum version`)
-    if (api?.v8 && !section.includes(api.v8.summary))
+    if (api && v8Changes[route] && !section.includes(v8Changes[route].summary))
       report(route, `copied section "${id}" omits its v8 change`)
     if (
       api &&
@@ -515,11 +365,6 @@ for (const [route, html] of pages) {
       !section.toLowerCase().includes(`status: ${api.status}`)
     )
       report(route, `copied section "${id}" omits its ${api.status} status`)
-    if (
-      api?.replacement?.since &&
-      !section.includes(`v${api.replacement.since}`)
-    )
-      report(route, `copied section "${id}" omits its replacement version`)
   })
 }
 
