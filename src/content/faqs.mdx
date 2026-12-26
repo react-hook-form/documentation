@@ -523,17 +523,42 @@ A resolver also keeps every validation rule in one schema, rather than spread ac
 [`mode`](/docs/useform#mode) and `reValidateMode` apply to the whole form. To give one field an earlier trigger, call [`trigger`](/docs/useform/trigger) from that field's `onBlur` or `onChange` option. React Hook Form stores the new value before it calls your handler:
 
 ```tsx copy
-const { register, trigger } = useForm({
-  mode: "onSubmit", // every other field validates on submit
-  defaultValues: { username: "", bio: "" },
-})
+import { useForm } from "react-hook-form"
 
-<input
-  {...register("username", {
-    required: "Choose a username",
-    onBlur: () => trigger("username"), // this field also validates on blur
-  })}
-/>
+export default function App({
+  onSubmit,
+}: {
+  onSubmit: (values: { username: string; bio: string }) => void
+}) {
+  const {
+    register,
+    handleSubmit,
+    trigger,
+    formState: { errors },
+  } = useForm({
+    mode: "onSubmit", // every other field validates on submit
+    defaultValues: { username: "", bio: "" },
+  })
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <input
+        aria-label="Username"
+        {...register("username", {
+          required: "Choose a username",
+          onBlur: () => trigger("username"), // this field also validates on blur
+        })}
+      />
+      {errors.username && <p role="alert">{errors.username.message}</p>}
+      <textarea
+        aria-label="Bio"
+        {...register("bio", { required: "Enter a bio" })}
+      />
+      {errors.bio && <p role="alert">{errors.bio.message}</p>}
+      <button type="submit">Submit</button>
+    </form>
+  )
+}
 ```
 
 When one field's validation depends on another, list it in [`deps`](/docs/useform/register#options) so both fields re-validate together. For rules that span the whole form, use the form-level [`validate`](/docs/useform#validate) option.
@@ -545,27 +570,46 @@ When one field's validation depends on another, list it in [`deps`](/docs/usefor
 Compare the values in the confirmation field's `validate` rule. Then list the confirmation field in the password field's [`deps`](/docs/useform/register#options), so it is checked again when the password changes. Without `deps`, a user who types the confirmation first keeps seeing "Passwords don't match" after fixing the password:
 
 ```tsx copy
-const {
-  register,
-  getValues,
-  formState: { errors },
-} = useForm({ defaultValues: { password: "", confirmPassword: "" } })
+import { useForm } from "react-hook-form"
 
-<input
-  type="password"
-  {...register("password", {
-    required: "Enter a password.",
-    deps: "confirmPassword",
-  })}
-/>
-<input
-  type="password"
-  {...register("confirmPassword", {
-    validate: (value) =>
-      value === getValues("password") || "Passwords don't match.",
-  })}
-/>
-{errors.confirmPassword && <p role="alert">{errors.confirmPassword.message}</p>}
+export default function App({
+  onSubmit,
+}: {
+  onSubmit: (values: { password: string; confirmPassword: string }) => void
+}) {
+  const {
+    register,
+    handleSubmit,
+    getValues,
+    formState: { errors },
+  } = useForm({ defaultValues: { password: "", confirmPassword: "" } })
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <input
+        aria-label="Password"
+        type="password"
+        {...register("password", {
+          required: "Enter a password.",
+          deps: "confirmPassword",
+        })}
+      />
+      {errors.password && <p role="alert">{errors.password.message}</p>}
+      <input
+        aria-label="Confirm password"
+        type="password"
+        {...register("confirmPassword", {
+          validate: (value) =>
+            value === getValues("password") || "Passwords don't match.",
+        })}
+      />
+      {errors.confirmPassword && (
+        <p role="alert">{errors.confirmPassword.message}</p>
+      )}
+      <button type="submit">Submit</button>
+    </form>
+  )
+}
 ```
 
 `deps` runs when the password field itself is validated: after the first submit with the default mode, or on every change with `mode: "onChange"`. With `onChange`, the message can appear under the confirmation field while the user is still typing the password, before they reach it. Don't call [`trigger`](/docs/useform/trigger) from a `validate` function to get the same effect, because validating would then start another validation. With a schema, compare the fields in a refinement on the object, such as Zod's `.refine()` with `path: ["confirmPassword"]`.
@@ -574,22 +618,39 @@ const {
 
 ## How do I show progress during async validation? {#Asyncvalidationprogress}
 
-Read `isValidating` from [`formState`](/docs/useform/formstate) for the whole form, or `validatingFields` <Since version="7.51.0" /> for a single field:
+Read `isValidating` from [`formState`](/docs/useform/formstate) for the whole form, or `validatingFields` <Since version="7.51.0" /> for a single field. In this example, leaving the username field starts the availability check:
 
 ```tsx copy
-const {
-  register,
-  formState: { errors, validatingFields },
-} = useForm({ defaultValues: { username: "" } })
+import { useForm } from "react-hook-form"
 
-<input
-  {...register("username", {
-    validate: async (value) =>
-      (await isUsernameAvailable(value)) || "That username is taken",
-  })}
-/>
-{validatingFields.username && <span>Checking…</span>}
-{errors.username && <p role="alert">{errors.username.message}</p>}
+export default function App({
+  onSubmit,
+  isUsernameAvailable,
+}: {
+  onSubmit: (values: { username: string }) => void
+  isUsernameAvailable: (value: string) => Promise<boolean>
+}) {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, validatingFields },
+  } = useForm({ mode: "onBlur", defaultValues: { username: "" } })
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <input
+        aria-label="Username"
+        {...register("username", {
+          validate: async (value) =>
+            (await isUsernameAvailable(value)) || "That username is taken",
+        })}
+      />
+      {validatingFields.username && <span>Checking…</span>}
+      {errors.username && <p role="alert">{errors.username.message}</p>}
+      <button type="submit">Submit</button>
+    </form>
+  )
+}
 ```
 
 ---
