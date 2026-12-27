@@ -24,7 +24,7 @@ This function allows you to dynamically set multiple field values at once and ha
 
 <Admonition type="important" title="Rules">
 
-- When using the callback form, the function receives a snapshot of the current form values and should return the next form values.
+- When using the callback form, treat the current form values as read-only. Return a new object (and copy any nested objects you change) rather than mutating the received values. Mutating them directly can cause the update to be treated as unchanged, so subscriptions may not run.
 
 - This method does not reset the form. Use [`reset`](/docs/useform/reset) if you need to reinitialize `defaultValues`.
 
