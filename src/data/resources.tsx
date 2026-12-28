@@ -87,19 +87,6 @@ export default {
     {
       type: "article",
       title:
-        "React Hook Form ライブラリの使い方！フォームのバリデーションを実装しよう【TypeScript】",
-      url: "https://xn--eckhu0e2b3a6i6dsh.net/react-hook-form/",
-      authorUrl: "https://twitter.com/shohei__creator",
-      author: "shohei",
-      description:
-        "HTMLで構成されるフォームに細かなバリデーションをかけるには、JavaScriptによるDOM操作が必須になります。バリデーション処理を実装する作業は手間が多いので、バリデーション用のライブラリを使う方法が現実的です。",
-      createdDateTime:
-        "Wed Nov 26 2021 15:49:30 GMT+1000 (Australian Eastern Standard Time)",
-      version: "7",
-    },
-    {
-      type: "article",
-      title:
         "How to Use React-Hook-Form to Build Beautiful Forms with Chakra UI",
       url: "https://www.freecodecamp.org/news/how-to-use-react-hook-form-with-chakra-ui/",
       authorUrl: "https://www.freecodecamp.org/news/author/georgey/",
@@ -258,14 +245,6 @@ export default {
     },
     {
       type: "article",
-      url: "https://dev.to/jodylecompte/hookify-your-react-forms-154o",
-      title: "Hookify Your React Forms",
-      author: "Jody LeCompte",
-      authorUrl: "https://dev.to/jodylecompte",
-      version: "6",
-    },
-    {
-      type: "article",
       url: "https://itnext.io/is-react-hook-form-the-future-57c6f94a2665",
       title: "Is React Hook Form the future?",
       authorUrl: "https://itnext.io/@gapur.kassym",
@@ -310,14 +289,6 @@ export default {
       title: "ทำ Multi-Step Forms ด้วย React Hook Form และ useContext",
       authorUrl: "https://medium.com/@jidapapattanang",
       author: "Jidapa Pattanang",
-      version: "6",
-    },
-    {
-      type: "article",
-      url: "https://velog.io/@iamchanii/react-hooks-form-%EC%9D%84-%EC%86%8C%EA%B0%9C%ED%95%A9%EB%8B%88%EB%8B%A4-54k0rrj6m7",
-      title: "라이브러리 추천: react-hook-form",
-      authorUrl: "https://velog.io/@iamchanii",
-      author: "이찬희",
       version: "6",
     },
     {
@@ -378,14 +349,6 @@ export default {
     },
     {
       type: "article",
-      url: "https://thewebdev.info/2020/04/29/react-hook-form-a-good-react-form-validation-library/",
-      title: "React Hook Form – a Good React Form Validation Library",
-      authorUrl: "https://thewebdev.info/author/admin/",
-      author: "John Au-Yeung",
-      version: "6",
-    },
-    {
-      type: "article",
       url: "https://www.carlrippon.com/getting-started-with-react-hook-form-with-typeScript/",
       title: "Getting started with React Hook Form with TypeScript",
       authorUrl: "https://www.carlrippon.com/",
@@ -441,15 +404,6 @@ export default {
       author: "Douglas Matoso",
       description:
         "Hey, folks! In this post I will show you how to work with forms and validation in React, in a simple and efficient way, using the React Hook Form library.",
-      version: "6",
-    },
-    {
-      type: "article",
-      title: "How to Use React-Hook-Form for Dead-Simple Forms",
-      url: "https://reedbarger.com/how-to-use-react-hook-form-for-dead-simple-forms/",
-      authorUrl: "https://twitter.com/codeartistryio",
-      author: "Reed Barger",
-      description: "",
       version: "6",
     },
     {
@@ -525,14 +479,6 @@ export default {
       authorUrl: "https://creativedesignsguru.com/blog/",
       author: "Creative Designs Guru",
       description: "",
-      version: "6",
-    },
-    {
-      type: "article",
-      url: "https://www.akashmittal.com/react-native-forms-using-react-hook-form/",
-      title: "React native forms using react-hook-form - Beginners Guide",
-      author: "Akash Mittal",
-      authorUrl: "https://www.akashmittal.com/author/akamit/",
       version: "6",
     },
     {
@@ -988,13 +934,6 @@ export default {
       title: "FullStack Bulletin Newsletter",
       description:
         "A performant, flexible and extensible React (and React Native!) forms library with easy to use for validation.",
-    },
-    {
-      type: "newsletter",
-      url: "https://syndicode.com/2019/10/30/monthly-most-popular-js-repositories-evolve-and-prosper/",
-      title: "Monthly most popular JavaScript repositories",
-      description:
-        "React Hook Form stands for React hooks for forms validation. Performant, flexible and extensible forms with easy to use for validation.",
     },
     {
       type: "newsletter",
