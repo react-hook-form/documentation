@@ -1,0 +1,328 @@
+---
+title: Advanced resolver usage
+seoTitle: "Advanced React Hook Form Resolver Patterns"
+description: Context, async checks, cross-field rules, and error handling with a schema.
+metaDescription: "Pass context to a React Hook Form resolver, run async schema validation, compare fields, show every error for a field, and fix missing errors."
+sidebar: resolverLinks
+---
+
+These patterns build on [Getting started](/resolvers/getting-started). Examples use Zod unless the feature belongs to another library.
+
+## Pass context to the schema {#Passcontexttotheschema}
+
+Some rules depend on data outside the form, such as the user's plan. Pass it through the `context` option. React Hook Form gives the current `context` to the resolver on every validation.
+
+The Yup, Joi, Vest, and Nope resolvers forward `context` to the library. In Yup, read it with a `$` prefix:
+
+```tsx copy
+import { yupResolver } from "@hookform/resolvers/yup"
+import { useForm } from "react-hook-form"
+import * as yup from "yup"
+
+const schema = yup.object({
+  company: yup
+    .string()
+    .defined()
+    .when("$plan", {
+      is: "business",
+      then: (field) => field.required("Enter your company name."),
+    }),
+})
+
+export function BillingForm({ plan }: { plan: "personal" | "business" }) {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: yupResolver(schema),
+    context: { plan },
+    defaultValues: { company: "" },
+  })
+
+  return (
+    <form onSubmit={handleSubmit((data) => console.log(data))}>
+      <input aria-label="Company" {...register("company")} />
+      {errors.company && <p role="alert">{errors.company.message}</p>}
+      <button type="submit">Save</button>
+    </form>
+  )
+}
+```
+
+Other resolvers, including Zod and Valibot, ignore `context`. Build the schema from the data instead:
+
+```tsx copy
+import { useMemo } from "react"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
+
+const createSchema = (maxSeats: number) =>
+  z.object({
+    seats: z.number().max(maxSeats, `Your plan allows ${maxSeats} seats.`),
+  })
+
+export function SeatsForm({ maxSeats }: { maxSeats: number }) {
+  const resolver = useMemo(
+    () => zodResolver(createSchema(maxSeats)),
+    [maxSeats]
+  )
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({ resolver, defaultValues: { seats: 1 } })
+
+  return (
+    <form onSubmit={handleSubmit((data) => console.log(data))}>
+      <input
+        type="number"
+        aria-label="Seats"
+        {...register("seats", { valueAsNumber: true })}
+      />
+      {errors.seats && <p role="alert">{errors.seats.message}</p>}
+      <button type="submit">Save</button>
+    </form>
+  )
+}
+```
+
+<Admonition type="important" title="New context does not validate again">
+
+When `context` or `resolver` changes, existing errors and `isValid` stay as they were until the next validation. Call [`trigger`](/docs/useform/trigger) if they must update at once.
+
+</Admonition>
+
+## Compare fields
+
+Attach the error to a field with `path`, so that it appears next to that input:
+
+```tsx copy
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
+
+const schema = z
+  .object({
+    password: z.string().min(8, "Use at least 8 characters."),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Passwords don't match.",
+  })
+
+export function PasswordForm() {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(schema),
+    mode: "onTouched",
+    defaultValues: { password: "", confirmPassword: "" },
+  })
+
+  return (
+    <form onSubmit={handleSubmit((data) => console.log(data))}>
+      <input
+        type="password"
+        aria-label="Password"
+        {...register("password", { deps: ["confirmPassword"] })}
+      />
+      {errors.password && <p role="alert">{errors.password.message}</p>}
+
+      <input
+        type="password"
+        aria-label="Confirm password"
+        {...register("confirmPassword")}
+      />
+      {errors.confirmPassword && (
+        <p role="alert">{errors.confirmPassword.message}</p>
+      )}
+      <button type="submit">Save</button>
+    </form>
+  )
+}
+```
+
+The resolver checks the whole form, but a change to one field updates only that field's error. `deps` tells React Hook Form to update `confirmPassword` as well when `password` changes.
+
+## Async validation
+
+A schema can wait for a server, for example to check that a username is free. The resolver checks the whole schema each time, so without a cache, typing in any field sends the request again. Keep the result for each value:
+
+```tsx copy
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
+
+const checks = new Map<string, Promise<boolean>>()
+
+function isUsernameFree(username: string) {
+  const cached = checks.get(username)
+  if (cached) return cached
+
+  const check = fetch(`/api/usernames/${encodeURIComponent(username)}`)
+    .then((response) => {
+      if (!response.ok) throw new Error("Username check failed")
+      return response.json()
+    })
+    .then((result: { free: boolean }) => result.free)
+    .catch(() => {
+      checks.delete(username)
+      return true
+    })
+
+  checks.set(username, check)
+  return check
+}
+
+const schema = z.object({
+  username: z
+    .string()
+    .min(3, "Use at least 3 characters.")
+    .refine(async (name) => name.length < 3 || (await isUsernameFree(name)), {
+      message: "This username is taken.",
+    }),
+  bio: z.string(),
+})
+
+export function ProfileForm() {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, validatingFields },
+  } = useForm({
+    resolver: zodResolver(schema),
+    mode: "onBlur",
+    defaultValues: { username: "", bio: "" },
+  })
+
+  return (
+    <form onSubmit={handleSubmit((data) => console.log(data))}>
+      <input aria-label="Username" {...register("username")} />
+      {validatingFields.username && <p>Checking…</p>}
+      {errors.username && <p role="alert">{errors.username.message}</p>}
+
+      <textarea aria-label="Bio" {...register("bio")} />
+      <button type="submit">Save</button>
+    </form>
+  )
+}
+```
+
+- **Validate on blur or submit.** With `mode: "onChange"`, every keystroke is a new value and a new request.
+- **Handle failed requests in the check.** If a resolver throws, `handleSubmit` rejects and the user sees no error. This example accepts the value and leaves the decision to the server.
+- **Check again on the server.** The username can be taken between the check and the submit. See [Handling server errors](/advanced-usage/server-errors).
+- **Keep the default async mode.** `mode: "sync"` in the [resolver options](/resolvers/supported-libraries#Resolveroptions) cannot run async rules.
+
+## Show every error for a field
+
+By default you get the first error for each field. Set `criteriaMode: "all"` to collect the rest in `types`. A rule type that fails more than once holds an array of messages:
+
+```tsx copy
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
+
+const schema = z.object({
+  password: z
+    .string()
+    .min(8, "Use at least 8 characters.")
+    .regex(/\d/, "Add a number.")
+    .regex(/[A-Z]/, "Add a capital letter."),
+})
+
+export function NewPasswordForm() {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(schema),
+    criteriaMode: "all",
+    defaultValues: { password: "" },
+  })
+  const messages = Object.values(errors.password?.types ?? {}).flat()
+
+  return (
+    <form onSubmit={handleSubmit((data) => console.log(data))}>
+      <input type="password" aria-label="Password" {...register("password")} />
+      {messages.length > 0 && (
+        <ul role="alert">
+          {messages.map((message) => (
+            <li key={String(message)}>{message}</li>
+          ))}
+        </ul>
+      )}
+      <button type="submit">Save</button>
+    </form>
+  )
+}
+```
+
+The [comparison table](/resolvers/supported-libraries#Resolvercomparison) shows which resolvers support this.
+
+## Troubleshooting
+
+<Troubleshoot>
+
+#### The form does not submit and shows no error
+
+<Why>
+
+The schema failed somewhere that no input displays. There are two common causes:
+
+- The schema requires a key that has no field or default value, such as an `id`.
+- A rule on the whole object has no `path`. With `zodResolver`, its error is stored under an empty key.
+
+</Why>
+
+<Fix>
+
+Log the errors with the second argument of `handleSubmit`:
+
+```tsx
+handleSubmit(onSubmit, (errors) => console.log(errors))
+```
+
+Then add the missing value to `defaultValues`, or remove the key from the form's schema. For a rule on the whole object, set a `path`. Use `root` when the error belongs to no field, and read it from `errors.root`:
+
+```tsx
+// ❌ no input shows this error
+schema.refine(hasContact, { message: "Add an email or a phone number." })
+
+// ✅ available as errors.root.message
+schema.refine(hasContact, {
+  path: ["root"],
+  message: "Add an email or a phone number.",
+})
+```
+
+</Fix>
+
+</Troubleshoot>
+
+<Troubleshoot>
+
+#### A field is missing from the submitted data
+
+<Why>
+
+`handleSubmit` receives what the schema returns. Zod's `z.object` removes keys that are not in the schema.
+
+</Why>
+
+<Fix>
+
+Add the field to the schema. To keep unknown keys, use `z.looseObject` in Zod 4. To receive the original form values instead of the schema's result, set `raw: true`:
+
+```tsx
+zodResolver(schema, undefined, { raw: true })
+```
+
+</Fix>
+
+</Troubleshoot>

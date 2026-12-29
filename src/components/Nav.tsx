@@ -14,6 +14,11 @@ const PRIMARY = [
   { href: "/get-started", label: nav.getStarted },
   { href: "/docs", label: "API", match: ["/docs"] },
   {
+    href: "/resolvers",
+    label: nav.resolvers,
+    match: ["/resolvers"],
+  },
+  {
     href: "/guides",
     label: nav.guides,
     match: ["/guides", "/integrations", "/ts", "/migrate-v7-to-v8"],

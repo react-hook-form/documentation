@@ -3,7 +3,7 @@ title: React Hook Form with Yup
 seoTitle: React Hook Form Yup Validation Guide
 description: Validate React forms with Yup schemas and yupResolver.
 metaDescription: Use React Hook Form with Yup and yupResolver. Learn installation, TypeScript inference, validation errors, schema casting, and form context.
-sidebar: integrationLinks
+sidebar: resolverLinks
 ---
 
 Use [`yupResolver`](https://github.com/react-hook-form/resolvers#yup) to connect a Yup object schema to React Hook Form. The resolver validates before submission and maps Yup errors into [`formState.errors`](/docs/useform/formstate).
@@ -67,4 +67,4 @@ useForm<FormValues, { plan: "free" | "paid" }>({
 - Avoid defining the same rule in both Yup and `register`.
 - Set `criteriaMode: "all"` when the UI should show every failing rule for a field.
 
-See [all schema resolvers](/integrations/resolvers), [`useForm`](/docs/useform), and the [TypeScript guide](/ts).
+See [all schema resolvers](/resolvers/supported-libraries), [`useForm`](/docs/useform), and the [TypeScript guide](/ts).

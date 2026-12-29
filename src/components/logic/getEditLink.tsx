@@ -13,7 +13,8 @@ export const getEditLink = (pathname: string): string => {
     return `${preFix}${content}get-started.mdx`
   } else if (
     pathname.startsWith("/advanced-usage") ||
-    pathname.startsWith("/integrations")
+    pathname.startsWith("/integrations") ||
+    pathname.startsWith("/resolvers")
   ) {
     // e.g. /advanced-usage/testing → content/advanced-usage/testing.mdx
     const docPath = pathname.split(/[?#]/)[0].substring(1)

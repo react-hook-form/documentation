@@ -16,7 +16,7 @@ Native inputs always hold strings. Your form values often need other types: a nu
 | A date from `<input type="date">`              | `valueAsDate: true`                                                                                 |
 | Any other conversion on a native input         | `setValueAs`                                                                                        |
 | A controlled component that displays text      | Keep the text in local state and store the parsed value with [`useController`](/docs/usecontroller) |
-| Conversion rules shared with the server        | A schema transform, such as `z.coerce` with [Zod](/integrations/zod)                                |
+| Conversion rules shared with the server        | A schema transform, such as `z.coerce` with [Zod](/resolvers/zod)                                   |
 
 ## Native inputs
 
@@ -147,7 +147,7 @@ For valid input, `handleSubmit` receives values such as `{ quantity: 3, discount
 
 ## Schema transforms
 
-With a [resolver](/integrations/resolvers), the schema can parse values for you. The input type (what the inputs hold) and the output type (what the schema returns) then differ. Pass both to `useForm`, and `handleSubmit` receives the parsed output:
+With a [resolver](/resolvers/supported-libraries), the schema can parse values for you. The input type (what the inputs hold) and the output type (what the schema returns) then differ. Pass both to `useForm`, and `handleSubmit` receives the parsed output:
 
 ```tsx copy
 import { useForm } from "react-hook-form"

@@ -206,7 +206,7 @@ const form = useForm<FormValues>({
 })
 ```
 
-The resolver validates the complete form and maps schema issues into `formState.errors`. See the dedicated [Zod](/integrations/zod) and [Yup](/integrations/yup) guides, or compare [all supported resolvers](/integrations/resolvers), including Valibot, ArkType, AJV, Joi, Superstruct, TypeBox, and Standard Schema.
+The resolver validates the complete form and maps schema issues into `formState.errors`. See the dedicated [Zod](/resolvers/zod) and [Yup](/resolvers/yup) guides, or compare [all supported resolvers](/resolvers/supported-libraries), including Valibot, ArkType, AJV, Joi, Superstruct, TypeBox, and Standard Schema.
 
 ---
 
@@ -367,7 +367,7 @@ Choose based on your component library, validation needs, team familiarity, and 
 | Formik          | Controlled React state                  | Hooks and components              |
 | Redux Form      | Controlled state stored through Redux   | Components and Redux integrations |
 
-React Hook Form includes built-in validation and also supports [many schema libraries](/integrations/resolvers). Check current package sizes on [Bundlephobia](https://bundlephobia.com/package/react-hook-form) and profile a representative form when performance is a deciding factor.
+React Hook Form includes built-in validation and also supports [many schema libraries](/resolvers/supported-libraries). Check current package sizes on [Bundlephobia](https://bundlephobia.com/package/react-hook-form) and profile a representative form when performance is a deciding factor.
 
 ---
 
@@ -512,7 +512,7 @@ export function ProfileForm() {
 }
 ```
 
-The official resolvers for Zod, Valibot, ArkType, Yup, and Standard Schema all infer this way. If you write `useForm<FormValues>` yourself and `FormValues` does not match the schema, TypeScript reports the mismatch on the `resolver` line. To fix it, remove the generic or derive it from the schema, as described in [input and output types](/integrations/zod#Inputandoutputtypes).
+The official resolvers for Zod, Valibot, ArkType, Yup, and Standard Schema all infer this way. If you write `useForm<FormValues>` yourself and `FormValues` does not match the schema, TypeScript reports the mismatch on the `resolver` line. To fix it, remove the generic or derive it from the schema, as described in [input and output types](/resolvers/zod#Inputandoutputtypes).
 
 A resolver also keeps every validation rule in one schema, rather than spread across `register` calls. Rules on `register` stay available for small forms where you want each rule next to its input.
 

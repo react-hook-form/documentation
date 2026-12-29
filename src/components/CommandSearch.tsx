@@ -44,6 +44,11 @@ const ANCHOR_GROUPS: { group: string; page: string; links: Pages }[] = [
   },
   { group: "Advanced", page: "/advanced-usage", links: sidebar.advancedLinks },
   {
+    group: "Schema Validation",
+    page: "/resolvers",
+    links: sidebar.resolverLinks,
+  },
+  {
     group: "Integrations",
     page: "/integrations",
     links: sidebar.integrationLinks,
@@ -61,7 +66,7 @@ const ANCHOR_GROUPS: { group: string; page: string; links: Pages }[] = [
 const TASKS: Result[] = [
   {
     title: "Validate with Zod, Yup or Valibot",
-    href: "/get-started#SchemaValidation",
+    href: "/resolvers/getting-started",
     keywords: "schema resolver zodresolver yupresolver",
   },
   {
@@ -125,13 +130,15 @@ const LOCAL_INDEX: Result[] = [
     })),
   ]),
   ...ANCHOR_GROUPS.flatMap(({ group, page, links }) =>
-    links.map((link) => ({
-      group,
-      title: link.name === "Overview" ? group : link.name,
-      href: link.pathname.startsWith("#")
-        ? `${page}${link.pathname}`
-        : link.pathname,
-    }))
+    links
+      .flatMap((link) => [link, ...(link.pages ?? [])])
+      .map((link) => ({
+        group,
+        title: link.name === "Overview" ? group : link.name,
+        href: link.pathname.startsWith("#")
+          ? `${page}${link.pathname}`
+          : link.pathname,
+      }))
   ),
   ...comparisons.map((item) => ({ ...item, group: "Compare" })),
 ]

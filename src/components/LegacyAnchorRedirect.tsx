@@ -17,7 +17,7 @@ const LEGACY_ANCHORS: Record<string, string> = {
   FormProviderPerformance: "/advanced-usage/formprovider-performance",
   ControlledmixedwithUncontrolledComponents:
     "/advanced-usage/controlled-and-uncontrolled",
-  CustomHookwithResolver: "/advanced-usage/custom-hook-with-resolver",
+  CustomHookwithResolver: "/resolvers/custom-resolvers",
   Workingwithvirtualizedlists: "/advanced-usage/virtualized-lists",
   TestingForm: "/advanced-usage/testing",
   TransformandParse: "/advanced-usage/transform-and-parse",

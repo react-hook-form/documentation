@@ -51,6 +51,18 @@ const nextConfig: NextConfig = {
         destination: `${legacySite}/:version/:path*`,
         permanent: true,
       },
+      ...[
+        ["/integrations/resolvers", "/resolvers/supported-libraries"],
+        ["/integrations/zod", "/resolvers/zod"],
+        ["/integrations/yup", "/resolvers/yup"],
+        [
+          "/advanced-usage/custom-hook-with-resolver",
+          "/resolvers/custom-resolvers",
+        ],
+      ].flatMap(([from, to]) => [
+        { source: from, destination: to, permanent: true },
+        { source: `${from}.md`, destination: `${to}.md`, permanent: true },
+      ]),
       // The API reference moved from /api/* to /docs/*; keep old backlinks alive.
       { source: "/api", destination: "/docs", permanent: true },
       { source: "/api/:path*", destination: "/docs/:path*", permanent: true },
