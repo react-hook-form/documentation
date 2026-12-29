@@ -14,7 +14,7 @@ A table with hundreds or thousands of editable rows is too slow to render in ful
 - **Built-in rules don't run.** Rules passed to `register`, such as `required` or `min`, only run for mounted inputs. An invalid row the user never scrolled to would pass validation.
 - **Focus can't reach them.** `shouldFocusError` cannot focus an input that is not in the DOM.
 
-So validate the **values** with a [schema resolver](/integrations/resolvers), which checks every row whether it is mounted or not, and scroll to the first invalid row yourself.
+So validate the **values** with a [schema resolver](/resolvers/supported-libraries), which checks every row whether it is mounted or not, and scroll to the first invalid row yourself.
 
 ## Example
 

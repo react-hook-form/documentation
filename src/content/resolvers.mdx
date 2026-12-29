@@ -1,0 +1,50 @@
+---
+title: Schema Validation
+seoTitle: "React Hook Form Schema Validation with Resolvers"
+description: Validate the whole form with Zod, Yup, Valibot, or your own rules through a resolver.
+metaDescription: "Learn what a React Hook Form resolver is, when to use schema validation instead of register rules, and how to connect Zod, Yup, Valibot, and more."
+sidebar: resolverLinks
+---
+
+A **resolver** connects React Hook Form to a validation library. You describe valid data once, in a schema, and pass it to [`useForm`](/docs/useform#resolver):
+
+```tsx
+const form = useForm({ resolver: zodResolver(schema) })
+```
+
+The [`@hookform/resolvers`](https://github.com/react-hook-form/resolvers) package has ready-made resolvers for Zod, Yup, Valibot, and [many other libraries](/resolvers/supported-libraries).
+
+## How it works
+
+1. A validation runs, for example on submit or when a field changes. The [`mode`](/docs/useform#mode) option decides when.
+2. The resolver receives **all** form values and checks them against the schema.
+3. If the values are valid, `handleSubmit` calls your submit handler with the values the schema returns.
+4. If they are not, the resolver returns errors by field name, and you read them from [`formState.errors`](/docs/useform/formstate).
+
+Inputs, `register`, and error rendering work the same way with or without a resolver.
+
+## When to use a resolver
+
+| Your form                                                       | Use                                                         |
+| --------------------------------------------------------------- | ----------------------------------------------------------- |
+| Has a few simple rules, such as `required` or `maxLength`       | [`register` rules](/docs/useform/register#options)          |
+| Already has a schema, or shares one with the server             | A resolver                                                  |
+| Needs types inferred from the validation rules                  | A resolver                                                  |
+| Converts values, such as a string to a number, while validating | A resolver                                                  |
+| Has rules that compare several fields                           | A resolver, or [`validate`](/docs/useform/register#options) |
+
+<Admonition type="important" title="Choose one per form">
+
+With a resolver, the validation rules passed to `register`, such as `required` and `validate`, do not run. Put every rule in the schema.
+
+</Admonition>
+
+## In this section
+
+- [Getting started](/resolvers/getting-started): install a resolver and validate your first form.
+- [Supported libraries](/resolvers/supported-libraries): compare every official resolver, with guides for [Zod](/resolvers/zod) and [Yup](/resolvers/yup).
+- [TypeScript inference](/resolvers/typescript): let the schema type your form, including transformed values.
+- [Custom resolvers](/resolvers/custom-resolvers): connect a library that has no official resolver, or write rules in plain TypeScript.
+- [Advanced usage](/resolvers/advanced): context, async validation, cross-field rules, and error handling.
+
+For the option itself, see [`resolver`](/docs/useform#resolver) in the `useForm` API reference.

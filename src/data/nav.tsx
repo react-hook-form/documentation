@@ -1,6 +1,7 @@
 const Nav = {
   home: "Home",
   getStarted: "Get Started",
+  resolvers: "Resolvers",
   advanced: "Advanced",
   guides: "Guides",
   tools: {

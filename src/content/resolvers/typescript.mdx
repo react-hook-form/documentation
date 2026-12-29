@@ -1,0 +1,132 @@
+---
+title: TypeScript inference with resolvers
+seoTitle: "Infer React Hook Form Types from a Schema"
+description: Let the schema type your fields, errors, and submitted data.
+metaDescription: "Infer React Hook Form types from a Zod, Yup, or Valibot schema, handle different input and output types, and type components that receive control."
+sidebar: resolverLinks
+---
+
+A schema already describes your data, so you rarely need to write a form type by hand. Pass the resolver to `useForm` without a generic, and the types come from the schema.
+
+## Input and output types {#Inputandoutputtypes}
+
+A schema has two types:
+
+- **Input**: the values the fields hold before validation. It types `register`, `defaultValues`, `watch`, and `errors`.
+- **Output**: the values the schema returns. It types the data in `handleSubmit`.
+
+They are the same until the schema converts a value or adds a default:
+
+```tsx copy
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
+
+const schema = z.object({
+  name: z.string(),
+  tags: z.string().transform((text) => text.split(",")),
+})
+
+export function PostForm() {
+  const { register, handleSubmit } = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: { name: "", tags: "" },
+  })
+
+  return (
+    <form
+      onSubmit={handleSubmit((data) => {
+        console.log(data.tags) // string[]
+      })}
+    >
+      <input {...register("name")} />
+      <input {...register("tags")} />
+      <button type="submit">Save</button>
+    </form>
+  )
+}
+```
+
+Here the `tags` field holds a `string`, and the submit handler receives a `string[]`.
+
+## Writing the types yourself
+
+`useForm` takes three generics: the input type, the [context](/resolvers/advanced#Passcontexttotheschema) type, and the output type. Write all three when you need named types:
+
+```tsx
+type PostInput = z.input<typeof schema>
+type PostOutput = z.output<typeof schema>
+
+const form = useForm<PostInput, unknown, PostOutput>({
+  resolver: zodResolver(schema),
+})
+```
+
+| Library | Input type                     | Output type                    |
+| ------- | ------------------------------ | ------------------------------ |
+| Zod     | `z.input<typeof schema>`       | `z.output<typeof schema>`      |
+| Valibot | `v.InferInput<typeof schema>`  | `v.InferOutput<typeof schema>` |
+| Yup     | `yup.InferType<typeof schema>` | `yup.InferType<typeof schema>` |
+
+<Admonition type="warning" title="One generic sets both types">
+
+`useForm<z.infer<typeof schema>>` uses the output type for the fields too. That works only when input and output are the same. Otherwise TypeScript reports an error on the `resolver` line, as shown in [Zod troubleshooting](/resolvers/zod#Troubleshooting).
+
+</Admonition>
+
+## Passing the form to other components
+
+`Control`, `UseFormReturn`, and `useFormContext` take the same three generics. Include the output type when it differs from the input:
+
+```tsx copy
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm, useFormState, type Control } from "react-hook-form"
+import { z } from "zod"
+
+const schema = z.object({
+  tags: z.string().transform((text) => text.split(",")),
+})
+
+type PostInput = z.input<typeof schema>
+type PostOutput = z.output<typeof schema>
+
+function TagsError({
+  control,
+}: {
+  control: Control<PostInput, unknown, PostOutput>
+}) {
+  const { errors } = useFormState({ control, name: "tags" })
+  return errors.tags ? <p role="alert">{errors.tags.message}</p> : null
+}
+
+export function PostForm() {
+  const { register, control, handleSubmit } = useForm<
+    PostInput,
+    unknown,
+    PostOutput
+  >({
+    resolver: zodResolver(schema),
+    defaultValues: { tags: "" },
+  })
+
+  return (
+    <form onSubmit={handleSubmit((data) => console.log(data.tags.length))}>
+      <input {...register("tags")} />
+      <TagsError control={control} />
+      <button type="submit">Save</button>
+    </form>
+  )
+}
+```
+
+## Libraries without inference
+
+Some resolvers, such as Joi and AJV, cannot tell TypeScript what the schema contains. The [comparison table](/resolvers/supported-libraries#Resolvercomparison) lists them. Write the form type yourself and keep it in step with the schema:
+
+```tsx
+type FormValues = { name: string; age: number }
+
+const form = useForm<FormValues>({ resolver: joiResolver(schema) })
+```
+
+To type a resolver you write, see [Custom resolvers](/resolvers/custom-resolvers). For the exported types, see the [TypeScript reference](/ts#Resolver).

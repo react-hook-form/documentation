@@ -24,6 +24,7 @@ const INDEX = join(ROOT, ".contentlayer/generated/Doc/_index.json")
 // Mirrors the sidebar order in the site navigation.
 const SECTIONS = [
   ["getStartedLinks", "Get Started"],
+  ["resolverLinks", "Schema Validation"],
   ["integrationLinks", "Integrations"],
   ["apiLinks", "API Reference"],
   ["tsLinks", "TypeScript"],

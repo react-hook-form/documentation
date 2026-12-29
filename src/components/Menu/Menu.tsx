@@ -12,15 +12,23 @@ function Menu({ pages = [], title }: { pages: Pages; title?: string }) {
 
   // Anchor-only sidebars (Get Started, TS, FAQs...) act as the page's table of
   // contents, so highlight whichever section is in view.
+  const getAnchor = (target: string) => {
+    const [path, anchor] = target.split("#")
+    return anchor && (!path || path === pathname) ? anchor : null
+  }
   const anchorIds = pages
-    .filter((page) => page.pathname.startsWith("#"))
-    .map((page) => page.pathname.slice(1))
-  const activeAnchor = useActiveHeading(anchorIds)
+    .flatMap((page) => [page, ...(page.pages ?? [])])
+    .map((page) => getAnchor(page.pathname))
+    .filter((anchor): anchor is string => !!anchor)
+  const activeAnchor = useActiveHeading(
+    anchorIds,
+    pages[0]?.pathname.startsWith("#")
+  )
 
-  const isActive = (target: string) =>
-    target.startsWith("#")
-      ? activeAnchor === target.slice(1)
-      : pathname === target
+  const isActive = (target: string) => {
+    const anchor = getAnchor(target)
+    return anchor ? activeAnchor === anchor : pathname === target
+  }
 
   return (
     <aside className={styles.menu} aria-label="Documentation menu">

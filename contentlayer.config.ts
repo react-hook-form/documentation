@@ -26,6 +26,7 @@ export const Doc = defineDocumentType(() => ({
         "faqLinks",
         "getStartedLinks",
         "integrationLinks",
+        "resolverLinks",
         "migrateV7ToV8Links",
       ],
       required: true,

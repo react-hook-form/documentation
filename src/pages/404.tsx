@@ -9,6 +9,7 @@ const PAGE_PATHS = [
   ...sidebar.apiLinks,
   ...sidebar.advancedLinks,
   ...sidebar.integrationLinks,
+  ...sidebar.resolverLinks,
 ]
   .flatMap((page) => [page, ...(page.pages ?? [])])
   .map((page) => page.pathname)

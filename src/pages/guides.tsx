@@ -35,7 +35,7 @@ const FOUNDATIONS: ResourceCard[] = [
   {
     title: "Validation",
     lead: "Choose built-in rules or a schema resolver and present useful error messages.",
-    href: "/get-started#SchemaValidation",
+    href: "/resolvers",
   },
   {
     title: "TypeScript",
@@ -81,7 +81,7 @@ const INTEGRATIONS: ResourceCard[] = [
   {
     title: "Schema validation",
     lead: "Use Zod, Yup, or another resolver with TypeScript and schema-driven validation.",
-    href: "/integrations/resolvers",
+    href: "/resolvers/getting-started",
   },
   {
     title: "Next.js & React 19",

@@ -88,6 +88,7 @@
   font-family: inherit;
   font-size: var(--text-sm);
   font-weight: 500;
+  white-space: nowrap;
   text-decoration: none !important;
   cursor: pointer;
   transition: var(--transition-interactive);
@@ -95,6 +96,16 @@
 
 :global(.dark) .navLink {
   color: #b8c2dc !important;
+}
+
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .inner {
+    gap: var(--space-4);
+  }
+
+  .navLink {
+    padding: 0 var(--space-2);
+  }
 }
 
 .navLink:hover,
