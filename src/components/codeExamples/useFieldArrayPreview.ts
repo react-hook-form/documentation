@@ -43,7 +43,7 @@ const Display = ({ control, index }) => {
 
 const Edit = ({ update, index, value, control }) => {
   const { register, handleSubmit } = useForm({
-    defaultValues: value
+    defaultValues: { firstName: value.firstName }
   });
 
   return (
