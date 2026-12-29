@@ -1,0 +1,139 @@
+.banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  min-height: 44px;
+  padding: var(--space-1) 48px;
+  border-bottom: 1px solid var(--color-border-muted);
+  background: linear-gradient(
+    90deg,
+    rgba(185, 165, 255, 0.12),
+    rgba(236, 89, 144, 0.2),
+    rgba(185, 165, 255, 0.12)
+  );
+  text-align: center;
+}
+
+:global(html[data-new-year="dismissed"]) .banner {
+  display: none;
+}
+
+.people {
+  display: flex;
+  margin: 0;
+  padding: 0 0 0 var(--space-2);
+  list-style: none;
+}
+
+.people li {
+  margin-left: calc(-1 * var(--space-2));
+}
+
+.people a {
+  position: relative;
+  display: block;
+  border-radius: var(--radius-full);
+}
+
+.people a:hover,
+.people a:focus-visible {
+  z-index: 1;
+  transform: translateY(-2px) scale(1.12);
+}
+
+.people img {
+  display: block;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--color-background);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  object-fit: cover;
+}
+
+.banner p {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.banner p a {
+  color: var(--color-accent-text);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+:global(.dark) .banner p a {
+  color: var(--color-link);
+}
+
+.banner p a:hover {
+  text-decoration: underline;
+}
+
+.banner button {
+  position: absolute;
+  top: 50%;
+  right: var(--space-2);
+  display: flex;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.banner button:hover {
+  color: var(--color-text);
+}
+
+.banner svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+@media (max-width: 639px) {
+  .banner {
+    flex-wrap: nowrap;
+    gap: var(--space-3);
+    padding: 6px 44px 6px var(--space-4);
+    text-align: left;
+  }
+
+  .people {
+    flex-shrink: 0;
+  }
+
+  .people li:nth-child(n + 6) {
+    display: none;
+  }
+
+  .banner p {
+    line-height: 1.4;
+  }
+
+  .banner p a {
+    display: block;
+    white-space: normal;
+  }
+
+  .banner p a span {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .people a:hover,
+  .people a:focus-visible {
+    transform: none;
+  }
+}

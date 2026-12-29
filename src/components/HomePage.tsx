@@ -9,7 +9,7 @@ import FooterContent from "./Footer"
 import FeaturesList from "./FeaturesList"
 import home from "../data/home"
 import styles from "./HomePage.module.css"
-import { SponsorsList } from "./sponsorsList"
+import NewYear, { type NewYearProps } from "./NewYear"
 import { GeneralObserver } from "./general-observer"
 import FlipNumbers from "react-flip-numbers"
 import useWindowSize from "./utils/useWindowSize"
@@ -79,7 +79,13 @@ function formatDownloads(n: number): string {
   return n.toLocaleString()
 }
 
-function HomePage({ monthlyDownloads = 0 }: { monthlyDownloads?: number }) {
+function HomePage({
+  monthlyDownloads = 0,
+  newYear,
+}: {
+  monthlyDownloads?: number
+  newYear: NewYearProps
+}) {
   const [featurePlay, setFeaturePlay] = useState(false)
   const [isolatePlay, setIsolatePlay] = useState(false)
   // const [isCardPlay, setCardPlay] = useState(false)
@@ -92,7 +98,9 @@ function HomePage({ monthlyDownloads = 0 }: { monthlyDownloads?: number }) {
   return (
     <div className={styles.root}>
       <main>
-        <Hero />
+        <Hero>
+          <NewYear {...newYear} />
+        </Hero>
 
         <GeneralObserver
           onEnter={() => {
@@ -101,8 +109,6 @@ function HomePage({ monthlyDownloads = 0 }: { monthlyDownloads?: number }) {
         >
           <FeaturesList isPlayFeature={featurePlay} />
         </GeneralObserver>
-
-        <SponsorsList />
 
         <GeneralObserver
           onEnter={() => {

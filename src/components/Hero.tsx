@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import Link from "next/link"
 import home from "../data/home"
 import FormPlayground from "./FormPlayground"
@@ -6,7 +7,7 @@ import styles from "./Hero.module.css"
 
 const INSTALL = "npm install react-hook-form"
 
-export default function Hero() {
+export default function Hero({ children }: { children?: ReactNode }) {
   const { copy, copyLabel } = useCopy()
 
   return (
@@ -40,6 +41,8 @@ export default function Hero() {
           </span>
         </button>
       </section>
+
+      {children}
 
       <section className={styles.quickStart} aria-labelledby="quick-start">
         <p className={styles.eyebrow} id="quick-start">

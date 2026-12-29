@@ -1,6 +1,7 @@
 import { Animate } from "react-simple-animate"
 import { getEditLink } from "./logic/getEditLink"
 import Nav from "./Nav"
+import NewYearBanner from "./NewYearBanner"
 import { useEffect, useState, ReactNode } from "react"
 import { useRouter } from "next/router"
 import styles from "./PageActions.module.css"
@@ -42,6 +43,7 @@ const Layout = ({ children }: { children: ReactNode }) => {
         Skip to content
       </a>
       <Nav />
+      {pathname !== "/" && <NewYearBanner />}
       <div
         key={transitionKey}
         className={pathname.startsWith("/docs/") ? "" : "pageTransition"}
