@@ -23,12 +23,12 @@
       transparent 70%
     ),
     radial-gradient(
-      ellipse 30% 45% at 85% 25%,
+      ellipse 30% 35% at 85% 25%,
       rgba(127, 156, 255, 0.1),
       transparent 70%
     ),
     radial-gradient(
-      ellipse 30% 45% at 15% 25%,
+      ellipse 30% 35% at 15% 25%,
       rgba(185, 165, 255, 0.1),
       transparent 70%
     );
