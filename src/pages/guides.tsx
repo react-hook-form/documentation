@@ -1,8 +1,10 @@
+import guides from "../data/guides.json"
+import DocPageActions from "../components/DocPageActions"
 import Link from "next/link"
 import Seo from "../components/seo"
 import Footer from "../components/Footer"
 import PageHeader from "../components/PageHeader"
-import DirectoryCards, { type ResourceCard } from "../components/DirectoryCards"
+import DirectoryCards from "../components/DirectoryCards"
 import cards from "../styles/cards.module.css"
 import styles from "../components/ResourcePage.module.css"
 import journey from "../components/GuideJourney.module.css"
@@ -26,97 +28,11 @@ const STEPS = [
   },
 ]
 
-const FOUNDATIONS: ResourceCard[] = [
-  {
-    title: "Get Started",
-    lead: "Register inputs, add validation, and handle your first submission.",
-    href: "/get-started",
-  },
-  {
-    title: "Validation",
-    lead: "Choose built-in rules or a schema resolver and present useful error messages.",
-    href: "/resolvers",
-  },
-  {
-    title: "TypeScript",
-    lead: "Work with typed form values, field paths, and reusable components.",
-    href: "/ts",
-  },
-]
-
-const PATTERNS: ResourceCard[] = [
-  {
-    title: "Edit saved data",
-    lead: "Load an existing record, reset the form, and preserve user changes during refetches.",
-    href: "/advanced-usage/editing-saved-data",
-  },
-  {
-    title: "Handle server errors",
-    lead: "Map API errors to fields, show submission feedback, and let users retry.",
-    href: "/advanced-usage/server-errors",
-  },
-  {
-    title: "Show conditional fields",
-    lead: "React to another input and decide whether hidden fields should retain their values.",
-    href: "/advanced-usage/conditional-fields",
-  },
-  {
-    title: "Build accessible forms",
-    lead: "Connect labels, hints, errors, and focus so more people can use your form.",
-    href: "/advanced-usage/accessibility",
-  },
-  {
-    title: "Create a multi-step form",
-    lead: "Validate each step and keep draft values as users move between pages.",
-    href: "/advanced-usage/multi-step-forms",
-  },
-  {
-    title: "Test validation & submission",
-    lead: "Use realistic interactions and wait for asynchronous form feedback in tests.",
-    href: "/advanced-usage/testing",
-  },
-]
-
-const INTEGRATIONS: ResourceCard[] = [
-  {
-    title: "Schema validation",
-    lead: "Use Zod, Yup, or another resolver with TypeScript and schema-driven validation.",
-    href: "/resolvers/getting-started",
-  },
-  {
-    title: "Next.js & React 19",
-    lead: "Connect Client Components, Server Actions, and server-side validation.",
-    href: "/integrations/nextjs",
-  },
-  {
-    title: "shadcn/ui",
-    lead: "Wire controlled UI components into your form with accessible field errors.",
-    href: "/integrations/shadcn-ui",
-  },
-]
-
-const ADVANCED: ResourceCard[] = [
-  {
-    title: "Advanced",
-    lead: "Explore performance, reusable forms, custom resolvers, virtualized lists, and complex patterns.",
-    href: "/advanced-usage",
-  },
-  {
-    title: "Migrate to v8",
-    lead: "Review the beta migration guide and adapt your existing application to the API changes.",
-    href: "/migrate-v7-to-v8",
-  },
-  {
-    title: "Community tutorials",
-    lead: "Explore recommended articles and videos, or find tools and integrations for your next form.",
-    href: "/resources",
-  },
-]
-
 export default function Guides() {
   return (
     <>
       <Seo
+        hasMarkdown
         title="React Hook Form Guides"
         description="Learn React Hook Form with a practical path from form fundamentals to validation, server errors, integrations, testing, and advanced patterns."
       />
@@ -143,49 +59,73 @@ export default function Guides() {
                 </li>
               ))}
             </ol>
+            <p className={journey.aside}>
+              Working with an AI assistant?{" "}
+              <a href="#ai">Use the docs with AI</a>
+            </p>
           </nav>
           <section className={styles.section} aria-labelledby="start">
             <div className={styles.sectionHeading}>
               <p className={styles.eyebrow}>Recommended starting points</p>
-              <h2 id="start">Start with the foundations</h2>
+              <h2 id="start" data-toc={guides.start.heading}>
+                {guides.start.heading}
+              </h2>
               <p>
                 New to React Hook Form? Start here. For function signatures and
                 options, keep the <Link href="/docs">API reference</Link> handy.
               </p>
             </div>
-            <DirectoryCards items={FOUNDATIONS} />
+            <DirectoryCards items={guides.start.items} />
           </section>
           <section className={styles.section} aria-labelledby="patterns">
             <div className={styles.sectionHeading}>
-              <h2 id="patterns">Solve a form problem</h2>
+              <h2 id="patterns" data-toc={guides.patterns.heading}>
+                {guides.patterns.heading}
+              </h2>
               <p>
                 Put the APIs together with practical examples for common
                 workflows. For quick answers about form behavior, check the{" "}
                 <Link href="/faqs">FAQs</Link>.
               </p>
             </div>
-            <DirectoryCards items={PATTERNS} />
+            <DirectoryCards items={guides.patterns.items} />
           </section>
           <section className={styles.section} aria-labelledby="integrations">
             <div className={styles.sectionHeading}>
-              <h2 id="integrations">Integrate your stack</h2>
+              <h2 id="integrations" data-toc={guides.integrations.heading}>
+                {guides.integrations.heading}
+              </h2>
               <p>
                 Connect validation libraries, frameworks, and UI components.
                 Browse <Link href="/integrations">all integration guides</Link>{" "}
                 for more examples.
               </p>
             </div>
-            <DirectoryCards items={INTEGRATIONS} />
+            <DirectoryCards items={guides.integrations.items} />
           </section>
           <section className={styles.section} aria-labelledby="advanced">
             <div className={styles.sectionHeading}>
-              <h2 id="advanced">Go deeper</h2>
+              <h2 id="advanced" data-toc={guides.advanced.heading}>
+                {guides.advanced.heading}
+              </h2>
               <p>
                 Ready for larger forms or a library upgrade? Continue with
                 advanced patterns, migration guidance, and community examples.
               </p>
             </div>
-            <DirectoryCards items={ADVANCED} />
+            <DirectoryCards items={guides.advanced.items} />
+          </section>
+          <section className={styles.section} aria-labelledby="ai">
+            <div className={styles.sectionHeading}>
+              <h2 id="ai">Use the docs with AI</h2>
+              <p>
+                Copy this guide list or give your assistant the{" "}
+                <a href="/llms.txt">documentation index</a> to find individual
+                Markdown pages. For debugging, start with the{" "}
+                <a href="/troubleshooting.md">troubleshooting guide</a>.
+              </p>
+              <DocPageActions slug="/guides" />
+            </div>
           </section>
         </main>
         <Footer />

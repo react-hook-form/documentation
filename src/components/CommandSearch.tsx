@@ -1,3 +1,4 @@
+import guides from "../data/guides.json"
 import { useEffect, useMemo, useRef, useState, Fragment } from "react"
 import { createPortal } from "react-dom"
 import { useRouter } from "next/router"
@@ -119,7 +120,21 @@ const LOCAL_INDEX: Result[] = [
     href: "/resources",
     keywords: "community tools videos articles",
   },
+  {
+    group: "Guides",
+    title: "Use the docs with AI",
+    href: "/guides#ai",
+    keywords: "llms.txt markdown chatgpt claude copy documentation index",
+  },
   ...TASKS,
+  ...Object.values(guides).flatMap(({ items }) =>
+    items.map(({ title, href, lead }) => ({
+      group: "Guides",
+      title,
+      href,
+      keywords: lead,
+    }))
+  ),
   ...sidebar.apiLinks.flatMap((page) => [
     { group: "API", title: page.name, href: page.pathname },
     ...(page.pages ?? []).map((child) => ({
@@ -229,7 +244,7 @@ function searchLocal(query: string, symptoms: Result[]): Result[] {
   const q = normalize(query)
   if (!q) return []
   const words = q.split(" ")
-  return [...LOCAL_INDEX, ...symptoms]
+  const matches = [...LOCAL_INDEX, ...symptoms]
     .map((item) => ({ item, rank: rankLocal(item, q, words) }))
     .filter(({ rank }) => rank >= 0)
     .sort((a, b) => {
@@ -241,8 +256,8 @@ function searchLocal(query: string, symptoms: Result[]): Result[] {
         return a.item.title.length - b.item.title.length
       return 0
     })
-    .slice(0, 6)
     .map(({ item }) => item)
+  return dedupe(matches).slice(0, 6)
 }
 
 async function searchAlgolia(
