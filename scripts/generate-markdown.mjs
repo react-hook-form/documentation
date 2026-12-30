@@ -13,6 +13,7 @@ import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 import { isPlainJavaScript } from "./code-language.mjs"
+import guides from "../src/data/guides.json" with { type: "json" }
 import comparisons from "../src/data/comparisons.json" with { type: "json" }
 import v8Changes from "../src/data/v8Changes.json" with { type: "json" }
 
@@ -24,6 +25,7 @@ const INDEX = join(ROOT, ".contentlayer/generated/Doc/_index.json")
 // Mirrors the sidebar order in the site navigation.
 const SECTIONS = [
   ["getStartedLinks", "Get Started"],
+  ["resolverLinks", "Schema Validation"],
   ["integrationLinks", "Integrations"],
   ["apiLinks", "API Reference"],
   ["tsLinks", "TypeScript"],
@@ -423,7 +425,7 @@ function renderLlmsTxt(docs) {
 
 - Package: [react-hook-form on npm](https://www.npmjs.com/package/react-hook-form)
 - Source: [github.com/react-hook-form/react-hook-form](https://github.com/react-hook-form/react-hook-form)
-- Guides and learning paths: [Guides](${SITE_URL}/guides)
+- Guides and learning paths: [Guides](${SITE_URL}/guides.md)
 - Schema resolvers (Zod, Yup, Valibot, etc.): [@hookform/resolvers](https://github.com/react-hook-form/resolvers)
 - [Troubleshooting](${SITE_URL}/troubleshooting.md): Find symptoms, error messages, causes and fixes across the API and integrations.
 - Full documentation in a single file: [llms-full.txt](${SITE_URL}/llms-full.txt)
@@ -509,8 +511,29 @@ function writeTroubleshooting(docs) {
   )
 }
 
+function renderGuides(docs) {
+  const paths = new Set(docs.map((doc) => doc.slug))
+  const sections = Object.values(guides).map(({ heading, items }) => {
+    const links = items.map(({ title, href, lead }) => {
+      if (href !== "/resources" && !paths.has(href))
+        throw new Error("Missing Markdown guide: " + href)
+      const url = SITE_URL + href + (paths.has(href) ? ".md" : "")
+      return `- [${title}](${url}): ${lead}`
+    })
+    return `## ${heading}\n\n${links.join("\n")}`
+  })
+  return (
+    [
+      "# React Hook Form guides",
+      `For v7 API details, see the [documentation index](${SITE_URL}/llms.txt). For errors and fixes, see [troubleshooting](${SITE_URL}/troubleshooting.md).`,
+      ...sections,
+    ].join("\n\n") + "\n"
+  )
+}
+
 function main() {
   const docs = sortDocs(JSON.parse(readFileSync(INDEX, "utf8")))
+  writeFileSync(join(PUBLIC_DIR, "guides.md"), renderGuides(docs))
   writeTroubleshooting(docs)
   const pages = docs.map((doc) => {
     const markdown = renderPage(doc, docs)

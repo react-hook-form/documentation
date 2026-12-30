@@ -34,11 +34,13 @@ function SEO({
   jsonLd = [],
   noindex = false,
   type = "website",
+  hasMarkdown = type === "article",
 }: {
   title: string
   description?: string
   jsonLd?: object[]
   noindex?: boolean
+  hasMarkdown?: boolean
   type?: "website" | "article"
 }) {
   const router = useRouter()
@@ -62,7 +64,7 @@ function SEO({
         <link rel="canonical" href={canonical} />
       )}
 
-      {type === "article" && (
+      {hasMarkdown && (
         <link rel="alternate" type="text/markdown" href={`${canonical}.md`} />
       )}
       <meta property="og:site_name" content={SITE_NAME} />

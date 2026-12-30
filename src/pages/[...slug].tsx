@@ -26,6 +26,7 @@ const SIDEBAR_TITLES: Record<Doc["sidebar"], string> = {
   faqLinks: "FAQs",
   getStartedLinks: "Get Started",
   integrationLinks: "Integrations",
+  resolverLinks: "Schema Validation",
   migrateV7ToV8Links: "Migrate to v8",
 }
 
@@ -47,6 +48,7 @@ function getAdjacentPages(doc: Doc) {
   const pages = (doc.pages as Pages)
     .flatMap((page) => [page, ...(page.pages ?? [])])
     .map(({ name, pathname }) => ({ name, pathname }))
+    .filter(({ pathname }) => !pathname.includes("#"))
   const index = pages.findIndex((page) => page.pathname === doc.slug)
 
   return {

@@ -1,0 +1,564 @@
+---
+title: Supported libraries
+seoTitle: "React Hook Form Resolvers: Complete Guide"
+description: Compare every official schema resolver by package, type inference, and criteria mode.
+metaDescription: Compare every official React Hook Form resolver for Zod, Yup, Valibot, ArkType, AJV, Joi, TypeBox, Standard Schema, and more.
+sidebar: resolverLinks
+---
+
+The [`@hookform/resolvers`](https://github.com/react-hook-form/resolvers) package connects external validation libraries to [`useForm`](/docs/useform). A resolver receives the complete form values, validates them against a schema, and returns normalized values and errors.
+
+## Installation
+
+Install React Hook Form, the resolver package, and your chosen schema library:
+
+```bash
+npm install react-hook-form @hookform/resolvers <validation-library>
+```
+
+Every adapter follows the same integration pattern:
+
+```tsx
+import { useForm } from "react-hook-form"
+import { libraryResolver } from "@hookform/resolvers/library"
+import { schema } from "./schema"
+
+const form = useForm({
+  resolver: libraryResolver(schema),
+})
+```
+
+## Resolver comparison
+
+“Infers values” means the resolver can infer the submitted output from its schema. `criteriaMode` describes whether the adapter can return only the first error or all errors for a field.
+
+| Schema library                              | Resolver                                                                  | Install                                 | Infers values | `criteriaMode`      |
+| ------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------- | ------------- | ------------------- |
+| [AJV](#ajv)                                 | `ajvResolver` from `@hookform/resolvers/ajv`                              | `ajv`                                   | No            | `firstError \| all` |
+| [ata-validator](#ata-validator)             | `ataResolver` from `@hookform/resolvers/ata-validator`                    | `ata-validator`                         | No            | `firstError \| all` |
+| [ArkType](#arktype)                         | `arktypeResolver` from `@hookform/resolvers/arktype`                      | `arktype`                               | Yes           | `firstError \| all` |
+| [Class Validator](#class-validator)         | `classValidatorResolver` from `@hookform/resolvers/class-validator`       | `class-validator`                       | Yes           | `firstError \| all` |
+| [computed-types](#computed-types)           | `computedTypesResolver` from `@hookform/resolvers/computed-types`         | `computed-types`                        | Yes           | `firstError`        |
+| [Effect](#effect-ts)                        | `effectTsResolver` from `@hookform/resolvers/effect-ts`                   | `effect`                                | Yes           | `firstError \| all` |
+| [fluentvalidation-ts](#fluentvalidation-ts) | `fluentValidationResolver` from `@hookform/resolvers/fluentvalidation-ts` | `fluentvalidation-ts`                   | No            | `firstError`        |
+| [io-ts](#io-ts)                             | `ioTsResolver` from `@hookform/resolvers/io-ts`                           | `io-ts`                                 | Yes           | `firstError`        |
+| [Joi](#joi)                                 | `joiResolver` from `@hookform/resolvers/joi`                              | `joi`                                   | No            | `firstError \| all` |
+| [Nope](#nope)                               | `nopeResolver` from `@hookform/resolvers/nope`                            | `nope-validator`                        | No            | `firstError`        |
+| [Standard Schema](#standard-schema)         | `standardSchemaResolver` from `@hookform/resolvers/standard-schema`       | A compatible schema library             | Yes           | `firstError \| all` |
+| [Superstruct](#superstruct)                 | `superstructResolver` from `@hookform/resolvers/superstruct`              | `superstruct`                           | Yes           | `firstError`        |
+| [typanion](#typanion)                       | `typanionResolver` from `@hookform/resolvers/typanion`                    | `typanion`                              | Yes           | `firstError`        |
+| [TypeBox](#typebox)                         | `typeboxResolver` from `@hookform/resolvers/typebox`                      | `typebox`                               | Yes           | `firstError \| all` |
+| [TypeSchema](#typeschema)                   | `typeschemaResolver` from `@hookform/resolvers/typeschema`                | `@typeschema/main` and a schema library | No            | `firstError \| all` |
+| [Valibot](#valibot)                         | `valibotResolver` from `@hookform/resolvers/valibot`                      | `valibot`                               | Yes           | `firstError \| all` |
+| [Vest](#vest)                               | `vestResolver` from `@hookform/resolvers/vest`                            | `vest`                                  | No            | `firstError \| all` |
+| [VineJS](#vine)                             | `vineResolver` from `@hookform/resolvers/vine`                            | `@vinejs/vine`                          | No            | `firstError \| all` |
+| [Yup](/resolvers/yup)                       | `yupResolver` from `@hookform/resolvers/yup`                              | `yup`                                   | Yes           | `firstError \| all` |
+| [Zod](/resolvers/zod)                       | `zodResolver` from `@hookform/resolvers/zod`                              | `zod`                                   | Yes           | `firstError \| all` |
+
+## Quick starts
+
+Each example requires a username and a password of at least 8 characters. Call the hook in your component, then use `register`, `handleSubmit`, and `errors` as in [Getting started](/resolvers/getting-started). Zod and Yup have full guides: [Zod](/resolvers/zod), [Yup](/resolvers/yup).
+
+### AJV {#ajv}
+
+Set custom messages with the `errorMessage` keyword.
+
+```bash copy
+npm install react-hook-form @hookform/resolvers ajv ajv-errors ajv-formats
+```
+
+```tsx copy
+import { ajvResolver } from "@hookform/resolvers/ajv"
+import { useForm } from "react-hook-form"
+import type { JSONSchemaType } from "ajv"
+
+type FormValues = { username: string; password: string }
+
+const schema: JSONSchemaType<FormValues> = {
+  type: "object",
+  properties: {
+    username: { type: "string", minLength: 1 },
+    password: { type: "string", minLength: 8 },
+  },
+  required: ["username", "password"],
+}
+
+export function useSignupForm() {
+  return useForm<FormValues>({
+    resolver: ajvResolver(schema),
+    defaultValues: { username: "", password: "" },
+  })
+}
+```
+
+### ArkType {#arktype}
+
+```bash copy
+npm install react-hook-form @hookform/resolvers arktype
+```
+
+```tsx copy
+import { arktypeResolver } from "@hookform/resolvers/arktype"
+import { useForm } from "react-hook-form"
+import { type } from "arktype"
+
+const schema = type({
+  username: "string > 0",
+  password: "string >= 8",
+})
+
+export function useSignupForm() {
+  return useForm({
+    resolver: arktypeResolver(schema),
+    defaultValues: { username: "", password: "" },
+  })
+}
+```
+
+### ata-validator {#ata-validator}
+
+```bash copy
+npm install react-hook-form @hookform/resolvers ata-validator
+```
+
+```tsx copy
+import { ataResolver } from "@hookform/resolvers/ata-validator"
+import { useForm } from "react-hook-form"
+
+type FormValues = { username: string; password: string }
+
+const schema = {
+  type: "object",
+  properties: {
+    username: { type: "string", minLength: 1 },
+    password: { type: "string", minLength: 8 },
+  },
+  required: ["username", "password"],
+}
+
+export function useSignupForm() {
+  return useForm<FormValues>({
+    resolver: ataResolver(schema),
+    defaultValues: { username: "", password: "" },
+  })
+}
+```
+
+### Class Validator {#class-validator}
+
+Set `experimentalDecorators` to `true` in your `tsconfig.json`.
+
+```bash copy
+npm install react-hook-form @hookform/resolvers class-validator class-transformer reflect-metadata
+```
+
+```tsx copy
+import { classValidatorResolver } from "@hookform/resolvers/class-validator"
+import { useForm } from "react-hook-form"
+import "reflect-metadata"
+import { IsNotEmpty, MinLength } from "class-validator"
+
+class Signup {
+  @IsNotEmpty()
+  username!: string
+
+  @MinLength(8)
+  password!: string
+}
+
+export function useSignupForm() {
+  return useForm({
+    resolver: classValidatorResolver(Signup),
+    defaultValues: { username: "", password: "" },
+  })
+}
+```
+
+### computed-types {#computed-types}
+
+TypeScript cannot find this package's types when `moduleResolution` is `bundler`, so values are not inferred with that setting.
+
+```bash copy
+npm install react-hook-form @hookform/resolvers computed-types
+```
+
+```tsx copy
+import { computedTypesResolver } from "@hookform/resolvers/computed-types"
+import { useForm } from "react-hook-form"
+import Schema, { string } from "computed-types"
+
+const schema = Schema({
+  username: string.min(1),
+  password: string.min(8),
+})
+
+export function useSignupForm() {
+  return useForm({
+    resolver: computedTypesResolver(schema),
+    defaultValues: { username: "", password: "" },
+  })
+}
+```
+
+### Effect {#effect-ts}
+
+Requires Effect 4.
+
+```bash copy
+npm install react-hook-form @hookform/resolvers effect
+```
+
+```tsx copy
+import { effectTsResolver } from "@hookform/resolvers/effect-ts"
+import { useForm } from "react-hook-form"
+import { Schema } from "effect"
+
+const schema = Schema.Struct({
+  username: Schema.String.check(Schema.isNonEmpty()),
+  password: Schema.String.check(Schema.isMinLength(8)),
+})
+
+export function useSignupForm() {
+  return useForm({
+    resolver: effectTsResolver(schema),
+    defaultValues: { username: "", password: "" },
+  })
+}
+```
+
+### fluentvalidation-ts {#fluentvalidation-ts}
+
+For an `AsyncValidator`, use `fluentAsyncValidationResolver` from the same path.
+
+```bash copy
+npm install react-hook-form @hookform/resolvers fluentvalidation-ts
+```
+
+```tsx copy
+import { fluentValidationResolver } from "@hookform/resolvers/fluentvalidation-ts"
+import { useForm } from "react-hook-form"
+import { Validator } from "fluentvalidation-ts"
+
+type FormValues = { username: string; password: string }
+
+class SignupValidator extends Validator<FormValues> {
+  constructor() {
+    super()
+    this.ruleFor("username").notEmpty()
+    this.ruleFor("password").minLength(8)
+  }
+}
+
+export function useSignupForm() {
+  return useForm<FormValues>({
+    resolver: fluentValidationResolver(new SignupValidator()),
+    defaultValues: { username: "", password: "" },
+  })
+}
+```
+
+### io-ts {#io-ts}
+
+```bash copy
+npm install react-hook-form @hookform/resolvers io-ts fp-ts
+```
+
+```tsx copy
+import { ioTsResolver } from "@hookform/resolvers/io-ts"
+import { useForm } from "react-hook-form"
+import * as t from "io-ts"
+
+const minLength = (length: number) =>
+  t.refinement(t.string, (text) => text.length >= length)
+
+const schema = t.type({
+  username: minLength(1),
+  password: minLength(8),
+})
+
+export function useSignupForm() {
+  return useForm({
+    resolver: ioTsResolver(schema),
+    defaultValues: { username: "", password: "" },
+  })
+}
+```
+
+### Joi {#joi}
+
+```bash copy
+npm install react-hook-form @hookform/resolvers joi
+```
+
+```tsx copy
+import { joiResolver } from "@hookform/resolvers/joi"
+import { useForm } from "react-hook-form"
+import Joi from "joi"
+
+type FormValues = { username: string; password: string }
+
+const schema = Joi.object({
+  username: Joi.string().required(),
+  password: Joi.string().min(8).required(),
+})
+
+export function useSignupForm() {
+  return useForm<FormValues>({
+    resolver: joiResolver(schema),
+    defaultValues: { username: "", password: "" },
+  })
+}
+```
+
+### Nope {#nope}
+
+```bash copy
+npm install react-hook-form @hookform/resolvers nope-validator
+```
+
+```tsx copy
+import { nopeResolver } from "@hookform/resolvers/nope"
+import { useForm } from "react-hook-form"
+import Nope from "nope-validator"
+
+type FormValues = { username: string; password: string }
+
+const schema = Nope.object().shape({
+  username: Nope.string().required(),
+  password: Nope.string().atLeast(8, "Too short").required(),
+})
+
+export function useSignupForm() {
+  return useForm<FormValues>({
+    resolver: nopeResolver(schema),
+    defaultValues: { username: "", password: "" },
+  })
+}
+```
+
+### Standard Schema {#standard-schema}
+
+Works with every library that implements the Standard Schema interface, so you can change libraries and keep the resolver. This example uses Zod.
+
+```bash copy
+npm install react-hook-form @hookform/resolvers zod
+```
+
+```tsx copy
+import { standardSchemaResolver } from "@hookform/resolvers/standard-schema"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
+
+const schema = z.object({
+  username: z.string().min(1),
+  password: z.string().min(8),
+})
+
+export function useSignupForm() {
+  return useForm({
+    resolver: standardSchemaResolver(schema),
+    defaultValues: { username: "", password: "" },
+  })
+}
+```
+
+### Superstruct {#superstruct}
+
+```bash copy
+npm install react-hook-form @hookform/resolvers superstruct
+```
+
+```tsx copy
+import { superstructResolver } from "@hookform/resolvers/superstruct"
+import { useForm } from "react-hook-form"
+import { nonempty, object, size, string } from "superstruct"
+
+const schema = object({
+  username: nonempty(string()),
+  password: size(string(), 8, 100),
+})
+
+export function useSignupForm() {
+  return useForm({
+    resolver: superstructResolver(schema),
+    defaultValues: { username: "", password: "" },
+  })
+}
+```
+
+### typanion {#typanion}
+
+```bash copy
+npm install react-hook-form @hookform/resolvers typanion
+```
+
+```tsx copy
+import { typanionResolver } from "@hookform/resolvers/typanion"
+import { useForm } from "react-hook-form"
+import * as t from "typanion"
+
+const schema = t.isObject({
+  username: t.cascade(t.isString(), t.hasMinLength(1)),
+  password: t.cascade(t.isString(), t.hasMinLength(8)),
+})
+
+export function useSignupForm() {
+  return useForm({
+    resolver: typanionResolver(schema),
+    defaultValues: { username: "", password: "" },
+  })
+}
+```
+
+### TypeBox {#typebox}
+
+Requires TypeBox 1, published as `typebox`. The older `@sinclair/typebox` package is not supported.
+
+```bash copy
+npm install react-hook-form @hookform/resolvers typebox
+```
+
+```tsx copy
+import { typeboxResolver } from "@hookform/resolvers/typebox"
+import { useForm } from "react-hook-form"
+import { Type } from "typebox"
+
+const schema = Type.Object({
+  username: Type.String({ minLength: 1 }),
+  password: Type.String({ minLength: 8 }),
+})
+
+export function useSignupForm() {
+  return useForm({
+    resolver: typeboxResolver(schema),
+    defaultValues: { username: "", password: "" },
+  })
+}
+```
+
+### TypeSchema {#typeschema}
+
+TypeSchema wraps other schema libraries. This example uses Zod.
+
+```bash copy
+npm install react-hook-form @hookform/resolvers @typeschema/main @typeschema/zod zod
+```
+
+```tsx copy
+import { typeschemaResolver } from "@hookform/resolvers/typeschema"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
+
+type FormValues = { username: string; password: string }
+
+const schema = z.object({
+  username: z.string().min(1),
+  password: z.string().min(8),
+})
+
+export function useSignupForm() {
+  return useForm<FormValues>({
+    resolver: typeschemaResolver(schema),
+    defaultValues: { username: "", password: "" },
+  })
+}
+```
+
+### Valibot {#valibot}
+
+```bash copy
+npm install react-hook-form @hookform/resolvers valibot
+```
+
+```tsx copy
+import { valibotResolver } from "@hookform/resolvers/valibot"
+import { useForm } from "react-hook-form"
+import * as v from "valibot"
+
+const schema = v.object({
+  username: v.pipe(v.string(), v.nonEmpty()),
+  password: v.pipe(v.string(), v.minLength(8)),
+})
+
+export function useSignupForm() {
+  return useForm({
+    resolver: valibotResolver(schema),
+    defaultValues: { username: "", password: "" },
+  })
+}
+```
+
+### Vest {#vest}
+
+```bash copy
+npm install react-hook-form @hookform/resolvers vest
+```
+
+```tsx copy
+import { vestResolver } from "@hookform/resolvers/vest"
+import { useForm } from "react-hook-form"
+import { create, enforce, test } from "vest"
+
+type FormValues = { username: string; password: string }
+
+const suite = create((data: FormValues) => {
+  test("username", "Enter a username.", () => {
+    enforce(data.username).isNotEmpty()
+  })
+  test("password", "Use at least 8 characters.", () => {
+    enforce(data.password).longerThanOrEquals(8)
+  })
+})
+
+export function useSignupForm() {
+  return useForm<FormValues>({
+    resolver: vestResolver(suite),
+    defaultValues: { username: "", password: "" },
+  })
+}
+```
+
+### VineJS {#vine}
+
+Pass the inferred type to `useForm`. Without it, the submitted data is `unknown`.
+
+```bash copy
+npm install react-hook-form @hookform/resolvers @vinejs/vine
+```
+
+```tsx copy
+import { vineResolver } from "@hookform/resolvers/vine"
+import { useForm } from "react-hook-form"
+import vine from "@vinejs/vine"
+import type { Infer } from "@vinejs/vine/types"
+
+const schema = vine.create({
+  username: vine.string().minLength(1),
+  password: vine.string().minLength(8),
+})
+
+type FormValues = Infer<typeof schema>
+
+export function useSignupForm() {
+  return useForm<FormValues>({
+    resolver: vineResolver(schema),
+    defaultValues: { username: "", password: "" },
+  })
+}
+```
+
+## Resolver options
+
+Most resolvers take up to three arguments:
+
+```tsx
+zodResolver(schema, schemaOptions, { mode: "sync", raw: true })
+```
+
+- **`schemaOptions`** is passed to the library's own validate or parse function.
+- **`mode: "sync"`** uses the library's synchronous API. Use it only when no rule is async. Zod, Yup, Joi, Class Validator, and Vest support it, and are async by default. AJV is the opposite: it is sync by default, and `mode: "async"` turns on async schemas.
+- **`raw: true`** submits the original form values instead of the schema's result. Zod, Yup, Valibot, ArkType, Standard Schema, Class Validator, Effect, Superstruct, typanion, TypeSchema, and VineJS support it.
+
+When the table says a resolver does not infer values, [pass a form type to `useForm`](/resolvers/typescript#Librarieswithoutinference).
+
+For complete examples, see the [Zod guide](/resolvers/zod) and [Yup guide](/resolvers/yup). If yours is not listed, use [Standard Schema](https://standardschema.dev/) if it supports it, or write a [custom resolver](/resolvers/custom-resolvers).

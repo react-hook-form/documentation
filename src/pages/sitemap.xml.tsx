@@ -10,6 +10,7 @@ const STATIC_PATHS = [
   "/ts",
   "/advanced-usage",
   "/faqs",
+  "/resolvers",
   "/integrations",
   "/migrate-v7-to-v8",
   "/dev-tools",

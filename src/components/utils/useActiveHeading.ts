@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 
 // Tracks which of the given heading ids was most recently scrolled past the
 // top band of the viewport, for scroll-spy highlighting.
-export default function useActiveHeading(ids: string[]) {
+export default function useActiveHeading(ids: string[], startAtFirst = true) {
   const [active, setActive] = useState<string | null>(null)
   const key = ids.join(",")
 
@@ -21,7 +21,11 @@ export default function useActiveHeading(ids: string[]) {
       const atBottom =
         window.innerHeight + window.scrollY >=
         document.documentElement.scrollHeight - 4
-      setActive(atBottom ? ids[ids.length - 1] : (current ?? ids[0]))
+      setActive(
+        atBottom
+          ? ids[ids.length - 1]
+          : (current ?? (startAtFirst ? ids[0] : null))
+      )
     }
 
     update()

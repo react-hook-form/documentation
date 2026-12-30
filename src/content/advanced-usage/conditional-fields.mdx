@@ -105,7 +105,7 @@ Submitting a personal account gives `{ accountType: "personal" }`, with no compa
 
 ## Schema validation
 
-A [resolver](/integrations/resolvers) validates the form values, not the mounted inputs. Hidden fields with stale values are still checked, so express the condition in the schema itself. A Zod discriminated union also gives you precise types:
+A [resolver](/resolvers/supported-libraries) validates the form values, not the mounted inputs. Hidden fields with stale values are still checked, so express the condition in the schema itself. A Zod discriminated union also gives you precise types:
 
 ```tsx copy
 import { useForm, useWatch } from "react-hook-form"

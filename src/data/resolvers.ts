@@ -51,7 +51,11 @@ const resolvers: { name: string; path: string; url: string }[] = [
     path: "typebox",
     url: "https://github.com/sinclairzx81/typebox",
   },
-  { name: "TypeSchema", path: "typeschema", url: "https://typeschema.com" },
+  {
+    name: "TypeSchema",
+    path: "typeschema",
+    url: "https://github.com/decs/typeschema",
+  },
   {
     name: "Effect",
     path: "effect-ts",
@@ -66,7 +70,7 @@ const resolvers: { name: string; path: string; url: string }[] = [
   {
     name: "ata-validator",
     path: "ata-validator",
-    url: "https://github.com/nicholasgasior/ata-validator",
+    url: "https://github.com/ata-core/ata-validator",
   },
 ]
 

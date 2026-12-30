@@ -36,10 +36,6 @@ export const advancedLinks: Pages = [
   { name: "Connect form", pathname: "/advanced-usage/connect-form" },
   { name: "Error messages", pathname: "/advanced-usage/error-messages" },
   {
-    name: "Custom resolver",
-    pathname: "/advanced-usage/custom-hook-with-resolver",
-  },
-  {
     name: "Isolating form subscriptions",
     pathname: "/advanced-usage/isolating-subscriptions",
   },
@@ -609,11 +605,63 @@ export const getStartedLinks: Pages = [
   },
 ]
 
+export const resolverLinks: Pages = [
+  { name: "Overview", pathname: "/resolvers" },
+  { name: "Getting started", pathname: "/resolvers/getting-started" },
+  {
+    name: "Supported libraries",
+    pathname: "/resolvers/supported-libraries",
+    pages: [
+      { name: "Zod", pathname: "/resolvers/zod" },
+      { name: "Yup", pathname: "/resolvers/yup" },
+      { name: "AJV", pathname: "/resolvers/supported-libraries#ajv" },
+      { name: "ArkType", pathname: "/resolvers/supported-libraries#arktype" },
+      {
+        name: "ata-validator",
+        pathname: "/resolvers/supported-libraries#ata-validator",
+      },
+      {
+        name: "Class Validator",
+        pathname: "/resolvers/supported-libraries#class-validator",
+      },
+      {
+        name: "computed-types",
+        pathname: "/resolvers/supported-libraries#computed-types",
+      },
+      { name: "Effect", pathname: "/resolvers/supported-libraries#effect-ts" },
+      {
+        name: "fluentvalidation-ts",
+        pathname: "/resolvers/supported-libraries#fluentvalidation-ts",
+      },
+      { name: "io-ts", pathname: "/resolvers/supported-libraries#io-ts" },
+      { name: "Joi", pathname: "/resolvers/supported-libraries#joi" },
+      { name: "Nope", pathname: "/resolvers/supported-libraries#nope" },
+      {
+        name: "Standard Schema",
+        pathname: "/resolvers/supported-libraries#standard-schema",
+      },
+      {
+        name: "Superstruct",
+        pathname: "/resolvers/supported-libraries#superstruct",
+      },
+      { name: "typanion", pathname: "/resolvers/supported-libraries#typanion" },
+      { name: "TypeBox", pathname: "/resolvers/supported-libraries#typebox" },
+      {
+        name: "TypeSchema",
+        pathname: "/resolvers/supported-libraries#typeschema",
+      },
+      { name: "Valibot", pathname: "/resolvers/supported-libraries#valibot" },
+      { name: "Vest", pathname: "/resolvers/supported-libraries#vest" },
+      { name: "VineJS", pathname: "/resolvers/supported-libraries#vine" },
+    ],
+  },
+  { name: "TypeScript inference", pathname: "/resolvers/typescript" },
+  { name: "Custom resolvers", pathname: "/resolvers/custom-resolvers" },
+  { name: "Advanced usage", pathname: "/resolvers/advanced" },
+]
+
 export const integrationLinks: Pages = [
   { name: "Overview", pathname: "/integrations" },
-  { name: "Schema Resolvers", pathname: "/integrations/resolvers" },
-  { name: "Zod", pathname: "/integrations/zod" },
-  { name: "Yup", pathname: "/integrations/yup" },
   { name: "Next.js", pathname: "/integrations/nextjs" },
   { name: "shadcn/ui", pathname: "/integrations/shadcn-ui" },
   { name: "React 19", pathname: "/integrations/react-19" },

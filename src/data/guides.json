@@ -1,0 +1,97 @@
+{
+  "start": {
+    "heading": "Start with the foundations",
+    "items": [
+      {
+        "title": "Get Started",
+        "lead": "Register inputs, add validation, and handle your first submission.",
+        "href": "/get-started"
+      },
+      {
+        "title": "Validation",
+        "lead": "Choose built-in rules or a schema resolver and present useful error messages.",
+        "href": "/resolvers"
+      },
+      {
+        "title": "TypeScript",
+        "lead": "Work with typed form values, field paths, and reusable components.",
+        "href": "/ts"
+      }
+    ]
+  },
+  "patterns": {
+    "heading": "Solve a form problem",
+    "items": [
+      {
+        "title": "Edit saved data",
+        "lead": "Load an existing record, reset the form, and preserve user changes during refetches.",
+        "href": "/advanced-usage/editing-saved-data"
+      },
+      {
+        "title": "Handle server errors",
+        "lead": "Map API errors to fields, show submission feedback, and let users retry.",
+        "href": "/advanced-usage/server-errors"
+      },
+      {
+        "title": "Show conditional fields",
+        "lead": "React to another input and decide whether hidden fields should retain their values.",
+        "href": "/advanced-usage/conditional-fields"
+      },
+      {
+        "title": "Build accessible forms",
+        "lead": "Connect labels, hints, errors, and focus so more people can use your form.",
+        "href": "/advanced-usage/accessibility"
+      },
+      {
+        "title": "Create a multi-step form",
+        "lead": "Validate each step and keep draft values as users move between pages.",
+        "href": "/advanced-usage/multi-step-forms"
+      },
+      {
+        "title": "Test validation & submission",
+        "lead": "Use realistic interactions and wait for asynchronous form feedback in tests.",
+        "href": "/advanced-usage/testing"
+      }
+    ]
+  },
+  "integrations": {
+    "heading": "Integrate your stack",
+    "items": [
+      {
+        "title": "Schema validation",
+        "lead": "Use Zod, Yup, or another resolver with TypeScript and schema-driven validation.",
+        "href": "/resolvers/getting-started"
+      },
+      {
+        "title": "Next.js & React 19",
+        "lead": "Connect Client Components, Server Actions, and server-side validation.",
+        "href": "/integrations/nextjs"
+      },
+      {
+        "title": "shadcn/ui",
+        "lead": "Wire controlled UI components into your form with accessible field errors.",
+        "href": "/integrations/shadcn-ui"
+      }
+    ]
+  },
+  "advanced": {
+    "heading": "Go deeper",
+    "items": [
+      {
+        "title": "Advanced",
+        "lead": "Explore performance, reusable forms, custom resolvers, virtualized lists, and complex patterns.",
+        "href": "/advanced-usage"
+      },
+      {
+        "title": "Migrate to v8",
+        "lead": "Review the beta migration guide and adapt your existing application to the API changes.",
+        "href": "/migrate-v7-to-v8"
+      },
+      {
+        "title": "Community tutorials",
+        "lead": "Explore recommended articles and videos, or find tools and integrations for your next form.",
+        "href": "/resources"
+      }
+    ]
+  }
+}

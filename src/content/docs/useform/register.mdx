@@ -152,6 +152,12 @@ register('test', { required: false }); // ✅ explicitly disables the required r
 
     <li>There are certain keywords that should be avoided to prevent conflicts with type checks. They are `ref` and `_f`.</li>
 
+<li>
+  React Hook Form follows native input behavior by default. Use{" "}
+  <code>valueAsNumber</code>, <code>valueAsDate</code>, <code>setValueAs</code>,
+  or a custom transformation when you need explicit type conversion.
+</li>
+
 </ul>
 
 </Admonition>

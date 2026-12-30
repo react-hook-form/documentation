@@ -1,0 +1,168 @@
+---
+title: Getting started with resolvers
+seoTitle: "Get Started with React Hook Form Resolvers"
+description: Install a resolver and validate your first form with a schema.
+metaDescription: "Add schema validation to React Hook Form step by step: install a resolver, write a schema with Zod, Yup, or Valibot, and display its errors."
+sidebar: resolverLinks
+---
+
+This guide builds a sign-up form with schema validation. The steps are the same for every [supported library](/resolvers/supported-libraries).
+
+## 1. Install
+
+Install `@hookform/resolvers` and a schema library:
+
+<TabGroup buttonLabels={["Zod", "Yup", "Valibot"]}>
+
+```bash copy
+npm install react-hook-form @hookform/resolvers zod
+```
+
+```bash copy
+npm install react-hook-form @hookform/resolvers yup
+```
+
+```bash copy
+npm install react-hook-form @hookform/resolvers valibot
+```
+
+</TabGroup>
+
+## 2. Write a schema and connect it
+
+Each key in the schema matches the name of a field. Import the resolver from the path for your library:
+
+<TabGroup buttonLabels={["Zod", "Yup", "Valibot"]}>
+
+```tsx copy
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
+
+const schema = z.object({
+  email: z.string().email("Enter a valid email address."),
+  password: z.string().min(8, "Use at least 8 characters."),
+})
+
+export default function SignupForm() {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: { email: "", password: "" },
+  })
+
+  return (
+    <form noValidate onSubmit={handleSubmit((data) => console.log(data))}>
+      <label htmlFor="email">Email</label>
+      <input id="email" type="email" {...register("email")} />
+      {errors.email && <p role="alert">{errors.email.message}</p>}
+
+      <label htmlFor="password">Password</label>
+      <input id="password" type="password" {...register("password")} />
+      {errors.password && <p role="alert">{errors.password.message}</p>}
+
+      <button type="submit">Sign up</button>
+    </form>
+  )
+}
+```
+
+```tsx copy
+import { yupResolver } from "@hookform/resolvers/yup"
+import { useForm } from "react-hook-form"
+import * as yup from "yup"
+
+const schema = yup.object({
+  email: yup
+    .string()
+    .required("Enter your email address.")
+    .email("Enter a valid email address."),
+  password: yup
+    .string()
+    .required("Enter a password.")
+    .min(8, "Use at least 8 characters."),
+})
+
+export default function SignupForm() {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: yupResolver(schema),
+    defaultValues: { email: "", password: "" },
+  })
+
+  return (
+    <form noValidate onSubmit={handleSubmit((data) => console.log(data))}>
+      <label htmlFor="email">Email</label>
+      <input id="email" type="email" {...register("email")} />
+      {errors.email && <p role="alert">{errors.email.message}</p>}
+
+      <label htmlFor="password">Password</label>
+      <input id="password" type="password" {...register("password")} />
+      {errors.password && <p role="alert">{errors.password.message}</p>}
+
+      <button type="submit">Sign up</button>
+    </form>
+  )
+}
+```
+
+```tsx copy
+import { valibotResolver } from "@hookform/resolvers/valibot"
+import { useForm } from "react-hook-form"
+import * as v from "valibot"
+
+const schema = v.object({
+  email: v.pipe(v.string(), v.email("Enter a valid email address.")),
+  password: v.pipe(v.string(), v.minLength(8, "Use at least 8 characters.")),
+})
+
+export default function SignupForm() {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: valibotResolver(schema),
+    defaultValues: { email: "", password: "" },
+  })
+
+  return (
+    <form noValidate onSubmit={handleSubmit((data) => console.log(data))}>
+      <label htmlFor="email">Email</label>
+      <input id="email" type="email" {...register("email")} />
+      {errors.email && <p role="alert">{errors.email.message}</p>}
+
+      <label htmlFor="password">Password</label>
+      <input id="password" type="password" {...register("password")} />
+      {errors.password && <p role="alert">{errors.password.message}</p>}
+
+      <button type="submit">Sign up</button>
+    </form>
+  )
+}
+```
+
+</TabGroup>
+
+- **Define the schema outside the component** so it is created once.
+- **Leave out the `useForm` generic.** The schema already types `register`, `errors`, and `data`. See [TypeScript inference](/resolvers/typescript).
+- **Set `defaultValues` for every field.** Without them, a field the user never touched can reach the schema as `undefined`.
+
+## 3. Handle numbers and empty inputs
+
+HTML inputs hold strings, so two kinds of rules often surprise people:
+
+- **Numbers.** `<input type="number">` gives the schema a string. Convert it with `register("age", { valueAsNumber: true })`, or in the schema. See [Transform and parse](/advanced-usage/transform-and-parse).
+- **Required text.** An empty input is `""`, which is still a valid string in Zod and Valibot. Add a minimum length, such as `z.string().min(1, "Enter your name.")`.
+
+## Next steps
+
+- Read the [Zod](/resolvers/zod) or [Yup](/resolvers/yup) guide for library-specific details.
+- Validate on the server with the same schema. See [Server Actions](/advanced-usage/server-actions).
+- Compare fields or check data on a server in [Advanced usage](/resolvers/advanced).

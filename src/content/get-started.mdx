@@ -104,7 +104,7 @@ Use `defaultValues` for the initial value of every field. This gives React Hook 
 | If you want to…                               | Continue with…                                                                                      |
 | --------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | Validate native inputs                        | [Register fields](/get-started#Registerfields) and [Apply validation](/get-started#Applyvalidation) |
-| Use Zod, Yup, or another schema library       | [Schema validation](/get-started#SchemaValidation) or [integration guides](/integrations)           |
+| Use Zod, Yup, or another schema library       | [Schema validation](/get-started#SchemaValidation) or [resolver guides](/resolvers)                 |
 | Connect shadcn/ui, MUI, React-Select, or AntD | [Controlled inputs](/get-started#IntegratingControlledInputs)                                       |
 | Submit to an API or Server Action             | [Form component](/docs/useform/form)                                                                |
 | Build with React Native                       | [React Native](/get-started#ReactNative)                                                            |
@@ -744,8 +744,6 @@ function App() {
 
 React Hook Form supports schema validation through the [`resolver`](/docs/useform#resolver) option. A resolver runs your schema against the complete form data and returns typed values or validation errors. Supported libraries include:
 
-For complete TypeScript examples with Zod and Yup, see the [React Hook Form integration guides](/integrations).
-
 <ul style={{ columns: "200px 2", columnGap: "2rem" }}>
   <li>
     <a href="https://github.com/jquense/yup">Yup</a>
@@ -812,7 +810,7 @@ For complete TypeScript examples with Zod and Yup, see the [React Hook Form inte
   </li>
 </ul>
 
-See the full, up-to-date list in the [`@hookform/resolvers`](https://github.com/react-hook-form/resolvers) repo.
+For TypeScript, custom resolvers, and async validation, see the [Schema Validation](/resolvers) section.
 
 **Step 1:** Install `Yup` into your project.
 
@@ -985,7 +983,7 @@ Choose the path that matches what you are building next.
   <NextStep href="/docs/useform" title="Explore the API">
     Understand every useForm option, method, and form-state property.
   </NextStep>
-  <NextStep href="/integrations" title="Add schema validation">
+  <NextStep href="/resolvers" title="Add schema validation">
     Connect Zod, Yup, Valibot, or another supported resolver.
   </NextStep>
   <NextStep href="/advanced-usage" title="Build advanced forms">

@@ -60,6 +60,12 @@
   line-height: 1.5;
 }
 
+.aside {
+  margin: var(--space-6) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
 .step:hover .number {
   border-color: var(--color-accent-text);
   background: var(--color-surface);

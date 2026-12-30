@@ -46,7 +46,7 @@
   },
   {
     "title": "Zod vs Yup vs Valibot and other resolvers",
-    "href": "/integrations/resolvers#Resolvercomparison",
+    "href": "/resolvers/supported-libraries#Resolvercomparison",
     "keywords": "schema validation library joi ajv vest arktype"
   },
   {

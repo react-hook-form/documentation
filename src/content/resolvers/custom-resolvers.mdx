@@ -1,12 +1,12 @@
 ---
-title: Custom resolver
+title: Custom resolvers
 seoTitle: "Custom Resolvers in React Hook Form"
 description: Write a resolver to plug any validation library into the form.
 metaDescription: "Write a custom React Hook Form resolver to integrate any validation library, map its errors to FieldErrors, and keep the result type-safe."
-sidebar: advancedLinks
+sidebar: resolverLinks
 ---
 
-A resolver is a function that validates the whole form at once. React Hook Form calls it instead of running the built-in `register` rules, then shows the errors it returns. The official [`@hookform/resolvers`](/integrations/resolvers) package already covers Zod, Yup, Valibot, and many other libraries, so check it before writing your own. Write a custom resolver when you need to:
+A resolver is a function that validates the whole form at once. React Hook Form calls it instead of running the built-in `register` rules, then shows the errors it returns. The official [`@hookform/resolvers`](/resolvers/supported-libraries) package already covers Zod, Yup, Valibot, and many other libraries, so check it before writing your own. Write a custom resolver when you need to:
 
 - validate with an in-house or unsupported library,
 - express cross-field rules in plain TypeScript, or
@@ -190,5 +190,5 @@ Define the resolver outside the component, or memoize it with `useMemo`, so it k
 
 - **Built-in rules are ignored.** With a resolver, rules passed to `register`, such as `required`, do not run. Put every rule in the resolver.
 - **Keep one error per field.** If your validator reports several issues for a field, keep the first, as the adapter does, unless you use `criteriaMode: "all"`. In that mode, add every message under `types`, for example `{ type: "minLength", message, types: { minLength: message, pattern: otherMessage } }`.
-- **Async validation.** Resolvers can be async, for example to check a username on the server. They run on every validation, so debounce or cache network checks, or run them only on submit.
+- **Async validation.** Resolvers can be async, for example to check a username on the server. They run on every validation, so cache network checks, as in [async validation](/resolvers/advanced#Asyncvalidation).
 - **Types.** Annotate the resolver as `Resolver<FormValues>`, or `Resolver<FormValues, Context>`, so `values` and the returned errors are checked against your form type.
