@@ -505,12 +505,16 @@ export const migrateV7ToV8Links: Pages = [
     pathname: "#DevTools",
   },
   {
-    name: "Breaking Changes",
-    pathname: "#BreakingChanges",
+    name: "Resolver AbortSignal",
+    pathname: "#ResolverSignal",
   },
   {
-    name: "Method References",
-    pathname: "#MethodReferences",
+    name: "FormProvider form Prop",
+    pathname: "#FormProviderForm",
+  },
+  {
+    name: "Breaking Changes",
+    pathname: "#BreakingChanges",
   },
   {
     name: "unknown Types",
@@ -539,6 +543,18 @@ export const migrateV7ToV8Links: Pages = [
   {
     name: "undefined Values",
     pathname: "#UndefinedValues",
+  },
+  {
+    name: "Removed Types",
+    pathname: "#RemovedTypes",
+  },
+  {
+    name: "getValues Types",
+    pathname: "#getValuesTypes",
+  },
+  {
+    name: "ES2020 Output",
+    pathname: "#ES2020",
   },
   {
     name: "setValue",

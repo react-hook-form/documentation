@@ -8,19 +8,23 @@
     "anchor": "InputRef"
   },
   "/docs/usefieldarray": {
-    "summary": "fields[].id is renamed to key, and the keyName option is removed.",
+    "summary": "Rows in fields are { key, value }: read row data from field.value and use field.key as the React key. The keyName option is removed.",
     "anchor": "useFieldArray"
+  },
+  "/docs/useformstate/formstate": {
+    "summary": "The FormStateSubscribe and FormStateSubscribeProps exports are removed. Use FormState and FormStateProps.",
+    "anchor": "RemovedTypes"
   },
   "/docs/usewatch/watch": {
     "summary": "The names prop is renamed to name.",
     "anchor": "WatchComponent"
   },
   "/docs/useform/watch": {
-    "summary": "The WatchObserver type for the callback overload is no longer exported. Prefer subscribe.",
+    "summary": "The watch(callback) overload and the WatchObserver type are removed. Use subscribe.",
     "anchor": "watchCallback"
   },
   "/docs/useformcontext": {
-    "summary": "With the React Compiler, read formState in nested components through useFormState.",
+    "summary": "With the React Compiler, read values in nested components through useWatch instead of watch or getValues.",
     "anchor": "ReactCompiler"
   }
 }

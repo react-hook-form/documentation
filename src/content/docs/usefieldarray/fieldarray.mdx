@@ -56,7 +56,7 @@ The following table contains information about the object passed to the `render`
 
 <Admonition type="important" title="Rules">
 
-- The same rules that apply to [`useFieldArray`](/docs/usefieldarray#rules) apply here — `field.id` (not `index`) must be used as the component `key`, and `shouldUnregister: true` is not supported. In v8, use `field.key` instead of `field.id`.
+- The same rules that apply to [`useFieldArray`](/docs/usefieldarray#rules) apply here — `field.id` (not `index`) must be used as the component `key`, and `shouldUnregister: true` is not supported. In v8, use `field.key` instead of `field.id`, and read row data from `field.value`.
 - `render` is called on every render, so keep it free of side effects.
 
 </Admonition>

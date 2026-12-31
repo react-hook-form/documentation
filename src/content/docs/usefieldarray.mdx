@@ -80,7 +80,7 @@ function FieldArray() {
   {fields.map((field, index) => <input key={index} ... />)}
   ```
 
-  **v8:** the identifier is renamed from `id` to `key`, so use `key={field.key}`. See the [v8 migration notes](/migrate-v7-to-v8#useFieldArray).
+  **v8:** the identifier is renamed from `id` to `key`, so use `key={field.key}`, and row data moves to `field.value`. See the [v8 migration notes](/migrate-v7-to-v8#useFieldArray).
 
 - It's recommended to not stack actions one after another.
 

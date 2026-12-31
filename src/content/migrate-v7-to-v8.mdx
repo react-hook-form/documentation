@@ -12,36 +12,37 @@ sidebar: migrateV7ToV8Links
 npm install react-hook-form@beta
 ```
 
+This guide describes `8.0.0-beta.7`. Earlier betas differ: for example, `8.0.0-beta.6` spreads object rows in `fields` instead of wrapping them in `value`.
+
 ## React Compiler {#ReactCompiler}
 
-V8 supports the [React Compiler](https://react.dev/learn/react-compiler). `useForm` returns the same object on every render, so the compiler can't tell when something read through that object changes. To work around this, the read methods `register`, `watch`, `getValues`, `getErrors` and `getFieldState` get a new reference whenever form state changes (see [Method References](#MethodReferences)). Two patterns keep compiled components up to date:
+V8 supports the [React Compiler](https://react.dev/learn/react-compiler). The object returned by `useForm` and its methods keep a stable reference, so the compiler can cache what a method returned and render a stale value. In compiled components, read form state and values through a subscription:
 
-- In nested components, subscribe with [`useFormState`](/docs/useformstate) instead of reading `formState` from `useFormContext()`. The compiler memoizes `<FormProvider {...methods}>` in the parent, so the context keeps the `formState` from the first render.
-- Destructure methods such as `getFieldState` from `useForm()` instead of calling them on the returned object. The compiler memoizes `methods.getFieldState("name")` on `methods`, which never changes, but a destructured `getFieldState` changes with form state, so its result is recomputed.
+| Instead of, during render                             | Use                                                                                           |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `getValues("name")`                                   | [`useWatch`](/docs/usewatch)                                                                  |
+| `watch` from `useFormContext()` or passed as a prop   | [`useWatch`](/docs/usewatch)                                                                  |
+| `getFieldState("name")`                               | `getFieldState("name", formState)`                                                            |
+| `form.formState` when the whole `form` is passed down | [`useFormState`](/docs/useformstate) with `form.control`, or pass `formState` as its own prop |
 
 ```tsx copy
 function NestedInput() {
-  const { register, control } = useFormContext()
-  const { errors } = useFormState({ control }) // ✅ updates under the compiler
+  const { register, control, getFieldState } = useFormContext()
+  const formState = useFormState({ control })
+  const { error } = getFieldState("name", formState) // ✅ updates under the compiler
+  const name = useWatch({ control, name: "name" }) // ✅ updates under the compiler
 
   return (
     <>
       <input {...register("name", { required: "Name is required" })} />
-      <p>{errors.name?.message}</p>
+      <p>{error?.message}</p>
+      <p>Hello {name}</p>
     </>
   )
 }
 ```
 
-For updates from a local `useFormState` subscription, pass its result to `getFieldState` so the compiler sees that dependency:
-
-```tsx copy
-const { control, getFieldState } = useForm()
-const formState = useFormState({ control })
-const { isDirty } = getFieldState("name", formState)
-```
-
-Use [`useWatch`](/docs/usewatch) to render values. Under the compiler, a destructured `getValues` from `useFormContext()` can stay stale during render. It still reads current values in event handlers.
+`getValues` still reads current values in event handlers.
 
 ## Flat Field Array {#FlatFieldArray}
 
@@ -61,7 +62,7 @@ fields.map((field, index) => (
 ))
 ```
 
-Object rows are unchanged: `fields` spreads each row and adds `key`.
+Object rows have the same `{ key, value }` shape. See [useFieldArray](#useFieldArray).
 
 ## DevTools {#DevTools}
 
@@ -85,27 +86,36 @@ export default function App() {
 
 See [DevTools](/dev-tools) for the props.
 
+## Resolver AbortSignal {#ResolverSignal}
+
+Resolvers receive an [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal) as `options.signal` during background `isValid` checks. It aborts when a newer check starts or the form resets, so you can cancel outdated requests:
+
+```tsx copy
+const resolver: Resolver<FormValues> = async (values, context, { signal }) => {
+  const response = await fetch("/api/validate", {
+    method: "POST",
+    body: JSON.stringify(values),
+    signal,
+  })
+  return response.json()
+}
+```
+
+`signal` is `undefined` for field validation, `trigger` and submission. Resolvers that ignore it work as before.
+
+## FormProvider form Prop {#FormProviderForm}
+
+[`FormProvider`](/docs/formprovider) accepts the `useForm` return value as a `form` prop. Spreading the methods still works.
+
+```tsx copy
+const methods = useForm()
+
+<FormProvider form={methods}>{children}</FormProvider>
+```
+
 ## Breaking Changes {#BreakingChanges}
 
 The following changes require updates to your existing code when upgrading from V7.
-
-### Method References {#MethodReferences}
-
-`register`, `watch`, `getValues`, `getErrors` and `getFieldState` no longer keep a stable reference. They get a new reference whenever form state changes, so the React Compiler sees fresh values. The object returned by `useForm` and the other methods (`setValue`, `handleSubmit`, `reset`, …) stay stable.
-
-Any `useEffect`, `useCallback` or `useMemo` that lists one of these methods as a dependency now runs again on every form state update. For example, `useEffect(() => register("x", rules), [register])` registers the field again after `unregister("x")`.
-
-```tsx copy
-// Before (V7)
-useEffect(() => {
-  register("x", { required: true })
-}, [register])
-
-// After (V8) — register during render
-register("x", { required: true })
-```
-
-To react to value changes in an effect, use [`subscribe`](/docs/useform/subscribe) instead of `watch` (see [watch Callback API](#watchCallback)).
 
 ### unknown Instead of any {#UnknownTypes}
 
@@ -133,32 +143,49 @@ See [#12773](https://github.com/react-hook-form/react-hook-form/issues/12773) fo
 
 ### useFieldArray {#useFieldArray}
 
-Two changes affect `useFieldArray`:
+Three changes affect `useFieldArray`:
+
+**Row data moved to `field.value`**
+
+Every row in `fields` is now `{ key, value }`, for both object and primitive rows. Read row data from `field.value`. Paths passed to `register` and the submitted data are unchanged.
+
+```tsx copy
+const { fields } = useFieldArray({ control, name: "items" })
+
+// Before (V7)
+fields.map((field, index) => (
+  <li key={field.id}>
+    {field.name}
+    <input {...register(`items.${index}.quantity`)} />
+  </li>
+))
+
+// After (V8)
+fields.map((field, index) => (
+  <li key={field.key}>
+    {field.value.name}
+    <input {...register(`items.${index}.quantity`)} />
+  </li>
+))
+```
+
+`field.value` is a snapshot from the last array update and doesn't change as the user types. For current values, use [`useWatch`](/docs/usewatch) during render or [`getValues`](/docs/useform/getvalues) in event handlers.
 
 **`id` renamed to `key`**
 
-The internal render identifier has been renamed from `id` to `key`. Update any destructured field references:
+The generated render identifier is now `key` instead of `id`. It no longer overwrites your data, so a row can have its own `id`, `key` or `value`:
 
 ```tsx copy
-const { fields, append } = useFieldArray({ name: "items" })
+append({ id: "custom-id", key: "custom-key", name: "example" })
 
-// fields[0].key is the unique render identifier (was fields[0].id)
-```
-
-Note: you can still append `id` or `key` as data — neither affects the render key:
-
-```tsx copy
-append({
-  key: "custom-key", // stored as field data, does not override the render key
-  id: "custom-id", // stored as field data, does not override the render key
-})
-
-fields[0].key // unique id used for re-render (auto-generated)
+fields[0].key // generated render key
+fields[0].value.id // "custom-id"
+fields[0].value.key // "custom-key"
 ```
 
 **`keyName` prop removed**
 
-The `keyName` option has been removed from `useFieldArray`. The render key is always `key`.
+The `keyName` option has been removed from `useFieldArray`. The render key is always `key`. If you used `keyName` to protect your own `id`, read it from `field.value.id`.
 
 ### Watch Component {#WatchComponent}
 
@@ -208,7 +235,7 @@ If you checked for an empty date with `isNaN(value.getTime())`, check for `null`
 
 ### undefined Values {#UndefinedValues}
 
-V8 treats an explicit `undefined` as a value. Three behaviors change:
+V8 treats an explicit `undefined` as a value. Two behaviors change:
 
 - `setValue` on a path that isn't in the form values adds the key with the value `undefined`. V7 ignored the call.
 
@@ -234,7 +261,34 @@ V8 treats an explicit `undefined` as a value. Three behaviors change:
   // After (V8):  false
   ```
 
-- After `setValue(name, undefined)`, [`Controller`](/docs/usecontroller/controller) and [`useController`](/docs/usecontroller) render `undefined` as `field.value`. In V7, `field.value` kept the previous value even though `getValues(name)` returned `undefined`.
+[`Controller`](/docs/usecontroller/controller) and [`useController`](/docs/usecontroller) work as in V7: after `setValue(name, undefined)`, `field.value` shows the default value if there is one. To clear a field, set `""` instead of `undefined`.
+
+### Removed Types and Exports {#RemovedTypes}
+
+| Removed                                         | Use instead                                                                   |
+| ----------------------------------------------- | ----------------------------------------------------------------------------- |
+| `FieldArrayWithId`                              | `FieldArrayWithKey`, without the key name generic                             |
+| Key name generic on `UseFieldArrayReturn`       | Remove the third type argument                                                |
+| `NestedValue`                                   | The plain object or array type                                                |
+| `FormStateSubscribe`, `FormStateSubscribeProps` | [`FormState`](/docs/useformstate/formstate), `FormStateProps`                 |
+| `control._formState` and other `_` properties   | Public APIs such as `useFormState` and [`subscribe`](/docs/useform/subscribe) |
+
+The `_` properties are only removed from the `Control` type. They are internal and were never meant to be used directly.
+
+### getValues Types {#getValuesTypes}
+
+[`getValues`](/docs/useform/getvalues) with `dirtyFields: true` or `touchedFields: true` now has a return type that reflects missing values:
+
+```tsx copy
+const { getValues } = useForm<{ name: string }>()
+
+getValues(undefined, { dirtyFields: true }) // { name?: string }
+getValues("name", { dirtyFields: true }) // string | undefined
+```
+
+### ES2020 Output {#ES2020}
+
+The published files target ES2020 and contain `?.` and `??`. Older toolchains such as webpack 4 need to transpile `react-hook-form`.
 
 ### setValue {#setValue}
 
