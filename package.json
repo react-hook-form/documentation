@@ -17,7 +17,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-flip-numbers": "^3.0.9",
-    "react-hook-form": "7.93.0",
+    "react-hook-form": "7.95.0",
     "react-simple-animate": "^3.5.3",
     "react-sortablejs": "1.5.1",
     "rehype-mdx-code-props": "^3.0.1",

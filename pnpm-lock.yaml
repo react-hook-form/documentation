@@ -62,8 +62,8 @@ importers:
         specifier: ^3.0.9
         version: 3.0.9(react-dom@19.3.1(react@19.3.1))(react-simple-animate@3.5.3(react-dom@19.3.1(react@19.3.1)))(react@19.3.1)
       react-hook-form:
-        specifier: 7.93.0
-        version: 7.93.0(@types/react@19.3.0)(react@19.3.1)
+        specifier: 7.95.0
+        version: 7.95.0(@types/react@19.3.0)(react@19.3.1)
       react-simple-animate:
         specifier: ^3.5.3
         version: 3.5.3(react-dom@19.3.1(react@19.3.1))
@@ -2939,8 +2939,8 @@ packages:
       react-dom: ^16.8.0 || ^17 || ^18 || ^19
       react-simple-animate: ^3.0.1
 
-  react-hook-form@7.93.0:
-    resolution: {integrity: sha512-2SOCGeOwo6l9e9ztFj43WaqfxHYmum0hPtESqbfLxMJVdcDtHk6SU0Jp5ErBDNYilCO6hRJeMu79cqZuMQAhsA==}
+  react-hook-form@7.95.0:
+    resolution: {integrity: sha512-IAEz5JKqMNIyQqKdfLA2JyFaexohidRfV20u2V0alO8UJ54j1KecIoe6BhAeyoVcbk2aWW9E65gktkerRmDeXg==}
     engines: {node: '>=18.0.0'}
     peerDependencies:
       '@types/react': 19.3.0
@@ -6829,7 +6829,7 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
       react-simple-animate: 3.5.3(react-dom@19.3.1(react@19.3.1))
 
-  react-hook-form@7.93.0(@types/react@19.3.0)(react@19.3.1):
+  react-hook-form@7.95.0(@types/react@19.3.0)(react@19.3.1):
     dependencies:
       react: 19.3.1
     optionalDependencies:
